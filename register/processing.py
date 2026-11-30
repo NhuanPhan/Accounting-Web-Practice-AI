@@ -20,6 +20,7 @@ TEMPLATE_VERSION = "purchase-register-v1"
 BATCH_TEMPLATE_VERSION = "invoice-batch-v3"
 BATCH_RULES_VERSION = "purchase-allocation-v3"
 EXPORTABLE_STATUSES = (Document.Status.READY, Document.Status.APPROVED)
+REPEATED_FILE = "The same file appears earlier in this batch."
 
 
 def ingest(company, user, filename, raw):
@@ -78,7 +79,7 @@ def process_batch(batch, user, files):
                 reason = "The file could not be saved. Upload it again."
         if document is not None:
             if document.pk in seen:
-                reason = "The same file appears earlier in this batch."
+                reason = REPEATED_FILE
             seen.add(document.pk)
         items.append(UploadBatchItem(batch=batch, position=position, filename=file.name,
                                      document=document, skipped_reason=reason))
@@ -103,20 +104,24 @@ def batch_results(batch):
     for item in batch.items.select_related("document"):
         document = item.document
         included = not item.skipped_reason and document.status in EXPORTABLE_STATUSES
+        duplicate = ""
         if included:
             documents.append(document)
             status, reasons = "Ready", []
         elif item.skipped_reason:
             status, reasons = "Excluded", [item.skipped_reason]
+            if item.skipped_reason == REPEATED_FILE:
+                duplicate = "identical"
         elif document.status == Document.Status.REVIEW:
             status, reasons = document.get_status_display(), batch_validation(document.current)
             if matching_documents(document).exists():
-                reasons.append("Another XML has the same seller tax code, invoice symbol and invoice number.")
+                duplicate = "invoice"
+                reasons.append("Another file has the same seller tax code, invoice symbol and invoice number.")
             if not reasons:
                 reasons.append("Open the invoice and save it to run the checks again.")
         else:
             status, reasons = document.get_status_display(), [document.error]
-        rows.append({"item": item, "included": included, "status": status, "reasons": reasons})
+        rows.append({"item": item, "included": included, "status": status, "reasons": reasons, "duplicate": duplicate})
     return rows, documents
 
 

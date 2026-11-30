@@ -11,9 +11,17 @@ msgid "%(count)s file"
 msgid_plural "%(count)s files"
 msgstr[0] "%(count)s tệp"
 
+msgid "%(count)s file needs review because it shares invoice details with another file."
+msgid_plural "%(count)s files need review because they share invoice details with another file."
+msgstr[0] "%(count)s tệp cần kiểm tra vì trùng thông tin hóa đơn với tệp khác."
+
 msgid "%(count)s invoice"
 msgid_plural "%(count)s invoices"
 msgstr[0] "%(count)s hóa đơn"
+
+msgid "%(count)s repeated file was automatically excluded from Excel."
+msgid_plural "%(count)s repeated files were automatically excluded from Excel."
+msgstr[0] "%(count)s tệp tải lặp đã được tự động loại khỏi Excel."
 
 msgid "%(filename)s: select an XML file no larger than 2 MB."
 msgstr "%(filename)s: chọn tệp XML không quá 2 MB."
@@ -56,6 +64,9 @@ msgstr "Đã có hóa đơn cùng mã số thuế bên bán, ký hiệu và số
 
 msgid "Another XML has the same seller tax code, invoice symbol and invoice number."
 msgstr "Một tệp XML khác có cùng mã số thuế bên bán, ký hiệu và số hóa đơn."
+
+msgid "Another file has the same seller tax code, invoice symbol and invoice number."
+msgstr "Một tệp khác có cùng mã số thuế bên bán, ký hiệu và số hóa đơn."
 
 msgid "Apply language"
 msgstr "Áp dụng"
@@ -257,6 +268,9 @@ msgstr "Tải mẫu đối chiếu"
 
 msgid "Duplicate workbook entries"
 msgstr "Trùng hóa đơn trong tệp Excel"
+
+msgid "Duplicates found"
+msgstr "Phát hiện dữ liệu trùng"
 
 msgid "Electronic invoice PDF"
 msgstr "PDF hóa đơn điện tử"
@@ -577,6 +591,9 @@ msgstr "Mở Xem tính toán để kiểm tra tổng tiền theo loại tiền t
 msgid "Open an invoice from Batch results to enter and save its purchase costs."
 msgstr "Mở hóa đơn trong Kết quả lô để nhập và lưu chi phí mua hàng."
 
+msgid "Open the flagged files to compare the versions."
+msgstr "Mở các tệp được đánh dấu để đối chiếu các bản."
+
 msgid "Open the invoice and save it to run the checks again."
 msgstr "Mở hóa đơn và lưu để kiểm tra lại."
 
@@ -811,6 +828,9 @@ msgstr "Không thể đọc tệp dưới dạng XML an toàn."
 msgid "The invoice date could not be read."
 msgstr "Không đọc được ngày hóa đơn."
 
+msgid "The same file appears earlier in this batch."
+msgstr "Tệp này đã xuất hiện trước đó trong cùng lô."
+
 msgid "The saved workbook is unavailable."
 msgstr "Tệp Excel đã lưu không khả dụng."
 
@@ -951,6 +971,9 @@ msgstr "Thuế GTGT theo thuế suất ghi trong XML"
 
 msgid "View calculations"
 msgstr "Xem tính toán"
+
+msgid "View file results"
+msgstr "Xem kết quả theo tệp"
 
 msgid "View history"
 msgstr "Xem lịch sử"

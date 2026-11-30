@@ -153,6 +153,8 @@ def batch_result(request, batch_id, calculation_only=False):
     return render(request, "register/batch.html", {
         "company": company, "batch": batch, "rows": rows, "included_count": len(documents),
         "excluded_count": len(rows) - len(documents),
+        "repeated_count": sum(row["duplicate"] == "identical" for row in rows),
+        "conflict_count": sum(row["duplicate"] == "invoice" for row in rows),
         "totals": batch_totals(documents, totals_options) if show_totals else [],
         "options": totals_options, "calculation_only": calculation_only, "accounting": accounting,
         "section": section, "check_rows": check_rows, "flagged_only": flagged_only,

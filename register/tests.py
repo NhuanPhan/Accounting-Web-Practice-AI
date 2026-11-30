@@ -171,6 +171,8 @@ class RegisterTests(TestCase):
             ("ok.xml", SAMPLE), ("copy.xml", SAMPLE), ("broken.xml", b"<HDon>"), ("unsupported.csv", b"other"),
         )
         self.assertEqual((page.context["included_count"], page.context["excluded_count"]), (1, 3))
+        self.assertContains(page, "1 repeated file was automatically excluded from Excel.")
+        self.assertEqual(page.context["conflict_count"], 0)
         self.assertContains(page, "The same file appears earlier in this batch.")
         url = reverse("batch-export", args=[batch.pk])
         self.assertContains(self.client.post(url, follow=True), "confirm a partial download")
@@ -199,7 +201,8 @@ class RegisterTests(TestCase):
     def test_conflicting_originals_require_a_choice_and_retry_reuses_the_selected_original(self):
         page, batch = self.upload_batch(("a.xml", SAMPLE), ("b.xml", SAMPLE + b"\n"))
         self.assertEqual(page.context["included_count"], 0)
-        self.assertContains(page, "Another XML has the same seller tax code")
+        self.assertContains(page, "Another file has the same seller tax code")
+        self.assertContains(page, "2 files need review because they share invoice details")
         first = Document.objects.get(filename="a.xml")
         self.assertContains(self.review(first, batch=batch), "Explain why this invoice should be used")
         self.assertContains(self.review(first, batch=batch, note="Matched the supplier copy"), "Download partial Excel")

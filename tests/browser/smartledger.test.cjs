@@ -228,6 +228,9 @@ browserTest("show duplicate and invalid files, and require confirmation for a pa
     { name: "repeat.xml", mimeType: "application/xml", buffer: bytes },
     { name: "broken.xml", mimeType: "application/xml", buffer: Buffer.from("<HDon>") },
   ]);
+  await page.getByRole("heading", { name: "Duplicates found", exact: true }).waitFor();
+  await page.getByText("1 repeated file was automatically excluded from Excel.", { exact: true }).waitFor();
+  assert.equal(await page.getByRole("link", { name: "View file results", exact: true }).getAttribute("href"), "#files-title");
   await page.getByText("The same file appears earlier in this batch.", { exact: true }).waitFor();
   await page.getByText("The file could not be read as a safe XML document.", { exact: true }).waitFor();
   const confirm = page.getByRole("checkbox", { name: /Export only the 1 ready invoice/ });
@@ -237,6 +240,12 @@ browserTest("show duplicate and invalid files, and require confirmation for a pa
   await captureEvidence(page, "03-partial-export-with-exclusions");
   const workbook = await download(page, page.getByRole("button", { name: "Download partial Excel" }));
   assert.equal(workbook.bytes.subarray(0, 2).toString("ascii"), "PK");
+  const conflict = Buffer.from(bytes.toString("utf8").replace("demo</PBan>", "demo-2</PBan>"));
+  assert.notDeepEqual(conflict, bytes);
+  await upload(page, [{ name: "conflicting.xml", mimeType: "application/xml", buffer: conflict }]);
+  await page.getByText(/1 file needs review because it shares invoice details/).waitFor();
+  await page.getByRole("link", { name: "conflicting.xml", exact: true }).waitFor();
+  await captureEvidence(page, "14-duplicate-invoice-review");
 });
 
 browserTest("filter stored invoices, apply calculation settings, and reconcile a different register", { timeout: 35000 }, async (t) => {

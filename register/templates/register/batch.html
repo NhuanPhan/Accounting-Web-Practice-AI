@@ -20,6 +20,20 @@
 {% if not batch.completed_at %}
 <p class="notice" role="status">{% translate "This batch is still processing or was interrupted. Refresh this page or upload the files again." %}</p>
 {% else %}
+{% if repeated_count or conflict_count %}
+<section class="notice review-notice" aria-labelledby="duplicate-title">
+  <h2 id="duplicate-title">{% translate "Duplicates found" %}</h2>
+  {% if repeated_count %}
+  <p>{% blocktranslate count count=repeated_count %}{{ count }} repeated file was automatically excluded from Excel.{% plural %}{{ count }} repeated files were automatically excluded from Excel.{% endblocktranslate %}</p>
+  {% endif %}
+  {% if conflict_count %}
+  <p>{% blocktranslate count count=conflict_count %}{{ count }} file needs review because it shares invoice details with another file.{% plural %}{{ count }} files need review because they share invoice details with another file.{% endblocktranslate %}
+    {% translate "Open the flagged files to compare the versions." %}</p>
+  {% endif %}
+  <p><a href="{% if calculation_only %}{% url 'batch' batch.id %}{% endif %}#files-title">{% translate "View file results" %}</a></p>
+</section>
+{% endif %}
+
 <div class="metrics" aria-label='{% translate "File results" %}'>
   <div><span>{% translate "Files received" %}</span><strong>{{ rows|length }}</strong></div>
   <div><span>{% translate "Ready for Excel" %}</span><strong>{{ included_count }}</strong></div>
