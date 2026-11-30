@@ -1,0 +1,13 @@
+{% extends 'register/base.html' %}
+{% block title %}Create an account · Purchase register{% endblock %}
+{% block main_class %} login-main{% endblock %}
+{% block content %}
+<section class="card login-card">
+  <h1>Create an account</h1>
+  <p>Create a private company workspace or join with an invitation code.</p>
+  <form method="post">{% csrf_token %}{{ form.as_p }}
+    <button class="button primary" type="submit">Create account</button>
+  </form>
+  <p><a href="{% url 'login' %}">Sign in to an existing account</a></p>
+</section>
+{% endblock %}

@@ -3,24 +3,19 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from io import BytesIO
-from xml.etree.ElementTree import ParseError
-from zipfile import BadZipFile, ZipFile
-
-from defusedxml.common import DefusedXmlException
-from openpyxl import Workbook, load_workbook
-from openpyxl.utils.exceptions import InvalidFileException
+from openpyxl import Workbook
 
 from .invoices import HEADER_LABELS, HEADER_LIMITS, decimal_text
 from .processing import finish_sheet
+from .xlsx_input import InvalidWorkbook, open_workbook
 
 KEY_FIELDS = ("seller_tax_code", "symbol", "number")
 FIELDS = (*KEY_FIELDS, "date", "currency", "total")
 MAX_WORKBOOK_ROWS = 1_000
 MAX_DATA_COLUMNS = 30
-MAX_UNCOMPRESSED_BYTES = 20 * 1024 * 1024
 
 
-class InvalidRegister(ValueError):
+class InvalidRegister(InvalidWorkbook):
     pass
 
 
@@ -135,20 +130,10 @@ def read_rows(workbook, start, end):
 
 def read_register(raw, start, end):
     try:
-        with ZipFile(BytesIO(raw)) as archive:
-            entries = archive.infolist()
-            if len(entries) > 200 or sum(entry.file_size for entry in entries) > MAX_UNCOMPRESSED_BYTES:
-                raise InvalidRegister("The expanded workbook is too large for this pilot.")
-        workbook = load_workbook(BytesIO(raw), read_only=True, data_only=False, keep_links=False)
-        try:
+        with open_workbook(raw) as workbook:
             return read_rows(workbook, start, end)
-        finally:
-            workbook.close()
-    except InvalidRegister:
-        raise
-    except (BadZipFile, DefusedXmlException, InvalidFileException, IndexError, KeyError, OSError,
-            ParseError, RuntimeError, TypeError, ValueError) as error:
-        raise InvalidRegister("Excel could not read this workbook. Save a new copy as .xlsx and try again.") from error
+    except InvalidWorkbook as error:
+        raise InvalidRegister(str(error)) from error
 
 
 def reconcile(documents, workbook_rows, unresolved_keys):
@@ -167,11 +152,11 @@ def reconcile(documents, workbook_rows, unresolved_keys):
         elif key in unresolved_keys:
             reasons = ["Workbook row needs correction"]
         elif invoice is None:
-            reasons = ["Missing from approved invoices"]
+            reasons = ["Missing from workspace invoices"]
         elif row is None:
             reasons = ["Missing from workbook"]
         else:
-            header = invoice.reviewed["header"]
+            header = invoice.current["header"]
             reasons = []
             if invoice.invoice_date != row.issued:
                 reasons.append("Invoice date differs")

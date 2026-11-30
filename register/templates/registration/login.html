@@ -9,5 +9,6 @@
     {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
     <button class="button primary" type="submit">Sign in</button>
   </form>
+  <p><a href="{% url 'sign-up' %}">Create an account</a></p>
 </section>
 {% endblock %}

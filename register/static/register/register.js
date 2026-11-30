@@ -21,4 +21,45 @@ if (fileInput) {
     fileInput.files = event.dataTransfer.files;
     fileInput.dispatchEvent(new Event("change"));
   });
+
+  const form = fileInput.form;
+  const indicator = form.parentElement.querySelector(".upload-progress");
+  const meter = indicator.querySelector("progress");
+  const label = indicator.querySelector("p");
+  const button = form.querySelector("button[type=submit]");
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (button.disabled) return;
+    const upload = new XMLHttpRequest();
+    upload.open("POST", form.action);
+    indicator.hidden = false;
+    meter.removeAttribute("value");
+    label.textContent = "Uploading your files…";
+    button.disabled = true;
+    upload.upload.addEventListener("progress", (progress) => {
+      if (!progress.lengthComputable) return;
+      const percent = Math.round(progress.loaded * 100 / progress.total);
+      meter.value = percent;
+      label.textContent = "Uploading " + percent + "%";
+    });
+    upload.upload.addEventListener("load", () => {
+      meter.removeAttribute("value");
+      label.textContent = "Reading, checking and calculating…";
+    });
+    const failed = () => {
+      meter.hidden = true;
+      label.textContent = "The upload could not be completed. Check your files and try again.";
+      button.disabled = false;
+    };
+    upload.addEventListener("load", () => {
+      if (upload.status >= 200 && upload.status < 300 && upload.responseURL) {
+        window.location.assign(upload.responseURL);
+      } else {
+        failed();
+      }
+    });
+    upload.addEventListener("error", failed);
+    meter.hidden = false;
+    upload.send(new FormData(form));
+  });
 }

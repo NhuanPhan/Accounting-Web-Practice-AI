@@ -1,0 +1,75 @@
+{% extends 'register/base.html' %}
+{% block title %}{% if calculation_only %}Calculations and export{% else %}Batch results{% endif %} · Purchase register{% endblock %}
+{% block content %}
+{% if calculation_only %}<a class="back" href="{% url 'batch' batch.id %}">← Batch results</a>
+{% else %}<a class="back" href="{% url 'register' %}">← Supplier invoices</a>{% endif %}
+<div class="page-heading">
+  <div><h1>{% if calculation_only %}Calculations and export{% else %}Batch results{% endif %}</h1>
+    <p>{{ batch.created_at|date:"Y-m-d H:i" }} · {{ rows|length }} file{{ rows|length|pluralize }}</p></div>
+  <div class="actions heading-actions">
+  {% if batch.completed_at and not calculation_only %}<a class="button outline" href="{% url 'batch-calculations' batch.id %}">View calculations</a>{% endif %}
+  {% if included_count and not excluded_count and request.user.membership.can_process %}
+  <form method="post" action="{% url 'batch-export' batch.id %}">{% csrf_token %}
+    <button class="button primary" type="submit">Download Excel</button>
+  </form>
+  {% endif %}
+  </div>
+</div>
+
+{% if not batch.completed_at %}
+<p class="notice" role="status">This batch is still processing or was interrupted. Refresh this page or upload the files again.</p>
+{% else %}
+<div class="metrics" aria-label="File results">
+  <div><span>Files received</span><strong>{{ rows|length }}</strong></div>
+  <div><span>Ready for Excel</span><strong>{{ included_count }}</strong></div>
+  <div><span>Excluded from Excel</span><strong>{{ excluded_count }}</strong></div>
+</div>
+
+{% if included_count and excluded_count and request.user.membership.can_process %}
+<form class="notice review-notice partial-export" method="post" action="{% url 'batch-export' batch.id %}">
+  {% csrf_token %}
+  <label><input type="checkbox" name="allow_partial" value="yes" required> Export only the {{ included_count }} ready invoice{{ included_count|pluralize }}.</label>
+  <button class="button primary" type="submit">Download partial Excel</button>
+</form>
+{% endif %}
+
+{% if totals %}
+<section class="card review-card" aria-labelledby="totals-title">
+  <h2 id="totals-title">Invoice totals by currency</h2>
+  <dl class="field-grid">
+    {% for total in totals %}<div>
+      <dt>{{ total.currency }}{% if total.supplier %} · {{ total.supplier }}{% endif %} · {{ total.count }} invoice{{ total.count|pluralize }}</dt>
+      <dd class="batch-total">{{ total.amount }}</dd>
+      {% if options.include_source_tax %}
+      <dd>Source subtotal {{ total.subtotal|default_if_none:"Unavailable" }}</dd>
+      <dd>Source tax {{ total.tax|default_if_none:"Unavailable" }}</dd>
+      {% endif %}
+    </div>{% endfor %}
+  </dl>
+</section>
+{% endif %}
+
+{% if not calculation_only %}
+<section class="card document-card" aria-labelledby="files-title">
+  <h2 id="files-title">File results</h2>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th scope="col">File</th><th scope="col">Invoice</th><th scope="col">Status</th><th scope="col">Details</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td>{% if row.item.document and not row.item.skipped_reason %}
+            <a href="{% url 'batch-review' batch.id row.item.document.id %}">{{ row.item.filename }}</a>
+            {% else %}{{ row.item.filename }}{% endif %}</td>
+          <td>{{ row.item.document.invoice_number|default:"—" }}</td>
+          <td><span class="status {% if row.included %}ready{% endif %}">{{ row.status }}</span></td>
+          <td>{% for reason in row.reasons %}<div>{{ reason }}</div>{% empty %}Included in Excel{% endfor %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}

@@ -14,8 +14,13 @@
       <a href="{% url 'register' %}" class="brand">Purchase register</a>
       {% if company %}
       <div class="account">
-        <a class="text-button" href="{% url 'reconcile' %}">Reconcile</a>
-        <span>{{ company.name }}</span>
+        <nav aria-label="Workspace">
+          <a class="text-button" href="{% url 'documents' %}">Documents</a>
+          <a class="text-button" href="{% url 'history' %}">History</a>
+          {% if request.user.membership.can_process %}<a class="text-button" href="{% url 'reconcile' %}">Reconcile</a>{% endif %}
+          <a class="text-button" href="{% url 'profile' %}">Settings</a>
+          {% if request.user.membership.can_manage %}<a class="text-button" href="{% url 'people' %}">People</a>{% endif %}
+        </nav>
         <form method="post" action="{% url 'logout' %}">
           {% csrf_token %}<button class="text-button" type="submit">Sign out</button>
         </form>

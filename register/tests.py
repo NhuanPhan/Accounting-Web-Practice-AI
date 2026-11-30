@@ -7,10 +7,50 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from openpyxl import Workbook, load_workbook
+from pypdf import PdfWriter
+from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
-from .models import Company, Document, Export, Membership, Review
+from .invoices import HEADER_LABELS, LINE_LABELS
+from .models import Company, Document, Export, Membership, Review, UploadBatch
 
 SAMPLE = (Path(__file__).resolve().parent.parent / "samples" / "example-invoice.xml").read_bytes()
+
+
+def sample_pdf():
+    text = [
+        "Invoice number: 0000456", "Invoice symbol: C26DEMO", "Invoice date: 2026-11-25",
+        "Seller tax code: 0000000001", "Seller name: Demo Supplier", "Currency: VND",
+        "Subtotal: 100000", "Tax amount: 10000", "Total: 110000",
+        "Item: Transport | trip | 2 | 50000 | 100000 | 10%",
+    ]
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=600, height=800)
+    font = DictionaryObject({NameObject("/Type"): NameObject("/Font"), NameObject("/Subtype"): NameObject("/Type1"),
+                             NameObject("/BaseFont"): NameObject("/Helvetica")})
+    page[NameObject("/Resources")] = DictionaryObject({
+        NameObject("/Font"): DictionaryObject({NameObject("/F1"): font}),
+    })
+    stream = DecodedStreamObject()
+    stream.set_data(("BT /F1 12 Tf 48 750 Td 18 TL " + " T* ".join(f"({line}) Tj" for line in text) + " ET").encode())
+    page[NameObject("/Contents")] = stream
+    output = BytesIO()
+    writer.write(output)
+    return output.getvalue()
+
+
+def sample_xlsx():
+    workbook = Workbook()
+    header = workbook.active
+    header.title = "Invoices"
+    header.append(list(HEADER_LABELS.values()))
+    header.append(["0000789", "C26DEMO", "2026-11-25", "0000000001", "Demo Supplier", "", "",
+                   "VND", 100000, 10000, 110000])
+    lines = workbook.create_sheet("Line items")
+    lines.append(list(LINE_LABELS.values()))
+    lines.append(["Transport", "trip", 2, 50000, 100000, "10%"])
+    output = BytesIO()
+    workbook.save(output)
+    return output.getvalue()
 
 
 class RegisterTests(TestCase):
@@ -40,7 +80,7 @@ class RegisterTests(TestCase):
         self.assertEqual(response.status_code, 200)
         return response
 
-    def review(self, document, revision=None, note="", action="approve", **changes):
+    def review(self, document, revision=None, note="", action="approve", batch=None, **changes):
         current = document.current
         data = {**current["header"], **changes, "action": action, "note": note,
                 "revision": document.revision if revision is None else revision,
@@ -48,7 +88,174 @@ class RegisterTests(TestCase):
                 "lines-INITIAL_FORMS": str(len(current["lines"]))}
         for index, line in enumerate(current["lines"]):
             data.update({f"lines-{index}-{key}": value for key, value in line.items()})
-        return self.client.post(reverse("review", args=[document.pk]), data, follow=True)
+        url = (reverse("batch-review", args=[batch.pk, document.pk]) if batch
+               else reverse("review", args=[document.pk]))
+        return self.client.post(url, data, follow=True)
+
+    def upload_batch(self, *pairs):
+        response = self.client.post(reverse("import-batch"), {"files": [
+            SimpleUploadedFile(name, data) for name, data in pairs
+        ]}, follow=True)
+        self.assertEqual(response.status_code, 200)
+        return response, response.context["batch"]
+
+    def test_one_user_can_sign_in_process_and_download_batch_totals(self):
+        self.client.logout()
+        self.assertRedirects(self.client.get(reverse("register")), "/login/?next=/")
+        response = self.client.post(reverse("login"), {"username": "uploader", "password": "example-test-password"},
+                                    follow=True)
+        self.assertContains(response, reverse("import-batch"))
+        self.upload_batch(("earlier.xml", SAMPLE))
+        second = SAMPLE.replace(b"0000123", b"0000124").replace(b"<DVTTe>VND", b"<DVTTe>vnd")
+        line = second[second.index(b"<HHDVu>"):second.index(b"</HHDVu>") + len(b"</HHDVu>")]
+        second = second.replace(b"</DSHHDVu>", line + b"</DSHHDVu>")
+        third = SAMPLE.replace(b"0000123", b"0000125").replace(b"<DVTTe>VND", b"<DVTTe>USD")
+        page, batch = self.upload_batch(("second.xml", second), ("third.xml", third))
+        self.assertContains(page, "Download Excel")
+        self.assertNotContains(page, "earlier.xml")
+        self.assertEqual(Review.objects.count(), 0)
+        response = self.client.post(reverse("batch-export", args=[batch.pk]))
+        self.assertEqual(response.status_code, 200)
+        workbook = load_workbook(BytesIO(b"".join(response.streaming_content)))
+        self.assertEqual(workbook.sheetnames, ["Summary", "Invoices", "Line items", "File results"])
+        self.assertEqual(list(workbook["Summary"].values)[1:], [("USD", 1, 110000), ("VND", 1, 110000)])
+        self.assertEqual([row[1] for row in list(workbook["Invoices"].values)[1:]], ["0000124", "0000125"])
+        self.assertEqual(workbook["Line items"].max_row, 4)
+        self.assertEqual(Export.objects.get().batch, batch)
+        self.assertTrue(Export.objects.get().rules_version)
+        normalized = Document.objects.get(invoice_number="0000124")
+        self.assertEqual(normalized.extracted["header"]["currency"], "vnd")
+        self.assertEqual(normalized.current["header"]["currency"], "VND")
+        self.assertContains(self.compare(
+            (110000, "2026-11-25", "0000000001", "USD", "C26DEMO", "0000125")
+        ), "Reconciliation results")
+
+    def test_partial_export_reports_all_exclusions_and_requires_confirmation(self):
+        page, batch = self.upload_batch(
+            ("ok.xml", SAMPLE), ("copy.xml", SAMPLE), ("broken.xml", b"<HDon>"), ("unsupported.csv", b"other"),
+        )
+        self.assertEqual((page.context["included_count"], page.context["excluded_count"]), (1, 3))
+        self.assertContains(page, "The same file appears earlier in this batch.")
+        url = reverse("batch-export", args=[batch.pk])
+        self.assertContains(self.client.post(url, follow=True), "confirm a partial download")
+        self.assertFalse(Export.objects.exists())
+        response = self.client.post(url, {"allow_partial": "yes"})
+        workbook = load_workbook(BytesIO(b"".join(response.streaming_content)))
+        self.assertEqual([row[:2] for row in list(workbook["File results"].values)[1:]], [
+            ("ok.xml", "Yes"), ("copy.xml", "No"), ("broken.xml", "No"), ("unsupported.csv", "No"),
+        ])
+        self.assertEqual(workbook["Invoices"].max_row, 2)
+        self.assertEqual(Document.objects.count(), 2)
+
+    def test_batch_correction_is_rechecked_without_approval(self):
+        invalid_amount = SAMPLE.replace(b"110000", b"110001")
+        page, batch = self.upload_batch(("mismatch.xml", invalid_amount))
+        self.assertContains(page, "Subtotal plus tax differs from the stated total")
+        document = Document.objects.get()
+        self.assertEqual(page.context["included_count"], 0)
+        self.assertContains(self.review(document, batch=batch, action="save", note="Corrected source amount",
+                                        total="110000"), "Download Excel")
+        document.refresh_from_db()
+        self.assertEqual(document.status, Document.Status.READY)
+        self.assertFalse(Review.objects.get().approved)
+        self.assertEqual(document.extracted["header"]["total"], "110001")
+
+    def test_conflicting_originals_require_a_choice_and_retry_reuses_the_selected_original(self):
+        page, batch = self.upload_batch(("a.xml", SAMPLE), ("b.xml", SAMPLE + b"\n"))
+        self.assertEqual(page.context["included_count"], 0)
+        self.assertContains(page, "Another XML has the same seller tax code")
+        first = Document.objects.get(filename="a.xml")
+        self.assertContains(self.review(first, batch=batch), "Explain why this invoice should be used")
+        self.assertContains(self.review(first, batch=batch, note="Matched the supplier copy"), "Download partial Excel")
+        second = Document.objects.get(filename="b.xml")
+        self.assertContains(self.review(second, batch=batch, note="Attempt to select second"),
+                            "already approved or ready to export")
+        retry, _ = self.upload_batch(("new-name.xml", SAMPLE))
+        self.assertEqual(retry.context["included_count"], 1)
+        self.assertEqual(Document.objects.count(), 2)
+
+    def test_batch_files_and_download_are_isolated_by_company(self):
+        _, batch = self.upload_batch(("personal.xml", SAMPLE))
+        document = Document.objects.get()
+        self.client.force_login(self.outsider)
+        self.assertEqual(self.client.get(reverse("batch", args=[batch.pk])).status_code, 404)
+        self.assertEqual(self.client.post(reverse("batch-export", args=[batch.pk])).status_code, 404)
+        self.assertEqual(self.client.get(reverse("batch-review", args=[batch.pk, document.pk])).status_code, 404)
+        self.assertNotContains(self.client.get(reverse("register")), "personal.xml")
+        self.assertEqual(UploadBatch.objects.count(), 1)
+
+    def test_xml_pdf_and_xlsx_share_the_same_workflow_and_saved_result(self):
+        pdf, xlsx = sample_pdf(), sample_xlsx()
+        page, batch = self.upload_batch(("input.xml", SAMPLE), ("input.pdf", pdf), ("input.xlsx", xlsx))
+        self.assertEqual((page.context["included_count"], page.context["excluded_count"]), (3, 0))
+        self.assertContains(page, "330000")
+        for name, raw in [("input.pdf", pdf), ("input.xlsx", xlsx)]:
+            document = Document.objects.get(filename=name)
+            response = self.client.get(reverse("original", args=[document.pk]))
+            self.assertEqual(b"".join(response.streaming_content), raw)
+        response = self.client.post(reverse("batch-export", args=[batch.pk]))
+        output = b"".join(response.streaming_content)
+        self.assertEqual(load_workbook(BytesIO(output))["Summary"]["C2"].value, 330000)
+        export = Export.objects.get(batch=batch)
+        history = self.client.get(reverse("history"))
+        self.assertContains(history, reverse("download-export", args=[export.pk]))
+        reply = self.client.get(reverse("download-export", args=[export.pk]))
+        self.assertEqual(b"".join(reply.streaming_content), output)
+        self.client.force_login(self.outsider)
+        self.assertEqual(self.client.get(reverse("download-export", args=[export.pk])).status_code, 404)
+
+    def test_owner_calculation_settings_apply_to_preview_and_snapshot(self):
+        membership = self.user.membership
+        membership.role = Membership.Role.OWNER
+        membership.save(update_fields=["role"])
+        self.assertEqual(self.client.post(reverse("calculation-settings"), {
+            "include_source_tax": "on", "group_by_supplier": "on",
+        }).status_code, 302)
+        page, batch = self.upload_batch(("invoice.xml", SAMPLE))
+        self.assertContains(page, "Source subtotal 100000")
+        response = self.client.post(reverse("batch-export", args=[batch.pk]))
+        sheet = load_workbook(BytesIO(b"".join(response.streaming_content)))["Summary"]
+        self.assertEqual(list(sheet.values)[1], ("VND", "0000000001", 1, 110000, 100000, 10000))
+        self.assertEqual(Export.objects.get().calculation_options,
+                         {"group_by_supplier": True, "include_source_tax": True})
+
+    def test_registration_roles_and_profile(self):
+        self.client.logout()
+        password = "secure-test-password-2026"
+        account = {"username": "new-owner", "password1": password, "password2": password, "workspace": "New company"}
+        self.assertRedirects(self.client.post(reverse("sign-up"), account), reverse("register"))
+        owner = get_user_model().objects.get(username="new-owner")
+        self.assertEqual(owner.membership.role, Membership.Role.OWNER)
+        self.assertContains(self.client.post(reverse("profile"), {
+            "action": "details", "first_name": "Demo", "email": "demo@example.com",
+        }, follow=True), "Profile updated.")
+        invite_page = self.client.post(reverse("people"), {"role": "viewer"})
+        code = invite_page.context["code"]
+        self.assertTrue(code)
+        self.client.logout()
+        account.update({"username": "new-viewer", "invite": code, "workspace": ""})
+        self.assertRedirects(self.client.post(reverse("sign-up"), account), reverse("register"))
+        member = get_user_model().objects.get(username="new-viewer").membership
+        self.assertEqual(member.company, owner.membership.company)
+        self.assertNotContains(self.client.get(reverse("register")), reverse("import-batch"))
+        self.assertEqual(self.client.post(reverse("import-batch")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("reconcile")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("people")).status_code, 403)
+        self.client.logout()
+        account["username"] = "cannot-redeem"
+        self.assertContains(self.client.post(reverse("sign-up"), account), "invitation is unavailable")
+        self.client.force_login(owner)
+        self.assertRedirects(self.client.post(reverse("change-role", args=[member.pk]), {"role": "processor"}),
+                             reverse("people"))
+        member.refresh_from_db()
+        self.assertEqual(member.role, Membership.Role.PROCESSOR)
+
+    def test_invoice_template_formats_identifiers_and_large_requests_are_rejected(self):
+        response = self.client.get(reverse("invoice-template"))
+        sheet = load_workbook(BytesIO(b"".join(response.streaming_content)))["Invoices"]
+        self.assertEqual(sheet.column_dimensions["B"].number_format, "@")
+        response = self.client.generic("POST", reverse("import-batch"), b"", CONTENT_LENGTH=str(43 * 1024 * 1024))
+        self.assertEqual(response.status_code, 413)
 
     def test_import_review_and_export(self):
         self.upload(("original.xml", SAMPLE))
@@ -156,10 +363,10 @@ class RegisterTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         result = response.context["result"]
-        self.assertEqual((result["matched"], result["approved"], result["outside_period"]), (1, 4, 1))
+        self.assertEqual((result["matched"], result["workspace_count"], result["outside_period"]), (1, 4, 1))
         self.assertContains(response, "Invoice date differs, Currency differs, Total differs")
         self.assertContains(response, "Missing from workbook")
-        self.assertContains(response, "Missing from approved invoices")
+        self.assertContains(response, "Missing from workspace invoices")
         self.assertContains(response, "Duplicate workbook entries")
         self.assertNotContains(response, "0000127")
 
@@ -178,7 +385,7 @@ class RegisterTests(TestCase):
 
         self.client.force_login(self.outsider)
         response = self.compare((110000, "2026-11-25", "0000000001", "VND", "C26DEMO", "0000123"))
-        self.assertContains(response, "Missing from approved invoices")
+        self.assertContains(response, "Missing from workspace invoices")
         self.assertNotContains(response, "private.xml")
 
     def test_reconciliation_template_and_input_validation(self):

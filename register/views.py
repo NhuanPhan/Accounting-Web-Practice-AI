@@ -8,26 +8,31 @@ from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
 from .forms import HeaderForm, LineFormSet, ReconciliationForm
-from .invoices import HEADER_LABELS, LINE_LABELS, MAX_FILE_BYTES, invoice_warnings
-from .models import Document, Export, Membership, Review
-from .processing import TEMPLATE_VERSION, ingest, workbook_for
+from .invoices import HEADER_LABELS, LINE_LABELS, MAX_BATCH_FILES, MAX_FILE_BYTES, batch_validation, invoice_warnings
+from .models import Document, Export, Membership, Review, UploadBatch
+from .processing import (BATCH_RULES_VERSION, BATCH_TEMPLATE_VERSION, EXPORTABLE_STATUSES, TEMPLATE_VERSION,
+                         archive_export, batch_results, batch_totals, calculation_options, ingest,
+                         matching_documents, process_batch, workbook_for)
 from .reconciliation import MAX_WORKBOOK_ROWS, InvalidRegister, read_register, reconcile, template_workbook
 
 
-def company_for(request):
+def company_for(request, write=False, owner=False):
     membership = Membership.objects.select_related("company").filter(user=request.user).first()
     if membership is None:
         raise PermissionDenied("Ask your administrator to add you to a company workspace.")
+    if (owner and not membership.can_manage) or (write and not membership.can_process):
+        raise PermissionDenied("Your workspace role does not allow this action.")
     return membership.company
 
 
 @login_required
 @require_GET
-def dashboard(request):
+def dashboard(request, documents_only=False):
     company = company_for(request)
     documents = Document.objects.filter(company=company)
     counts = {row["status"]: row["count"] for row in documents.values("status").annotate(count=Count("id"))}
@@ -54,6 +59,10 @@ def dashboard(request):
         "approved_count": counts.get(Document.Status.APPROVED, 0),
         "review_count": counts.get(Document.Status.REVIEW, 0),
         "failed_count": counts.get(Document.Status.INVALID, 0) + counts.get(Document.Status.UNSUPPORTED, 0),
+        "ready_count": counts.get(Document.Status.READY, 0) + counts.get(Document.Status.APPROVED, 0),
+        "recent_batches": UploadBatch.objects.filter(company=company).annotate(file_count=Count("items"))
+        .order_by("-created_at", "id")[:8],
+        "documents_only": documents_only,
         "date_from": date_from, "date_to": date_to, "filters": filters.urlencode(),
     })
 
@@ -61,9 +70,9 @@ def dashboard(request):
 @login_required
 @require_POST
 def import_documents(request):
-    company = company_for(request)
+    company = company_for(request, write=True)
     files = request.FILES.getlist("files")
-    if not files or len(files) > 20:
+    if not files or len(files) > MAX_BATCH_FILES:
         messages.error(request, "Select 1 to 20 XML files.")
         return redirect("register")
     stored = repeated = 0
@@ -72,14 +81,14 @@ def import_documents(request):
             messages.error(request, f"{file.name}: select an XML file no larger than 2 MB.")
             continue
         try:
-            document = ingest(company, request.user, file.name, file.read(MAX_FILE_BYTES + 1))
+            _, created = ingest(company, request.user, file.name, file.read(MAX_FILE_BYTES + 1))
         except OSError:
             messages.error(request, f"{file.name}: storage failed. Try uploading it again.")
             continue
-        if document is None:
-            repeated += 1
-        else:
+        if created:
             stored += 1
+        else:
+            repeated += 1
     if stored:
         messages.success(request, f"Added {stored} document(s). See each result in the register.")
     if repeated:
@@ -87,37 +96,93 @@ def import_documents(request):
     return redirect("register")
 
 
-def matching_documents(document):
-    if not all((document.seller_tax_code, document.invoice_symbol, document.invoice_number)):
-        return Document.objects.none()
-    return Document.objects.filter(company=document.company, seller_tax_code=document.seller_tax_code,
-                                   invoice_symbol=document.invoice_symbol,
-                                   invoice_number=document.invoice_number).exclude(pk=document.pk)
+@login_required
+@require_POST
+def import_batch(request):
+    company = company_for(request, write=True)
+    files = request.FILES.getlist("files")
+    if not files or len(files) > MAX_BATCH_FILES:
+        messages.error(request, f"Select 1 to {MAX_BATCH_FILES} files.")
+        return redirect("register")
+    batch = UploadBatch.objects.create(company=company, uploaded_by=request.user)
+    process_batch(batch, request.user, files)
+    batch.completed_at = timezone.now()
+    batch.save(update_fields=["completed_at"])
+    return redirect("batch", batch_id=batch.pk)
 
 
-def save_review(document, user, header_form, lines, approve):
+@login_required
+@require_GET
+@never_cache
+def batch_result(request, batch_id, calculation_only=False):
+    company = company_for(request)
+    batch = get_object_or_404(UploadBatch, pk=batch_id, company=company)
+    rows, documents = batch_results(batch) if batch.completed_at else ([], [])
+    options = calculation_options(company)
+    return render(request, "register/batch.html", {
+        "company": company, "batch": batch, "rows": rows, "included_count": len(documents),
+        "excluded_count": len(rows) - len(documents), "totals": batch_totals(documents, options), "options": options,
+        "calculation_only": calculation_only,
+    })
+
+
+@login_required
+@require_POST
+def export_batch(request, batch_id):
+    company = company_for(request, write=True)
+    batch = get_object_or_404(UploadBatch, pk=batch_id, company=company)
+    rows, documents = batch_results(batch) if batch.completed_at else ([], [])
+    if not documents:
+        messages.error(request, "There are no exportable invoices in this batch.")
+        return redirect("batch", batch_id=batch.pk)
+    if len(documents) != len(rows) and request.POST.get("allow_partial") != "yes":
+        messages.error(request, "Review the excluded files and confirm a partial download.")
+        return redirect("batch", batch_id=batch.pk)
+    options = calculation_options(company)
+    workbook = workbook_for(documents, batch_rows=rows, options=options)
+    try:
+        archive_export(workbook, company=company, batch=batch, actor=request.user,
+                       template_version=BATCH_TEMPLATE_VERSION, rules_version=BATCH_RULES_VERSION,
+                       calculation_options=options,
+                       documents=[{"id": str(document.id), "revision": document.revision} for document in documents])
+    except OSError:
+        messages.error(request, "Excel could not be saved to history. Try the download again.")
+        return redirect("batch", batch_id=batch.pk)
+    return excel_download(workbook, f"invoice-batch-{batch.pk}.xlsx")
+
+
+def save_review(document, user, header_form, lines, approve, batch_mode=False):
     invoice = {"header": header_form.invoice_header(),
                "lines": [{key: form.cleaned_data.get(key, "") for key in LINE_LABELS} for form in lines]}
     note = header_form.cleaned_data["note"]
-    if (invoice != document.current or (approve and invoice_warnings(invoice))) and not note:
+    warnings = batch_validation(invoice) if batch_mode else invoice_warnings(invoice)
+    if (invoice != document.current or (approve and warnings)) and not note:
         header_form.add_error("note", "Describe your correction or how you resolved the exception.")
         return False
 
     with transaction.atomic():
         locked = Document.objects.select_for_update().get(pk=document.pk)
-        if locked.status != Document.Status.REVIEW or locked.revision != header_form.cleaned_data["revision"]:
+        initial_status = locked.status
+        editable_statuses = (Document.Status.REVIEW, Document.Status.READY) if batch_mode else (Document.Status.REVIEW,)
+        if initial_status not in editable_statuses or locked.revision != header_form.cleaned_data["revision"]:
             header_form.add_error(None, "This invoice changed while you were reviewing it. Reload the page.")
             return False
         locked.index_invoice(invoice)
-        if approve and matching_documents(locked).filter(status=Document.Status.APPROVED).exists():
-            header_form.add_error(None, "An invoice with this seller tax code, symbol, and number is already approved.")
+        matches = matching_documents(locked)
+        if approve and matches.filter(status__in=EXPORTABLE_STATUSES).exists():
+            header_form.add_error(None, "An invoice with this seller tax code, symbol, and number is already approved or ready to export.")
+            return False
+        if batch_mode and approve and not note and matches.exists():
+            header_form.add_error("note", "Explain why this invoice should be used for the duplicate key.")
             return False
         locked.reviewed = invoice
         locked.revision += 1
         if approve:
             locked.status = Document.Status.APPROVED
+        elif batch_mode:
+            locked.status = Document.Status.READY if not warnings and not matches.exists() else Document.Status.REVIEW
         updated = Document.objects.filter(pk=locked.pk, revision=locked.revision - 1,
-                                          status=Document.Status.REVIEW).update(
+                                          status=initial_status).update(
             invoice_number=locked.invoice_number, invoice_symbol=locked.invoice_symbol,
             seller_name=locked.seller_name, seller_tax_code=locked.seller_tax_code,
             invoice_date=locked.invoice_date, reviewed=locked.reviewed, revision=locked.revision,
@@ -131,14 +196,26 @@ def save_review(document, user, header_form, lines, approve):
 
 @login_required
 @require_http_methods(["GET", "POST"])
-def review_document(request, document_id):
-    company = company_for(request)
+@never_cache
+def review_document(request, document_id, batch_id=None):
+    company = company_for(request, write=request.method == "POST")
     document = get_object_or_404(Document, pk=document_id, company=company)
+    batches = UploadBatch.objects.filter(company=company, completed_at__isnull=False,
+                                        items__document=document, items__skipped_reason="")
+    batch = batches.first()
+    if batch_id is not None:
+        batch = get_object_or_404(batches, pk=batch_id)
+    view = "batch-review" if batch else "review"
+    params = {"document_id": document.pk}
+    if batch:
+        params["batch_id"] = batch.pk
     current = document.current
-    editable = document.status == Document.Status.REVIEW
+    editable = request.user.membership.can_process and (
+        document.status == Document.Status.REVIEW or (batch and document.status == Document.Status.READY)
+    )
     header_form = line_forms = None
     if request.method == "POST" and not editable:
-        return redirect("review", document_id=document.id)
+        return redirect(view, **params)
     if editable:
         data = request.POST if request.method == "POST" else None
         header_form = HeaderForm(data, initial={**current["header"], "revision": document.revision})
@@ -149,17 +226,21 @@ def review_document(request, document_id):
             else:
                 approve = request.POST.get("action") == "approve"
                 try:
-                    saved = save_review(document, request.user, header_form, line_forms, approve)
+                    saved = save_review(document, request.user, header_form, line_forms, approve, batch_mode=batch is not None)
                 except IntegrityError:
-                    header_form.add_error(None, "An invoice with this seller tax code, symbol, and number is already approved.")
+                    header_form.add_error(None, "An invoice with this seller tax code, symbol, and number is already approved or ready to export.")
                 else:
                     if saved:
+                        if batch:
+                            messages.success(request, "Invoice confirmed." if approve else "Corrections saved. Batch checks updated.")
+                            return redirect("batch", batch_id=batch.pk)
                         messages.success(request, "Invoice approved." if approve else "Corrections saved.")
-                        return redirect("review", document_id=document.id)
+                        return redirect(view, **params)
     source = document.extracted
+    warnings = (batch_validation(current) if batch else invoice_warnings(current)) if current else []
     return render(request, "register/review.html", {
-        "company": company, "document": document, "current": current, "header_form": header_form,
-        "line_forms": line_forms, "warnings": invoice_warnings(current) if current else [],
+        "company": company, "document": document, "batch": batch, "current": current, "header_form": header_form,
+        "line_forms": line_forms, "warnings": warnings,
         "matches": matching_documents(document), "history": document.reviews.select_related("actor"),
         "line_labels": LINE_LABELS.values(),
         "display_header": [(label, current["header"][key]) for key, label in HEADER_LABELS.items()] if current else [],
@@ -186,15 +267,19 @@ def download_original(request, document_id):
 @login_required
 @require_POST
 def export_register(request):
-    company = company_for(request)
+    company = company_for(request, write=True)
     documents = list(Document.objects.filter(company=company, status=Document.Status.APPROVED)
                      .order_by("invoice_date", "seller_name", "invoice_number", "id"))
     if not documents:
         messages.info(request, "Approve an invoice before exporting.")
         return redirect("register")
     workbook = workbook_for(documents)
-    Export.objects.create(company=company, actor=request.user, template_version=TEMPLATE_VERSION,
-                          documents=[{"id": str(document.id), "revision": document.revision} for document in documents])
+    try:
+        archive_export(workbook, company=company, actor=request.user, template_version=TEMPLATE_VERSION,
+                       documents=[{"id": str(document.id), "revision": document.revision} for document in documents])
+    except OSError:
+        messages.error(request, "Excel could not be saved to history. Try the download again.")
+        return redirect("register")
     return excel_download(workbook, "purchase-register.xlsx")
 
 
@@ -206,10 +291,45 @@ def excel_download(workbook, filename):
 
 
 @login_required
+@require_GET
+@never_cache
+def processing_history(request):
+    company = company_for(request)
+    batches = UploadBatch.objects.filter(company=company).annotate(file_count=Count("items")).order_by("-created_at", "id")
+    exports = Export.objects.filter(company=company).select_related("actor").order_by("-created_at", "-id")
+    return render(request, "register/history.html", {
+        "company": company,
+        "batches": Paginator(batches, 20).get_page(request.GET.get("batches")),
+        "exports": Paginator(exports, 20).get_page(request.GET.get("exports")),
+    })
+
+
+@login_required
+@require_GET
+def download_export(request, export_id):
+    record = get_object_or_404(Export, pk=export_id, company=company_for(request))
+    if not record.file:
+        raise Http404("The saved workbook is unavailable.")
+    try:
+        workbook = record.file.open("rb")
+    except FileNotFoundError as error:
+        raise Http404("The saved workbook is unavailable.") from error
+    filename = f"invoice-batch-{record.batch_id}.xlsx" if record.batch_id else "purchase-register.xlsx"
+    return excel_download(workbook, filename)
+
+
+@login_required
+@require_GET
+def download_invoice_template(request):
+    company_for(request)
+    return excel_download(workbook_for([], input_template=True), "invoice-upload-template.xlsx")
+
+
+@login_required
 @require_http_methods(["GET", "POST"])
 @never_cache
 def reconcile_register(request):
-    company = company_for(request)
+    company = company_for(request, write=True)
     submitted = request.method == "POST"
     form = ReconciliationForm(request.POST if submitted else None, request.FILES if submitted else None)
     result = None
@@ -221,14 +341,14 @@ def reconcile_register(request):
             form.add_error("workbook", str(error))
         else:
             documents = list(Document.objects.filter(
-                company=company, status=Document.Status.APPROVED, invoice_date__range=(start, end)
+                company=company, status__in=EXPORTABLE_STATUSES, invoice_date__range=(start, end)
             )[:MAX_WORKBOOK_ROWS + 1])
             if len(documents) > MAX_WORKBOOK_ROWS:
-                form.add_error("end", f"Choose a shorter period with up to {MAX_WORKBOOK_ROWS:,} approved invoices.")
+                form.add_error("end", f"Choose a shorter period with up to {MAX_WORKBOOK_ROWS:,} workspace invoices.")
             else:
                 matched, exceptions = reconcile(documents, rows, unresolved_keys)
                 result = {"matched": matched, "exceptions": exceptions, "issues": issues,
-                          "outside_period": outside_period, "approved": len(documents), "usable": len(rows)}
+                          "outside_period": outside_period, "workspace_count": len(documents), "usable": len(rows)}
     return render(request, "register/reconcile.html", {"company": company, "form": form, "result": result})
 
 

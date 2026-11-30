@@ -5,7 +5,7 @@
 <div class="page-heading">
   <div>
     <h1>Reconcile invoices</h1>
-    <p>Compare approved invoices and an external Excel register for the same invoice dates.</p>
+    <p>Compare exportable invoices and an external Excel register for the same invoice dates.</p>
   </div>
   <a class="button outline" href="{% url 'reconcile-template' %}">Download Excel template</a>
 </div>
@@ -26,7 +26,7 @@
 {% if result %}
 <section aria-labelledby="results-title">
   <h2 class="results-heading" id="results-title">Reconciliation results</h2>
-  <p class="results-context">{{ result.approved }} approved invoices · {{ result.usable }} usable workbook rows{% if result.outside_period %} · {{ result.outside_period }} workbook rows outside the period{% endif %}</p>
+  <p class="results-context">{{ result.workspace_count }} workspace invoices · {{ result.usable }} usable workbook rows{% if result.outside_period %} · {{ result.outside_period }} workbook rows outside the period{% endif %}</p>
   <div class="metrics">
     <div><span>Matched</span><strong>{{ result.matched }}</strong></div>
     <div><span>Invoice exceptions</span><strong>{{ result.exceptions|length }}</strong></div>
@@ -40,14 +40,14 @@
   {% endif %}
   <div class="card table-scroll">
     <table>
-      <thead><tr><th scope="col">Seller tax code</th><th scope="col">Invoice</th><th scope="col">Approved invoice</th>
+      <thead><tr><th scope="col">Seller tax code</th><th scope="col">Invoice</th><th scope="col">Workspace invoice</th>
         <th scope="col">Workbook</th><th scope="col">Exception</th></tr></thead>
       <tbody>
         {% for item in result.exceptions %}
         <tr>
           <td>{{ item.key.0 }}</td>
           <td>{{ item.key.2 }}<small>{{ item.key.1 }}</small></td>
-          <td>{% if item.invoice %}<a href="{% url 'review' item.invoice.id %}">{{ item.invoice.reviewed.header.total }} {{ item.invoice.reviewed.header.currency }}</a>
+          <td>{% if item.invoice %}<a href="{% url 'review' item.invoice.id %}">{{ item.invoice.current.header.total }} {{ item.invoice.current.header.currency }}</a>
             <small>{{ item.invoice.invoice_date|date:"Y-m-d" }}</small>{% else %}—{% endif %}</td>
           <td>{% if item.workbook %}{{ item.workbook.total }} {{ item.workbook.currency }}
             <small>{{ item.workbook.issued|date:"Y-m-d" }} · row {{ item.workbook.number }}</small>

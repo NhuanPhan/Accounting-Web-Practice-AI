@@ -1,31 +1,48 @@
 {% extends 'register/base.html' %}
 {% block content %}
 <div class="page-heading">
-  <div><h1>Supplier invoices</h1><p>Import invoice XML, review the details, and export your approved register.</p></div>
-  <form method="post" action="{% url 'export' %}">{% csrf_token %}
-    <button class="button outline" type="submit" {% if not approved_count %}disabled{% endif %}>Export approved to Excel</button>
-  </form>
+  <div><h1>{% if documents_only %}Documents{% else %}Supplier invoices{% endif %}</h1><p>{{ company.name }}</p></div>
+  {% if approved_count and request.user.membership.can_process %}<form method="post" action="{% url 'export' %}">{% csrf_token %}
+    <button class="button outline" type="submit">Export approved register</button>
+  </form>{% endif %}
 </div>
 
-<div class="metrics" aria-label="Document counts">
+{% if not documents_only %}<div class="metrics" aria-label="Document counts">
   <div><span>Needs review</span><strong>{{ review_count }}</strong></div>
-  <div><span>Approved</span><strong>{{ approved_count }}</strong></div>
+  <div><span>Ready to export</span><strong>{{ ready_count }}</strong></div>
   <div><span>Import errors</span><strong>{{ failed_count }}</strong></div>
-</div>
+</div>{% endif %}
 
-<section class="card upload" aria-labelledby="upload-title">
-  <div><h2 id="upload-title">Import XML invoices</h2><p>Upload up to 20 files. Each file can be up to 2 MB.</p></div>
-  <form action="{% url 'import' %}" method="post" enctype="multipart/form-data" class="upload-form">
+{% if request.user.membership.can_process %}<section class="card upload" aria-labelledby="upload-title">
+  <div><h2 id="upload-title">Upload invoices</h2><p>One invoice per XML, text-based PDF or XLSX file. Up to 20 files, 2 MB each.</p>
+    <a href="{% url 'invoice-template' %}">Download the Excel input template</a></div>
+  <form action="{% url 'import-batch' %}" method="post" enctype="multipart/form-data" class="upload-form">
     {% csrf_token %}
     <label class="dropzone" for="files">
       <span class="drop-icon" aria-hidden="true">↑</span>
-      <span><strong>Choose XML files</strong><span class="drop-hint"> or drop them here</span></span>
-      <input id="files" type="file" name="files" accept=".xml,application/xml,text/xml" multiple required>
+      <span><strong>Choose invoice files</strong><span class="drop-hint"> or drop them here</span></span>
+      <input id="files" type="file" name="files" accept=".xml,.pdf,.xlsx" multiple required>
       <span class="selection" aria-live="polite"></span>
     </label>
-    <button class="button primary" type="submit">Import files</button>
+    <button class="button primary" type="submit">Process files</button>
   </form>
+  <div class="upload-progress" hidden>
+    <progress aria-label="Upload progress" max="100"></progress>
+    <p role="status"></p>
+  </div>
+</section>{% endif %}
+
+{% if recent_batches and not documents_only %}
+<section class="card review-card" aria-labelledby="batch-title">
+  <h2 id="batch-title">Recent uploads</h2>
+  <ul class="history batch-list">
+    {% for batch in recent_batches %}
+    <li><a href="{% url 'batch' batch.id %}">Batch {{ batch.id|stringformat:"s"|slice:":8" }}</a>
+      <small>{{ batch.created_at|date:"Y-m-d H:i" }} · {{ batch.file_count }} file{{ batch.file_count|pluralize }}{% if not batch.completed_at %} · Processing{% endif %}</small></li>
+    {% endfor %}
+  </ul>
 </section>
+{% endif %}
 
 <section class="card document-card" aria-labelledby="document-title">
   <h2 id="document-title">Documents</h2>

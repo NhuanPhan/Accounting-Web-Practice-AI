@@ -6,26 +6,53 @@ from django.db import models
 
 class Company(models.Model):
     name = models.CharField(max_length=150, unique=True)
+    group_by_supplier = models.BooleanField(default=False)
+    include_source_tax = models.BooleanField(default=False)
 
     def __str__(self):
         return self.name
 
 
 class Membership(models.Model):
+    class Role(models.TextChoices):
+        OWNER = "owner", "Owner"
+        PROCESSOR = "processor", "Processor"
+        VIEWER = "viewer", "Viewer"
+
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     company = models.ForeignKey(Company, on_delete=models.PROTECT)
+    role = models.CharField(max_length=12, choices=Role.choices, default=Role.PROCESSOR)
+
+    @property
+    def can_manage(self):
+        return self.role == self.Role.OWNER or self.user.is_superuser
+
+    @property
+    def can_process(self):
+        return self.role != self.Role.VIEWER or self.can_manage
 
     def __str__(self):
         return f"{self.user} · {self.company}"
 
 
+class Invitation(models.Model):
+    company = models.ForeignKey(Company, related_name="invitations", on_delete=models.CASCADE)
+    role = models.CharField(max_length=12, choices=Membership.Role.choices)
+    code_hash = models.CharField(max_length=64, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(null=True)
+
+
 def original_path(document, filename):
-    return f"{document.company_id}/{document.id}.xml"
+    suffix = filename.rsplit(".", 1)[-1].lower()
+    return f"{document.company_id}/{document.id}.{suffix}"
 
 
 class Document(models.Model):
     class Status(models.TextChoices):
         REVIEW = "review", "Needs review"
+        READY = "ready", "Ready to export"
         APPROVED = "approved", "Approved"
         INVALID = "invalid", "Invalid XML"
         UNSUPPORTED = "unsupported", "Unsupported"
@@ -45,6 +72,7 @@ class Document(models.Model):
     invoice_date = models.DateField(null=True)
     schema_version = models.CharField(max_length=50, blank=True)
     extracted = models.JSONField(default=dict)
+    normalized = models.JSONField(default=dict)
     reviewed = models.JSONField(default=dict)
     error = models.CharField(max_length=255, blank=True)
     revision = models.PositiveIntegerField(default=0)
@@ -55,14 +83,14 @@ class Document(models.Model):
             models.UniqueConstraint(fields=["company", "digest"], name="unique_original_per_company"),
             models.UniqueConstraint(
                 fields=["company", "seller_tax_code", "invoice_symbol", "invoice_number"],
-                condition=models.Q(status="approved"),
-                name="unique_approved_invoice_per_company",
+                condition=models.Q(status__in=["approved", "ready"]),
+                name="unique_exportable_invoice_per_company",
             ),
         ]
 
     @property
     def current(self):
-        return self.reviewed or self.extracted
+        return self.reviewed or self.normalized or self.extracted
 
     def index_invoice(self, invoice):
         header = invoice["header"]
@@ -85,9 +113,46 @@ class Review(models.Model):
         ordering = ["-created_at", "-pk"]
 
 
+class UploadBatch(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    company = models.ForeignKey(Company, on_delete=models.PROTECT)
+    uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    created_at = models.DateTimeField(auto_now_add=True)
+    completed_at = models.DateTimeField(null=True)
+
+    class Meta:
+        ordering = ["-created_at", "id"]
+
+
+class UploadBatchItem(models.Model):
+    batch = models.ForeignKey(UploadBatch, related_name="items", on_delete=models.PROTECT)
+    position = models.PositiveIntegerField()
+    filename = models.CharField(max_length=255)
+    document = models.ForeignKey(Document, null=True, on_delete=models.PROTECT)
+    skipped_reason = models.CharField(max_length=255, blank=True)
+
+    class Meta:
+        ordering = ["position"]
+        constraints = [
+            models.UniqueConstraint(fields=["batch", "position"], name="unique_item_position_per_batch"),
+            models.UniqueConstraint(fields=["batch", "document"], condition=models.Q(skipped_reason=""),
+                                    name="unique_included_document_per_batch"),
+            models.CheckConstraint(condition=models.Q(document__isnull=False) | ~models.Q(skipped_reason=""),
+                                   name="batch_item_document_or_skip_reason"),
+        ]
+
+
+def export_path(export, filename):
+    return f"exports/{export.company_id}/{uuid.uuid4()}.xlsx"
+
+
 class Export(models.Model):
     company = models.ForeignKey(Company, on_delete=models.PROTECT)
+    batch = models.ForeignKey(UploadBatch, null=True, on_delete=models.PROTECT)
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
     created_at = models.DateTimeField(auto_now_add=True)
     template_version = models.CharField(max_length=30)
+    rules_version = models.CharField(max_length=30, blank=True)
+    calculation_options = models.JSONField(default=dict)
+    file = models.FileField(upload_to=export_path, blank=True)
     documents = models.JSONField()

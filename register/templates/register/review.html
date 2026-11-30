@@ -1,7 +1,8 @@
 {% extends 'register/base.html' %}
 {% block title %}Invoice details · Purchase register{% endblock %}
 {% block content %}
-<a class="back" href="{% url 'register' %}">← Supplier invoices</a>
+{% if batch %}<a class="back" href="{% url 'batch' batch.id %}">← Batch results</a>
+{% else %}<a class="back" href="{% url 'register' %}">← Supplier invoices</a>{% endif %}
 <div class="page-heading">
   <div><h1>{{ document.filename }}</h1><p><span class="status {{ document.status }}">{{ document.get_status_display }}</span>
     {% if document.schema_version %} · XML version {{ document.schema_version }}{% endif %}</p></div>
@@ -48,16 +49,18 @@
   </section>
   <section class="card review-card">
     {{ header_form.note.label_tag }}{{ header_form.note }}{{ header_form.note.errors }}
-    <p class="form-hint">A note is required when saving a correction or approving with a remaining warning.</p>
+    <p class="form-hint">{% if batch %}Add a note when correcting values or confirming an exception.
+      {% else %}A note is required when saving a correction or approving with a remaining warning.{% endif %}</p>
     <div class="actions">
       <button class="button outline" name="action" value="save" type="submit">Save corrections</button>
-      <button class="button primary" name="action" value="approve" type="submit">Approve invoice</button>
+      {% if not batch or warnings or matches %}<button class="button primary" name="action" value="approve" type="submit">
+        {% if batch %}Confirm for export{% else %}Approve invoice{% endif %}</button>{% endif %}
     </div>
   </section>
 </form>
 {% elif current %}
 <section class="card review-card">
-  <h2>Approved invoice</h2>
+  <h2>Invoice details</h2>
   <dl class="field-grid">{% for label, value in display_header %}<div><dt>{{ label }}</dt><dd>{{ value|default:'—' }}</dd></div>{% endfor %}</dl>
   {% include 'register/lines.html' with rows=display_lines %}
 </section>

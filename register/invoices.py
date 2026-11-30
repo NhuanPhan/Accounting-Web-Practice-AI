@@ -5,6 +5,7 @@ from decimal import Decimal
 from defusedxml import ElementTree
 from defusedxml.common import DefusedXmlException
 
+MAX_BATCH_FILES = 20
 MAX_FILE_BYTES = 2 * 1024 * 1024
 MAX_LINES = 150
 DECIMAL_PATTERN = re.compile(r"[+-]?\d{1,18}(?:\.\d{1,8})?")
@@ -21,6 +22,8 @@ LINE_LABELS = {
 }
 REQUIRED_HEADER = {"number", "symbol", "date", "seller_tax_code", "seller_name", "currency", "total"}
 HEADER_LIMITS = {"number": 50, "symbol": 50, "seller_tax_code": 30, "buyer_tax_code": 30}
+PARTY_NAME_LIMIT = 300
+LINE_TEXT_LIMITS = {"description": 500, "unit": 50, "tax_rate": 50}
 MONEY_FIELDS = {"subtotal", "tax", "total", "quantity", "unit_price", "amount"}
 
 
@@ -124,6 +127,46 @@ def invoice_warnings(invoice):
             if subtotal + tax != total:
                 warnings.append("Subtotal plus tax differs from the stated total.")
     return warnings
+
+
+def batch_validation(invoice):
+    warnings = invoice_warnings(invoice)
+    header = invoice["header"]
+    for key, limit in {**HEADER_LIMITS, "seller_name": PARTY_NAME_LIMIT, "buyer_name": PARTY_NAME_LIMIT}.items():
+        size = len(header[key].upper()) if key in HEADER_LIMITS else len(header[key])
+        if size > limit:
+            warnings.append(f"{HEADER_LABELS[key]} exceeds {limit} characters.")
+    currency = header["currency"]
+    if currency and not re.fullmatch(r"[A-Za-z]{3}", currency):
+        warnings.append("Currency must be a three-letter code.")
+    for key in ("subtotal", "tax", "total"):
+        try:
+            decimal_text(header[key])
+        except ValueError:
+            message = "One or more totals use an unsupported number format."
+            if message not in warnings:
+                warnings.append(message)
+            break
+    for number, line in enumerate(invoice["lines"], start=1):
+        invalid_numbers = [LINE_LABELS[key] for key in LINE_LABELS if key in MONEY_FIELDS
+                           and line[key] and not DECIMAL_PATTERN.fullmatch(line[key])]
+        if invalid_numbers:
+            warnings.append(f"Line {number}: review {', '.join(invalid_numbers)}.")
+        for key, limit in LINE_TEXT_LIMITS.items():
+            if len(line[key]) > limit:
+                warnings.append(f"Line {number}: {LINE_LABELS[key]} exceeds {limit} characters.")
+    return warnings
+
+
+def normalized_invoice(invoice):
+    header = invoice["header"].copy()
+    header["date"] = date.fromisoformat(header["date"]).isoformat()
+    header["currency"] = header["currency"].upper()
+    for key in ("subtotal", "tax", "total"):
+        header[key] = decimal_text(header[key])
+    lines = [{key: decimal_text(value) if key in MONEY_FIELDS else value for key, value in line.items()}
+             for line in invoice["lines"]]
+    return {"header": header, "lines": lines}
 
 
 def indexable_invoice(invoice):

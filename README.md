@@ -1,6 +1,6 @@
 # Accounting Web Practice AI
 
-A two-user pilot for producing a purchase register from Vietnamese supplier invoice XML. It takes a batch of XML files through review and approval to an Excel workbook with invoice and line-item sheets.
+A browser application for turning supplier invoices into an Excel purchase register. A workspace user can upload a batch, preview the extraction, handle exceptions, review exact totals and download a workbook. History retains each batch and the Excel file that was downloaded.
 
 ## Project planning
 
@@ -8,33 +8,61 @@ The Vietnamese planning documents cover [requirements and MVP scope](docs/PRD.md
 
 ## Run locally
 
-Use Python 3.11 or newer. These commands use PowerShell on Windows.
+Install Python 3.11 or newer. On Windows, open PowerShell in the repository and run:
 
 ```powershell
-py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe manage.py migrate
-.\.venv\Scripts\python.exe manage.py createsuperuser
-.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
+.\run-local.ps1
 ```
 
-1. Open [Django admin](http://127.0.0.1:8000/admin/) and sign in with the account you created.
-2. Create a Company. Create the second user in **Users** and create a Membership for each user in that Company, including for your own account if you will also review invoices.
-3. Open the [purchase register](http://127.0.0.1:8000/). Upload the [synthetic sample](samples/example-invoice.xml), sign in as the reviewer if desired, open the invoice, approve it, and export the workbook.
+The script installs dependencies in `.venv`, applies database migrations and starts the app at [http://127.0.0.1:8000](http://127.0.0.1:8000). Use `-Port 8001` if the default port is busy. For environment settings and hosted execution, see the [deployment guide](docs/DEPLOYMENT_GUIDE.md).
 
-Run the integration checks with `python manage.py test` in the activated environment.
+1. Open the application and choose **Create an account**. Enter a new company name to become its owner.
+2. On **Supplier invoices**, upload the [synthetic XML sample](samples/example-invoice.xml) and choose **Process files**.
+3. Open the invoice to see extracted values and the original. Open **View calculations** to see the totals and choose **Download Excel**. A mixed batch asks for confirmation before downloading only the ready invoices, and the workbook lists the excluded files.
+4. Open **History** to open a batch again or download the exact saved workbook.
+5. In **Settings**, the owner can group the summary by supplier and include source subtotal and tax amounts. **People** creates single-use invitations for processors or viewers and changes their roles.
 
-## Pilot scope
+Run the tests with `.\.venv\Scripts\python.exe manage.py test` on Windows or `python manage.py test` in an activated virtual environment.
 
-- The import recognizes the demonstrated `DLHDon` structure, including the direct `HDon` wrapper and a single invoice within a `DLieu` envelope. The pilot records the source version and checks the structure. Coverage of supplier-specific variants needs redacted samples.
-- A batch accepts up to 20 XML files of up to 2 MB each and 150 recognized lines per invoice. Identical uploads are skipped per company. A matching seller tax code, invoice symbol, and invoice number raises a duplicate warning and only one matching invoice can be approved.
-- Reviewers can change extracted fields and need to state a reason for corrections or approval with a remaining warning. The original is retained and past review snapshots are recorded. Approved records are locked for this pilot.
-- An export includes all approved invoices in the company. Identifiers are written as text. Amounts exceeding 15 significant digits are also written as text to retain their precision.
+## Supported invoice files
+
+Use up to 20 files in each batch, 2 MiB per file and 150 line items per invoice.
+
+| File | Supported input |
+|---|---|
+| XML | One invoice in the demonstrated `DLHDon` structure, including `HDon` and the supported `DLieu` wrapper. |
+| XLSX | One invoice per workbook. Use **Download the Excel input template** on the upload page. Enter one invoice on `Invoices` and its rows on the optional `Line items` sheet. Use text for invoice identifiers and replace formulas with their values. |
+| PDF | One text-based invoice of up to five pages. Put each invoice field on its own line, with a label and a colon. Use the Excel header labels or their supported Vietnamese equivalents. Use `Item: Description \| Unit \| Quantity \| Unit price \| Amount \| Tax rate` for each line item, including empty positions. Enter ungrouped decimal amounts and use `YYYY-MM-DD` dates. |
+
+For example, an English text-based PDF can contain these lines:
+
+```text
+Invoice number: 0000123
+Invoice symbol: C26DEMO
+Invoice date: 2026-11-25
+Seller tax code: 0000000001
+Seller name: Example Supplier
+Currency: VND
+Subtotal: 100000
+Tax amount: 10000
+Total: 110000
+Item: Transportation | trip | 2 | 50000 | 100000 | 10%
+```
+
+Coverage of supplier-specific layouts needs redacted samples. Scanned PDFs, OCR, legacy XLS, CSV, and XLSX imports that contain multiple invoices are follow-on work. The reconciliation tool reads a separate multi-row XLSX register.
+
+## Calculations and access
+
+Each batch export includes only eligible records in the selected upload. The app counts a byte-identical file once per batch and flags distinct files with the same business invoice key for review. A file reused in another batch refers to the saved original. The key is seller tax code, invoice symbol, and invoice number.
+
+The summary adds source amounts by currency. Supplier grouping and source subtotal and tax sums are optional workspace settings. If any source subtotal or tax in a group is missing, its aggregate remains blank in Excel. The app preserves source values and does not recalculate VAT or convert currencies. Identifiers and high-precision values beyond Excel's numeric precision are written as text.
+
+Owners manage people and calculation settings. Processors upload, correct and create exports. Viewers can open their workspace records and download existing files. New standalone registrations create separate workspaces. Invitation codes assign the selected role in an existing workspace.
 
 ## Reconcile an external register
 
 Select **Reconcile** after signing in. Download the template and fill it from a separate register, or use an existing workbook with the same column labels in row 1. The app uses the `Invoices` sheet when present and otherwise reads the first sheet. Keep invoice identifiers as text and enter dates as Excel dates or ISO dates (`YYYY-MM-DD`). Use values in the six required columns because formula cells are flagged for review.
 
-Choose the same invoice date range for both sources. The comparison matches by seller tax code, invoice symbol, and invoice number, and reports missing entries, duplicate rows, and differences in invoice date, currency, or total. The comparison does not save the uploaded workbook or update approved invoices.
+Choose the same date range for both sources. The comparison matches by seller tax code, invoice symbol, and invoice number, and reports missing entries, duplicate rows, and differences in invoice date, currency, or total. The submitted workbook is used for that comparison.
 
-SQLite and private originals are stored in the ignored `.local-data` directory by default. Back up the database and originals together. Use `ACCOUNTING_DATA_DIR` to place both outside the checkout, for example on a private local disk. The local development server is intended for loopback use. PostgreSQL can be configured through `ACCOUNTING_DB_HOST`, `ACCOUNTING_DB_NAME`, `ACCOUNTING_DB_USER`, `ACCOUNTING_DB_PASSWORD`, `ACCOUNTING_DB_PORT` and `ACCOUNTING_DB_SSLMODE` after installing the `psycopg` driver. Remote deployment needs HTTPS and persistent storage, plus a unique `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=0`, and explicit `DJANGO_ALLOWED_HOSTS`.
+Back up the database, private originals and saved exports together. The startup script uses Windows local application data. Set `ACCOUNTING_DATA_DIR` to choose a different private location.
