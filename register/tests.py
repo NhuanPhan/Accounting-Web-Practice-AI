@@ -204,6 +204,16 @@ class RegisterTests(TestCase):
         self.client.force_login(self.outsider)
         self.assertEqual(self.client.get(reverse("download-export", args=[export.pk])).status_code, 404)
 
+    def test_downloadable_pdf_example_imports_and_exports(self):
+        sample = Path(__file__).resolve().parent / "static" / "register" / "smartledger-invoice-example.pdf"
+        self.assertContains(self.client.get(reverse("register")), sample.name)
+        page, batch = self.upload_batch((sample.name, sample.read_bytes()))
+        self.assertEqual((page.context["included_count"], page.context["excluded_count"]), (1, 0))
+        response = self.client.post(reverse("batch-export", args=[batch.pk]))
+        workbook = load_workbook(BytesIO(b"".join(response.streaming_content)))
+        self.assertEqual(workbook["Invoices"]["B2"].value, "0000842")
+        self.assertEqual(list(workbook["Summary"].values)[1], ("VND", 1, 275000))
+
     def test_owner_calculation_settings_apply_to_preview_and_snapshot(self):
         membership = self.user.membership
         membership.role = Membership.Role.OWNER

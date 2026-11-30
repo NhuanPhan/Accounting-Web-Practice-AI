@@ -1,4 +1,5 @@
 {% extends 'register/base.html' %}
+{% load static %}
 {% block title %}{% if calculation_only %}Calculations and export{% else %}Batch results{% endif %}{% endblock %}
 {% block content %}
 {% if calculation_only %}<a class="back" href="{% url 'batch' batch.id %}">← Batch results</a>
@@ -63,7 +64,11 @@
             {% else %}{{ row.item.filename }}{% endif %}</td>
           <td>{{ row.item.document.invoice_number|default:"—" }}</td>
           <td><span class="status {% if row.included %}ready{% endif %}">{{ row.status }}</span></td>
-          <td>{% for reason in row.reasons %}<div>{{ reason }}</div>{% empty %}Included in Excel{% endfor %}</td>
+          <td>{% for reason in row.reasons %}<div>{{ reason }}</div>{% empty %}Included in Excel{% endfor %}
+            {% if row.item.document.status == 'unsupported' and row.item.filename|lower|slice:"-4:" == '.pdf' %}
+            <small><a href="{% static 'register/smartledger-invoice-example.pdf' %}" download>Download a supported PDF example</a></small>
+            {% endif %}
+          </td>
         </tr>
         {% endfor %}
       </tbody>

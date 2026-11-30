@@ -1,4 +1,5 @@
 {% extends 'register/base.html' %}
+{% load static %}
 {% block title %}{% if documents_only %}Documents{% else %}Overview{% endif %}{% endblock %}
 {% block content %}
 <div class="page-heading">
@@ -30,7 +31,10 @@
       <span class="selection" aria-live="polite"></span>
     </label>
     <div class="upload-footer">
-      <p>XML, text-based PDF, or XLSX<br><small>One invoice per file · 20 files max · 2 MB each</small></p>
+      <p>XML, supported PDF invoice layouts, or XLSX<br>
+        <small>One invoice per file · 20 files max · 2 MB each</small><br>
+        <a class="utility-link" href="{% static 'register/smartledger-invoice-example.pdf' %}" download>Download a PDF example <span aria-hidden="true">↓</span></a>
+      </p>
       <button class="button primary" type="submit">Process files <span aria-hidden="true">→</span></button>
     </div>
   </form>

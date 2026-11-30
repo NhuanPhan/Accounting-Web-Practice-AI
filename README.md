@@ -34,7 +34,7 @@ Use up to 20 files in each batch, 2 MiB per file and 150 line items per invoice.
 | XLSX | One invoice per workbook. Use **Download the Excel input template** on the upload page. Enter one invoice on `Invoices` and its rows on the optional `Line items` sheet. Use text for invoice identifiers and replace formulas with their values. |
 | PDF | One text-based invoice of up to five pages. Put each invoice field on its own line, with a label and a colon. Use the Excel header labels or their supported Vietnamese equivalents. Use `Item: Description \| Unit \| Quantity \| Unit price \| Amount \| Tax rate` for each line item, including empty positions. Enter ungrouped decimal amounts and use `YYYY-MM-DD` dates. |
 
-For example, an English text-based PDF can contain these lines:
+The [downloadable PDF example](register/static/register/smartledger-invoice-example.pdf) shows the supported text-based layout. An invoice can contain lines like these:
 
 ```text
 Invoice number: 0000123

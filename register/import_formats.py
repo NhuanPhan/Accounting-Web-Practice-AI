@@ -71,7 +71,7 @@ def parse_pdf_invoice(raw):
                 raise UnsupportedInvoice("The PDF repeats a header field with a different value.")
             header[key] = value
     if not any(header.get(key) for key in ("number", "seller_tax_code", "total")):
-        raise UnsupportedInvoice("The PDF does not match the supported labeled invoice layout.")
+        raise UnsupportedInvoice("Use a text-based invoice matching the PDF example, or upload the original invoice XML.")
     return {"header": {key: header.get(key, "") for key in HEADER_LABELS}, "lines": lines}
 
 
