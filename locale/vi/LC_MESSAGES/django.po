@@ -143,6 +143,9 @@ msgstr "Đổi ngôn ngữ giao diện trên trình duyệt này."
 msgid "Check totals and export Excel"
 msgstr "Kiểm tra tổng tiền và xuất Excel"
 
+msgid "Choose Excel file"
+msgstr "Chọn tệp Excel"
+
 msgid "Choose a different company name or use an invitation."
 msgstr "Chọn tên công ty khác hoặc dùng mã mời."
 
@@ -566,6 +569,9 @@ msgstr "Không trích xuất được dòng hàng hóa, dịch vụ."
 
 msgid "No recorded XML breakdown is available for this batch. Check the invoice totals for the recorded tax."
 msgstr "Lô này chưa có bảng chi tiết thuế theo thuế suất. Xem tiền thuế đã ghi ở phần tổng hợp hóa đơn."
+
+msgid "No workbook selected"
+msgstr "Chưa chọn tệp"
 
 msgid "Note"
 msgstr "Ghi chú"

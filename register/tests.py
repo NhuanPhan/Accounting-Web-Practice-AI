@@ -227,7 +227,7 @@ class RegisterTests(TestCase):
         pdf, xlsx = sample_pdf(), sample_xlsx()
         page, batch = self.upload_batch(("input.xml", SAMPLE), ("input.pdf", pdf), ("input.xlsx", xlsx))
         self.assertEqual((page.context["included_count"], page.context["excluded_count"]), (3, 0))
-        self.assertContains(page, "330000")
+        self.assertContains(page, "330,000")
         for name, raw in [("input.pdf", pdf), ("input.xlsx", xlsx)]:
             document = Document.objects.get(filename=name)
             response = self.client.get(reverse("original", args=[document.pk]))
@@ -261,12 +261,31 @@ class RegisterTests(TestCase):
             "include_source_tax": "on", "group_by_supplier": "on",
         }).status_code, 302)
         page, batch = self.upload_batch(("invoice.xml", SAMPLE))
-        self.assertContains(page, "Source subtotal 100000")
+        self.assertContains(page, "<dt>Subtotal</dt>", html=True)
+        self.assertContains(page, "<dd>100,000</dd>", html=True)
         response = self.client.post(reverse("batch-export", args=[batch.pk]))
         sheet = load_workbook(BytesIO(b"".join(response.streaming_content)))["Summary"]
         self.assertEqual(list(sheet.values)[1], ("VND", "0000000001", 1, 110000, 100000, 10000))
         self.assertEqual(Export.objects.get().calculation_options,
                          {"group_by_supplier": True, "include_source_tax": True})
+
+    def test_calculation_pages_format_currency_without_losing_precision(self):
+        usd = (SAMPLE.replace(b"VND", b"USD").replace(b"<ThTien>100000", b"<ThTien>2199.10000000")
+               .replace(b"<TgTCThue>100000", b"<TgTCThue>2199.10000000")
+               .replace(b"<TgTThue>10000", b"<TgTThue>196.74000000").replace(b"110000", b"2395.84000000"))
+        precise = (SAMPLE.replace(b"0000123", b"0000124").replace(b"<ThTien>100000", b"<ThTien>0.12345678")
+                   .replace(b"<TgTCThue>100000", b"<TgTCThue>0.12345678")
+                   .replace(b"<TgTThue>10000", b"<TgTThue>0").replace(b"110000", b"0.12345678"))
+        _, batch = self.upload_batch(("usd.xml", usd), ("precise.xml", precise))
+        url = reverse("batch-calculations", args=[batch.pk])
+        for page in (self.client.get(url), self.client.get(url, {"view": "suppliers"})):
+            self.assertContains(page, "2,395.84")
+            self.assertContains(page, "2,199.10")
+            self.assertContains(page, "0.12345678")
+            self.assertNotContains(page, "2,199.10000000")
+        localized = self.client.get(url, headers={"Accept-Language": "vi"})
+        self.assertContains(localized, "2.395,84")
+        self.assertContains(localized, "2.199,10")
 
     def test_calculations_group_suppliers_and_keep_xml_tax_separate_from_line_amounts(self):
         def vat_row(rate, subtotal, tax):

@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n money %}
 <section class="card document-card report-card" aria-labelledby="cost-report-title">
   <h2 id="cost-report-title">{% translate "Purchase costs" %}</h2>
   <p class="report-context">{% translate "Review the purchase costs saved on invoices in this batch, grouped by project or trip, expense category, and currency." %}</p>
@@ -14,9 +14,9 @@
       <tbody>{% for row in cost_report.totals %}<tr>
         <th scope="row">{{ row.target|default:"—" }}</th><td>{{ row.category|default:"—" }}</td><td>{{ row.currency }}</td>
         <td class="report-number">{{ row.count }}</td>
-        <td class="report-number">{{ row.subtotal|floatformat:"-8g"|default:"—" }}</td>
-        <td class="report-number">{{ row.charge|floatformat:"-8g"|default:"—" }}</td>
-        <td class="report-number">{{ row.total|floatformat:"-8g"|default:"—" }}</td>
+        <td class="report-number">{{ row.subtotal|money_amount:row.currency }}</td>
+        <td class="report-number">{{ row.charge|money_amount:row.currency }}</td>
+        <td class="report-number">{{ row.total|money_amount:row.currency }}</td>
       </tr>{% endfor %}</tbody>
     </table>
   </div>

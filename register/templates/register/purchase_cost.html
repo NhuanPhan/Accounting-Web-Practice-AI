@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n money %}
 <details class="card review-card source purchase-cost" id="purchase-cost" {% if purchase_cost or cost_form.is_bound %}open{% endif %}>
   <summary>{% translate "Purchase costs" %}</summary>
   <p>{% translate "Track costs by project or trip. Enter only additional costs that are separate from this invoice." %}</p>
@@ -22,9 +22,9 @@
   <p class="notice review-notice">{% translate purchase_cost.error %}</p>
   {% else %}
   <dl class="field-grid">
-    <div><dt>{% translate "Invoice subtotal" %}</dt><dd>{{ purchase_cost.subtotal|floatformat:"-8g"|default:"—" }}</dd></div>
-    <div><dt>{% translate "Additional cost before tax" %}</dt><dd>{{ purchase_cost.charge|floatformat:"-8g" }} {{ purchase_cost.parameters.currency }}</dd></div>
-    <div><dt>{% translate "Purchase cost after allocation" %}</dt><dd>{{ purchase_cost.total|floatformat:"-8g"|default:"—" }}</dd></div>
+    <div><dt>{% translate "Invoice subtotal" %}</dt><dd>{{ purchase_cost.subtotal|money_amount:purchase_cost.parameters.currency }}</dd></div>
+    <div><dt>{% translate "Additional cost before tax" %}</dt><dd>{{ purchase_cost.charge|money_amount:purchase_cost.parameters.currency }} {{ purchase_cost.parameters.currency }}</dd></div>
+    <div><dt>{% translate "Purchase cost after allocation" %}</dt><dd>{{ purchase_cost.total|money_amount:purchase_cost.parameters.currency }}</dd></div>
   </dl>
   {% if purchase_cost.charge %}
   <p class="form-hint">{% translate "The summary uses the invoice subtotal. This table shows the allocation on individual lines." %}</p>
@@ -35,9 +35,9 @@
         <th scope="col" class="report-number">{% translate "Cost after allocation" %}</th></tr></thead>
       <tbody>{% for row in purchase_cost.rows %}<tr>
         <th scope="row">{{ row.number }}</th><td>{{ row.description }}</td>
-        <td class="report-number">{{ row.amount|floatformat:"-8g"|default:"—" }}</td>
-        <td class="report-number">{{ row.share|floatformat:"-8g" }}</td>
-        <td class="report-number">{{ row.cost|floatformat:"-8g"|default:"—" }}</td>
+        <td class="report-number">{{ row.amount|money_amount:purchase_cost.parameters.currency }}</td>
+        <td class="report-number">{{ row.share|money_amount:purchase_cost.parameters.currency }}</td>
+        <td class="report-number">{{ row.cost|money_amount:purchase_cost.parameters.currency }}</td>
       </tr>{% endfor %}</tbody>
     </table>
   </div>

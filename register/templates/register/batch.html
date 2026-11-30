@@ -1,5 +1,5 @@
 {% extends 'register/base.html' %}
-{% load static i18n %}
+{% load static i18n money %}
 {% block title %}{% if calculation_only %}{% translate "Calculations and export" %}{% else %}{% translate "Batch results" %}{% endif %}{% endblock %}
 {% block content %}
 {% if calculation_only %}<a class="back" href="{% url 'batch' batch.id %}">{% translate "← Batch results" %}</a>
@@ -60,23 +60,28 @@
 {% endif %}
 
 {% if totals %}
-<section class="card review-card" aria-labelledby="totals-title">
+<section class="currency-summary" aria-labelledby="totals-title">
   <h2 id="totals-title">{% if calculation_only %}{% translate "Batch totals" %}{% else %}{% translate "Invoice totals by currency" %}{% endif %}</h2>
-  <dl class="field-grid">
-    {% for total in totals %}<div>
-      <dt>{{ total.currency }}{% if total.supplier %} · {{ total.supplier }}{% endif %} · {% blocktranslate count count=total.count %}{{ count }} invoice{% plural %}{{ count }} invoices{% endblocktranslate %}</dt>
-      <dd class="batch-total">{% if calculation_only %}{{ total.amount|floatformat:"-8g" }}{% else %}{{ total.amount }}{% endif %}</dd>
-      {% if options.include_source_tax %}
-      {% if calculation_only %}
-      <dd>{% translate "Source subtotal" %} {{ total.subtotal|floatformat:"-8g"|default:_("Unavailable") }}</dd>
-      <dd>{% translate "Source tax" %} {{ total.tax|floatformat:"-8g"|default:_("Unavailable") }}</dd>
-      {% else %}
-      <dd>{% translate "Source subtotal" %} {{ total.subtotal|default_if_none:_("Unavailable") }}</dd>
-      <dd>{% translate "Source tax" %} {{ total.tax|default_if_none:_("Unavailable") }}</dd>
-      {% endif %}
-      {% endif %}
-    </div>{% endfor %}
-  </dl>
+  <div class="currency-grid">
+    {% for total in totals %}
+    <article class="card currency-card">
+      <header class="currency-card-heading">
+        <h3>{{ total.currency }}</h3>
+        <span>{% blocktranslate count count=total.count %}{{ count }} invoice{% plural %}{{ count }} invoices{% endblocktranslate %}</span>
+      </header>
+      {% if total.supplier %}<p class="currency-supplier">{% translate "Seller tax code" %} {{ total.supplier }}</p>{% endif %}
+      <dl>
+        <div class="currency-total"><dt>{% translate "Total" %}</dt><dd class="batch-total">{{ total.amount|money_amount:total.currency }}</dd></div>
+        {% if options.include_source_tax %}
+        <div class="currency-breakdown">
+          <div><dt>{% translate "Subtotal" %}</dt><dd>{{ total.subtotal|money_amount:total.currency }}</dd></div>
+          <div><dt>{% translate "Tax amount" %}</dt><dd>{{ total.tax|money_amount:total.currency }}</dd></div>
+        </div>
+        {% endif %}
+      </dl>
+    </article>
+    {% endfor %}
+  </div>
 </section>
 {% endif %}
 

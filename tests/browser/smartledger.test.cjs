@@ -174,7 +174,7 @@ browserTest("register, sign in, upload XML/PDF/XLSX, and reload the same workboo
   const sample = await download(page, page.getByRole("link", { name: "Download a PDF example", exact: true }));
   assert.deepEqual(sample.bytes, await fs.readFile(samplePdf));
   await upload(page, [sampleXml, samplePdf, path.join(testData, "example-invoice.xlsx")]);
-  await page.getByText("495000", { exact: true }).waitFor();
+  await page.getByText("495,000", { exact: true }).waitFor();
   await captureEvidence(page, "01-mixed-upload-and-totals");
   await page.getByRole("link", { name: "example-invoice.xml", exact: true }).click();
   const original = await download(page, page.getByRole("link", { name: "Download original", exact: true }));
@@ -257,8 +257,10 @@ browserTest("filter stored invoices, apply calculation settings, and reconcile a
   await page.getByRole("button", { name: "Save calculation settings", exact: true }).click();
   await page.getByText("Calculation settings saved.", { exact: true }).waitFor();
   await upload(page, [sampleXml]);
-  await page.getByText("Source subtotal 100000", { exact: true }).waitFor();
-  await page.getByText("Source tax 10000", { exact: true }).waitFor();
+  await page.getByText("Subtotal", { exact: true }).waitFor();
+  await page.getByText("100,000", { exact: true }).waitFor();
+  await page.getByText("Tax amount", { exact: true }).waitFor();
+  await page.getByText("10,000", { exact: true }).waitFor();
 
   await page.getByRole("link", { name: "Documents", exact: true }).click();
   await page.getByRole("searchbox", { name: "Search", exact: true }).fill("no-such-invoice");
@@ -268,7 +270,13 @@ browserTest("filter stored invoices, apply calculation settings, and reconcile a
   await page.getByRole("link", { name: "Reconcile", exact: true }).click();
   await page.getByLabel(/Invoice date from/).fill("2026-11-01");
   await page.getByLabel(/Invoice date to/).fill("2026-11-30");
-  await page.locator('input[name="workbook"]').setInputFiles(path.join(testData, "example-invoice.xlsx"));
+  await page.getByText("No workbook selected", { exact: true }).waitFor();
+  const [chooser] = await Promise.all([
+    page.waitForEvent("filechooser"), page.getByLabel("External purchase register").click(),
+  ]);
+  await chooser.setFiles(path.join(testData, "example-invoice.xlsx"));
+  await page.getByText("example-invoice.xlsx", { exact: true }).waitFor();
+  await captureEvidence(page, "15-reconcile-workbook-picker");
   await page.getByRole("button", { name: "Compare registers", exact: true }).click();
   await page.getByText("Missing from workspace invoices", { exact: true }).waitFor();
   await page.getByText("Missing from workbook", { exact: true }).waitFor();
@@ -322,6 +330,9 @@ browserTest("keep the main controls usable at a 390-pixel mobile viewport", { ti
   await page.getByRole("heading", { name: "By supplier", exact: true }).waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
   await captureEvidence(page, "11-accounting-suppliers-mobile");
+  await page.getByRole("link", { name: "Reconcile", exact: true }).click();
+  await page.getByText("Choose Excel file", { exact: true }).waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
 });
 
 browserTest("open the user guide and switch SmartLedger between English and Vietnamese", { timeout: 40000 }, async (t) => {
@@ -372,11 +383,22 @@ browserTest("open the user guide and switch SmartLedger between English and Viet
   assert.equal(xml.name, "example-invoice.xml");
   assert.deepEqual(xml.bytes, await fs.readFile(sampleXml));
   await page.getByRole("link", { name: "Mở Tổng quan", exact: true }).click();
-  await page.locator("#files").setInputFiles({ name: xml.name, mimeType: "application/xml", buffer: xml.bytes });
+  const original = { name: xml.name, mimeType: "application/xml", buffer: xml.bytes };
+  await page.locator("#files").setInputFiles(original);
   await page.getByText("1 tệp đã chọn", { exact: true }).waitFor();
+  const dollars = Buffer.from(xml.bytes.toString("utf8")
+    .replace("VND", "USD").replace("0000123", "0000127")
+    .replace("<ThTien>100000", "<ThTien>2199.10000000")
+    .replace("<TgTCThue>100000", "<TgTCThue>2199.10000000")
+    .replace("<TgTThue>10000", "<TgTThue>196.74000000")
+    .replace("110000", "2395.84000000"));
+  await page.locator("#files").setInputFiles([original, { name: "example-usd.xml", mimeType: "application/xml", buffer: dollars }]);
   await page.getByRole("button", { name: "Xử lý tệp", exact: true }).click();
   await page.getByRole("heading", { name: "Kết quả lô", exact: true }).waitFor();
-  await page.getByText("110000", { exact: true }).waitFor();
+  await page.getByText("110.000", { exact: true }).waitFor();
+  await page.getByRole("link", { name: "Xem tính toán", exact: true }).click();
+  await page.getByText("2.395,84", { exact: true }).waitFor();
+  await captureEvidence(page, "16-currency-summary");
   await page.getByRole("link", { name: "Tiện ích", exact: true }).click();
   assert.equal(await page.getByLabel("Ngôn ngữ giao diện").inputValue(), "vi");
   await page.getByLabel("Ngôn ngữ giao diện").selectOption("en");

@@ -1,5 +1,5 @@
 {% extends 'register/base.html' %}
-{% load i18n %}
+{% load i18n money %}
 {% block title %}{% translate "Reconcile invoices" %}{% endblock %}
 {% block content %}
 <a class="back" href="{% url 'register' %}">{% translate "← Supplier invoices" %}</a>
@@ -17,8 +17,24 @@
   <form method="post" enctype="multipart/form-data">
     {% csrf_token %}
     {{ form.non_field_errors }}
-    <div class="field-grid">
-      {% for field in form %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+    <div class="field-grid reconcile-fields">
+      <div>{{ form.start.label_tag }}{{ form.start }}{{ form.start.errors }}</div>
+      <div>{{ form.end.label_tag }}{{ form.end }}{{ form.end.errors }}</div>
+      <div class="reconcile-workbook">
+        {{ form.workbook.label_tag }}
+        <div class="workbook-picker" data-workbook-picker>
+          {{ form.workbook }}
+          <div class="workbook-picker-content" hidden>
+            <span class="workbook-picker-icon" aria-hidden="true"><span class="nav-icon documents-icon"></span></span>
+            <div class="workbook-picker-text">
+              <span data-workbook-name aria-live="polite">{% translate "No workbook selected" %}</span>
+              <small>.xlsx · 2 MB</small>
+            </div>
+            <span class="button outline workbook-picker-action" aria-hidden="true">{% translate "Choose Excel file" %}</span>
+          </div>
+        </div>
+        {{ form.workbook.errors }}
+      </div>
     </div>
     <div class="actions"><button class="button primary" type="submit">{% translate "Compare registers" %}</button></div>
   </form>
@@ -48,9 +64,9 @@
         <tr>
           <td>{{ item.key.0 }}</td>
           <td>{{ item.key.2 }}<small>{{ item.key.1 }}</small></td>
-          <td>{% if item.invoice %}<a href="{% url 'review' item.invoice.id %}">{{ item.invoice.current.header.total }} {{ item.invoice.current.header.currency }}</a>
+          <td>{% if item.invoice %}<a href="{% url 'review' item.invoice.id %}">{{ item.invoice.current.header.total|money_amount:item.invoice.current.header.currency }} {{ item.invoice.current.header.currency }}</a>
             <small>{{ item.invoice.invoice_date|date:"Y-m-d" }}</small>{% else %}—{% endif %}</td>
-          <td>{% if item.workbook %}{{ item.workbook.total }} {{ item.workbook.currency }}
+          <td>{% if item.workbook %}{{ item.workbook.total|money_amount:item.workbook.currency }} {{ item.workbook.currency }}
             <small>{{ item.workbook.issued|date:"Y-m-d" }} · {% blocktranslate with row=item.workbook.number %}row {{ row }}{% endblocktranslate %}</small>
             {% elif item.row_numbers %}{% blocktranslate with rows=item.row_numbers|join:", " %}Rows {{ rows }}{% endblocktranslate %}{% else %}—{% endif %}</td>
           <td>{% for reason in item.reasons %}{% translate reason %}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
