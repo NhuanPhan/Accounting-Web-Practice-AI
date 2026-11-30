@@ -22,6 +22,14 @@ For an existing Edge installation, run `.\run-tests.ps1 -Browser -BrowserChannel
 
 On macOS or Linux, use `python manage.py test --settings=tests.settings`, then `npm run test:browser` after browser setup. Set `SMARTLEDGER_TEST_PYTHON` if the browser suite should use a different Python executable.
 
+## Capture screenshots during a run
+
+```powershell
+.\run-tests.ps1 -Browser -BrowserChannel msedge -EvidenceDir .local-data/test-results/screenshots
+```
+
+Playwright saves screenshots of the mixed batch and totals, Excel history, excluded files in a partial export, reconciliation exceptions, the viewer's batch page, and the mobile documents page. The test log prints each screenshot name after capture. Set `SMARTLEDGER_TEST_EVIDENCE_DIR` to enable capture when running Playwright directly.
+
 ## Coverage
 
 | Feature | Automated checks |

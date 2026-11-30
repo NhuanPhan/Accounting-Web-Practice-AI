@@ -13,6 +13,7 @@ const sampleXml = path.join(root, "samples", "example-invoice.xml");
 const samplePdf = path.join(root, "register", "static", "register", "smartledger-invoice-example.pdf");
 const venvPython = path.join(root, ".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
 const python = process.env.SMARTLEDGER_TEST_PYTHON || (existsSync(venvPython) ? venvPython : "python");
+const evidenceDir = process.env.SMARTLEDGER_TEST_EVIDENCE_DIR;
 
 let testRoot;
 let testData;
@@ -122,6 +123,15 @@ async function download(page, control) {
   return { name: file.suggestedFilename(), bytes: await fs.readFile(await file.path()) };
 }
 
+async function captureEvidence(page, name) {
+  if (!evidenceDir) return;
+  const output = path.resolve(root, evidenceDir);
+  await fs.mkdir(output, { recursive: true });
+  const filename = name + ".png";
+  await page.screenshot({ path: path.join(output, filename), fullPage: true, animations: "disabled", caret: "hide" });
+  console.log("Evidence " + filename);
+}
+
 test("register, sign in, upload XML/PDF/XLSX, and reload the same workbook from History", { timeout: 45000 }, async (t) => {
   const page = await openPage(t);
   const { username, password } = await register(page, "accountant");
@@ -134,6 +144,7 @@ test("register, sign in, upload XML/PDF/XLSX, and reload the same workbook from 
   assert.deepEqual(sample.bytes, await fs.readFile(samplePdf));
   await upload(page, [sampleXml, samplePdf, path.join(testData, "example-invoice.xlsx")]);
   await page.getByText("495000", { exact: true }).waitFor();
+  await captureEvidence(page, "01-mixed-upload-and-totals");
   await page.getByRole("link", { name: "example-invoice.xml", exact: true }).click();
   const original = await download(page, page.getByRole("link", { name: "Download original", exact: true }));
   assert.deepEqual(original.bytes, await fs.readFile(sampleXml));
@@ -147,6 +158,7 @@ test("register, sign in, upload XML/PDF/XLSX, and reload the same workbook from 
   await page.getByRole("link", { name: "History", exact: true }).click();
   const archived = await download(page, page.getByRole("link", { name: "Download Excel", exact: true }));
   assert.deepEqual(archived.bytes, workbook.bytes);
+  await captureEvidence(page, "02-excel-download-history");
 });
 
 test("show duplicate and invalid files, and require confirmation for a partial download", { timeout: 30000 }, async (t) => {
@@ -164,6 +176,7 @@ test("show duplicate and invalid files, and require confirmation for a partial d
   assert.equal(await confirm.isChecked(), false);
   assert.equal(await confirm.evaluate((input) => input.validity.valueMissing), true);
   await confirm.check();
+  await captureEvidence(page, "03-partial-export-with-exclusions");
   const workbook = await download(page, page.getByRole("button", { name: "Download partial Excel" }));
   assert.equal(workbook.bytes.subarray(0, 2).toString("ascii"), "PK");
 });
@@ -192,6 +205,7 @@ test("filter stored invoices, apply calculation settings, and reconcile a differ
   await page.getByRole("button", { name: "Compare registers", exact: true }).click();
   await page.getByText("Missing from workspace invoices", { exact: true }).waitFor();
   await page.getByText("Missing from workbook", { exact: true }).waitFor();
+  await captureEvidence(page, "04-reconciliation-exceptions");
 });
 
 test("enforce invitations, viewer permissions, and separation between workspaces", { timeout: 45000 }, async (t) => {
@@ -210,6 +224,7 @@ test("enforce invitations, viewer permissions, and separation between workspaces
   assert.equal(await viewer.getByRole("button", { name: "Process files" }).count(), 0);
   assert.equal((await viewer.goto(ownerBatch)).status(), 200);
   assert.equal(await viewer.getByRole("button", { name: "Download Excel", exact: true }).count(), 0);
+  await captureEvidence(viewer, "05-viewer-batch");
   assert.equal((await viewer.goto("/people/")).status(), 403);
 
   const outsider = await openPage(t);
@@ -233,4 +248,5 @@ test("keep the main controls usable at a 390-pixel mobile viewport", { timeout: 
   await page.getByRole("heading", { name: "Invoice files", exact: true }).waitFor();
   assert.equal(await page.getByRole("link", { name: "Documents", exact: true }).getAttribute("aria-current"), "page");
   await page.getByRole("button", { name: "Process files", exact: true }).waitFor();
+  await captureEvidence(page, "06-mobile-documents");
 });

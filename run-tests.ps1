@@ -1,12 +1,14 @@
 param(
     [switch]$Browser,
     [string]$PythonExecutable,
-    [string]$BrowserChannel
+    [string]$BrowserChannel,
+    [string]$EvidenceDir
 )
 
 $ErrorActionPreference = 'Stop'
 $previousTestPython = $env:SMARTLEDGER_TEST_PYTHON
 $previousBrowserChannel = $env:SMARTLEDGER_TEST_BROWSER_CHANNEL
+$previousEvidenceDir = $env:SMARTLEDGER_TEST_EVIDENCE_DIR
 Push-Location -LiteralPath $PSScriptRoot
 try {
     $python = $PythonExecutable
@@ -20,15 +22,17 @@ try {
     }
     & $python manage.py test --settings=tests.settings
     if ($LASTEXITCODE -ne 0) { throw 'Django tests failed.' }
-    if ($Browser) {
+    if ($Browser -or $EvidenceDir) {
         $node = Get-Command node.exe -ErrorAction Stop
         $env:SMARTLEDGER_TEST_PYTHON = $python
         if ($BrowserChannel) { $env:SMARTLEDGER_TEST_BROWSER_CHANNEL = $BrowserChannel }
+        if ($EvidenceDir) { $env:SMARTLEDGER_TEST_EVIDENCE_DIR = $EvidenceDir }
         & $node.Source --test tests/browser/smartledger.test.cjs
         if ($LASTEXITCODE -ne 0) { throw 'Browser tests failed.' }
     }
 } finally {
     $env:SMARTLEDGER_TEST_PYTHON = $previousTestPython
     $env:SMARTLEDGER_TEST_BROWSER_CHANNEL = $previousBrowserChannel
+    $env:SMARTLEDGER_TEST_EVIDENCE_DIR = $previousEvidenceDir
     Pop-Location
 }
