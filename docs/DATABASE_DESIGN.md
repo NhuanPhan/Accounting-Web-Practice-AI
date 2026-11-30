@@ -27,12 +27,23 @@ erDiagram
 
 `Export.documents` lưu tham chiếu theo phiên bản trong JSON. Bản gốc nằm trong lưu trữ tệp theo công ty và UUID chứng từ. Kết quả đối chiếu XLSX hiện được trả ngay và tệp so sánh không được lưu vào mô hình.
 
+## Thay đổi đề xuất cho quy trình theo lô
+
+| Thành phần | Thiết kế đề xuất |
+|---|---|
+| `UploadBatch` | Id UUID, công ty, người tải, thời điểm tạo và trạng thái tổng quát. Một lần gửi biểu mẫu tạo một lô. |
+| `UploadBatchItem` | FK lô, vị trí trong lần tải, tên tệp, FK `Document` nếu tệp được lưu, trạng thái kiểm tra và mã lỗi khi có. Unique theo lô và vị trí. Bản ghi tệp trùng có thể tham chiếu bản gốc đã lưu để theo dõi mà vẫn giữ một bản theo hash. |
+| Trạng thái đủ điều kiện xuất | Sau kiểm tra, bản ghi trong lô có trạng thái đủ điều kiện, cần xử lý hoặc lỗi. Sau khi sửa, hệ thống kiểm tra lại và ghi phiên bản. Ràng buộc chọn hóa đơn cho kết quả cần giữ điều kiện công ty, lô và chống cộng trùng theo quy tắc đã chốt. |
+| `Export` | Bổ sung FK lô, phiên bản quy tắc tính và lưu snapshot ID và phiên bản chứng từ được dùng. Quyết định dữ liệu thuộc lần xuất dựa trên lô đã chọn và điều kiện xuất tại thời điểm tạo workbook. |
+
+Các bảng lô tách lần tải của người dùng khỏi tệp gốc. Nhờ đó hệ thống có thể báo kết quả riêng từng tệp và giới hạn workbook theo lô, đồng thời giữ các lần tải và đầu ra cũ có thể đối chiếu. Khi bổ sung mô hình lô, kiểm thử migration với hồ sơ prototype đã duyệt và lịch sử xuất hiện có.
+
 ## Quy tắc dữ liệu cho MVP
 
 - Mã số thuế, ký hiệu và số hóa đơn dùng chuỗi để giữ số 0 đầu. Ngày hóa đơn là ngày chứng từ và phạm vi kỳ được đề xuất tính bao gồm cả hai ngày biên.
 - Số tiền và số lượng lưu dạng chuỗi decimal trong snapshot hiện tại, kiểm tra bằng `Decimal`. Ghi nguyên giá trị nguồn trong tệp gốc. Giá trị tổng hợp và làm tròn dùng scale và quy tắc đã được kế toán xác nhận. Excel có thể lưu giá trị quá 15 chữ số có nghĩa dưới dạng văn bản để giữ độ chính xác.
-- Công ty được suy ra từ session. Mọi thao tác đọc, tải tệp, sửa, duyệt và xuất phải lọc công ty trước khi tra ID. Cơ sở dữ liệu giữ ràng buộc khóa và quan hệ. Những truy vấn cần rà soát riêng gồm tệp gốc, kết quả đối chiếu và đường dẫn tệp sinh ra.
-- Một lần duyệt khóa hoặc kiểm tra phiên bản chứng từ và ghi snapshot trong cùng giao dịch. Hai lần sửa từ cùng phiên bản phải có một lần nhận thông báo tải lại. Khi lưu tệp thành công rồi ghi DB thất bại, thu hồi tệp mới và ghi sự kiện kỹ thuật.
+- Công ty được suy ra từ session. Mọi thao tác đọc, tải tệp, sửa, xác nhận ngoại lệ và xuất phải lọc công ty trước khi tra ID. Cơ sở dữ liệu giữ ràng buộc khóa và quan hệ. Những truy vấn cần rà soát riêng gồm lô, tệp gốc, kết quả đối chiếu và đường dẫn tệp sinh ra.
+- Ghi chỉnh sửa hoặc xác nhận ngoại lệ cùng bản snapshot và kiểm tra phiên bản trong một giao dịch. Hai lần sửa từ cùng phiên bản phải có một lần nhận thông báo tải lại. Khi lưu tệp thành công rồi ghi DB thất bại, thu hồi tệp mới và ghi sự kiện kỹ thuật.
 - Khóa trùng nghiệp vụ hiện là bộ ba mã số thuế người bán, ký hiệu và số hóa đơn. Quyết định về hủy, thay thế hoặc điều chỉnh cần được duyệt cùng quy tắc duy nhất cho hóa đơn đang hiệu lực trước khi đổi ràng buộc.
 
 ## Chỉ mục, chuẩn hóa và phục hồi

@@ -6,26 +6,29 @@
 
 ```mermaid
 flowchart LR
-    U["Hai người dùng"] --> W["Trình duyệt"]
-    W --> A["Django · đăng nhập, tải tệp, rà soát"]
+    U["Người dùng"] --> W["Trình duyệt"]
+    W --> A["Django · đăng nhập và tải lô"]
     A --> X["Đọc XML · chuẩn hóa · kiểm tra"]
     A --> S[("Lưu trữ riêng · bản gốc")]
     X --> D[("Cơ sở dữ liệu · chứng từ và lịch sử")]
     A --> D
-    D --> E["Xuất hoặc đối chiếu XLSX"]
+    X -->|Cần xử lý| R["Người dùng rà soát ngoại lệ"]
+    R --> X
+    D --> T["Tổng hợp và tính theo lô"]
+    T --> E["Tạo Excel"]
     E --> W
 ```
 
-1. Django xác thực người dùng bằng session và xác định công ty từ tài khoản. Giao diện hiển thị danh sách chứng từ, trạng thái, màn hình rà soát và biểu mẫu tải Excel.
-2. Khi nhận XML, hệ thống kiểm tra kích thước, tính SHA-256 theo công ty và lưu bản gốc riêng. Bộ đọc nhận diện cấu trúc của tệp và trả về phần đầu hóa đơn cùng các dòng hàng. Lỗi và cảnh báo gắn với từng tệp.
-3. Người dùng xem giá trị nguồn, sửa hoặc bổ sung, rồi duyệt. Cơ sở dữ liệu lưu phiên bản, người thực hiện và lý do. Xuất Excel lấy dữ liệu đã duyệt trong kỳ đã chọn khi chức năng theo kỳ được nghiệm thu.
-4. Đối chiếu đọc một XLSX theo cột đã thỏa thuận và so với hóa đơn đã duyệt. Kết quả trả về trình duyệt. Cơ sở dữ liệu nhận các thay đổi qua luồng duyệt riêng.
+1. Django xác thực người dùng bằng session và xác định công ty từ tài khoản. Mỗi lần tải tạo một lô để theo dõi chứng từ, kết quả xử lý và lần xuất Excel.
+2. Khi nhận XML, hệ thống kiểm tra kích thước, tính SHA-256 theo công ty và giữ bản gốc riêng. Bộ đọc nhận diện cấu trúc, chuẩn hóa phần đầu và dòng hàng, rồi kiểm tra điều kiện xuất. Lỗi và cảnh báo gắn với từng tệp.
+3. Dữ liệu đạt kiểm tra đi thẳng vào khâu tổng hợp. Với ngoại lệ, người dùng xem nguồn, sửa hoặc xác nhận theo quy tắc đã thống nhất. Hệ thống ghi phiên bản và chạy lại kiểm tra.
+4. Hệ thống xác định các bản ghi đủ điều kiện trong lô, tính theo bộ quy tắc đã chốt và tạo workbook tải xuống. Mỗi lần xuất lưu dữ liệu đầu vào và phiên bản quy tắc để truy lại. Đối chiếu với XLSX độc lập là một thao tác riêng khi cần.
 
 ## Đánh giá công nghệ
 
 | Quyết định | Đánh giá |
 |---|---|
-| **Python, Django và giao diện HTML của Django** | Giữ đường đi hiện tại cho pilot. Django hỗ trợ session, CSRF, biểu mẫu, phân trang và quản trị tài khoản. FastAPI và React phù hợp khi cần API công khai hoặc frontend triển khai độc lập. Lựa chọn đó có thêm công việc về đăng nhập, kiểm thử và triển khai. Streamlit phù hợp để khám phá dữ liệu nội bộ. Luồng duyệt chứng từ thực tế cần kiểm soát hồ sơ và quyền theo công ty. |
+| **Python, Django và giao diện HTML của Django** | Giữ nền tảng hiện tại cho pilot. Django hỗ trợ session, CSRF, biểu mẫu, phân trang và quản trị tài khoản. FastAPI và React phù hợp khi cần API công khai hoặc frontend triển khai độc lập. Lựa chọn đó có thêm công việc về đăng nhập, kiểm thử và triển khai. Streamlit phù hợp để khám phá dữ liệu nội bộ. Luồng chứng từ cần kiểm soát hồ sơ và quyền theo công ty. |
 | **`defusedxml` và `openpyxl`** | Đọc cấu trúc XML tập trung và tạo workbook nhiều sheet. So sánh tiền bằng `Decimal`. Thử nghiệm độ tương thích của workbook đích nếu có công thức, đối tượng nhúng hoặc định dạng đặc biệt. |
 | **SQLite local, PostgreSQL khi dùng chung** | SQLite giúp khởi động nhanh trên một máy. Khi cần lưu từ xa hoặc số lượt ghi đồng thời tăng, xác minh phiên bản PostgreSQL với cùng bộ kiểm thử và diễn tập chuyển dữ liệu trước khi dùng. |
 | **Tệp riêng trên máy hoặc object storage riêng** | Giữ nguyên tệp nguồn và kiểm soát tải xuống qua Django. Nếu dùng object storage, dùng bucket private, khóa theo công ty và phân quyền qua backend. Chuyển metadata và tệp theo một manifest để đối chiếu sau khôi phục. |
