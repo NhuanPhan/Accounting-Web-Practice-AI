@@ -294,7 +294,7 @@ td small { display: block; margin-top: .18rem; }
 .batch-total { font-size: 1.3rem; font-weight: 650; font-variant-numeric: tabular-nums; }
 .report-nav {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: .3rem;
   padding: .3rem;
   margin-bottom: 1rem;
@@ -327,6 +327,8 @@ h3.report-context { margin-top: 1rem; font-size: .95rem; }
 .report-number { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .report-card thead th { white-space: normal; }
 .report-gap { color: #892d23; font-weight: 650; }
+.purchase-cost > p, .purchase-cost .notice { margin-top: .75rem; }
+.purchase-cost form .actions { margin-top: 1rem; }
 .partial-export { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .8rem; }
 .partial-export label { color: var(--ink); }
 .partial-export input[type=checkbox] { width: auto; margin-right: .35rem; }
@@ -462,6 +464,7 @@ h3.report-context { margin-top: 1rem; font-size: .95rem; }
   .metrics strong { font-size: 1.55rem; }
   .metrics span { font-size: .73rem; }
   .report-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .report-nav a:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .metric span::before { margin-right: .27rem; width: 6px; height: 6px; }
   .upload, .recent-panel, .review-card { padding-inline: 1rem; }
   .upload-footer { align-items: stretch; flex-direction: column; }

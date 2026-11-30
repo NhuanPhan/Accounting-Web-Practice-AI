@@ -21,6 +21,10 @@
 </section>
 {% endif %}
 
+{% if cost_form or purchase_cost %}
+{% include 'register/purchase_cost.html' %}
+{% endif %}
+
 {% if header_form %}
 <form method="post" class="review-form">
   {% csrf_token %}
@@ -78,7 +82,8 @@
   <h2>{% translate "Processing history" %}</h2>
   <ul class="history">
     {% for event in history %}
-    <li><strong>{% if event.approved %}{% translate "Approved" %}{% else %}{% translate "Saved corrections" %}{% endif %}</strong>
+    <li><strong>{% if 'costing' in event.snapshot %}{% translate "Purchase cost saved" %}
+      {% elif event.approved %}{% translate "Approved" %}{% else %}{% translate "Saved corrections" %}{% endif %}</strong>
       <small>{{ event.created_at|date:'Y-m-d H:i' }} · {{ event.actor.username|default:_("Former user") }}</small>
       {% if event.note %}<p>{{ event.note }}</p>{% endif %}</li>
     {% endfor %}

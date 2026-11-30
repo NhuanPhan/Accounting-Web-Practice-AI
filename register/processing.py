@@ -10,14 +10,15 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
 from .calculations import batch_accounting, batch_totals
+from .costing import batch_costing
 from .import_formats import INPUT_TYPES, parse_invoice_file, source_type
 from .invoices import (HEADER_LABELS, LINE_LABELS, MAX_FILE_BYTES, MONEY_FIELDS, InvalidInvoice,
                        UnsupportedInvoice, batch_validation, indexable_invoice, normalized_invoice)
 from .models import Document, Export, UploadBatchItem
 
 TEMPLATE_VERSION = "purchase-register-v1"
-BATCH_TEMPLATE_VERSION = "invoice-batch-v2"
-BATCH_RULES_VERSION = "invoice-checks-v2"
+BATCH_TEMPLATE_VERSION = "invoice-batch-v3"
+BATCH_RULES_VERSION = "purchase-allocation-v3"
 EXPORTABLE_STATUSES = (Document.Status.READY, Document.Status.APPROVED)
 
 
@@ -207,6 +208,32 @@ def append_accounting_report(workbook, report):
     ], ((row["currency"], row["rate"], row["subtotal"], row["tax"]) for row in report["xml_rates"]))
 
 
+def allocation_rows(report):
+    for invoice in report["invoices"]:
+        data = invoice["parameters"]
+        document = invoice["document"]
+        identifiers = (document.pk, document.invoice_number, data["target"], data["category"],
+                       data["currency"], invoice["method"])
+        for line in invoice.get("rows") or [{}]:
+            yield (*identifiers, line.get("number"), line.get("description"), line.get("amount"),
+                   line.get("share"), line.get("cost"), invoice.get("error"))
+
+
+def append_purchase_costs(workbook, report):
+    append_calculation_sheet(workbook, "Purchase costs", [
+        ("Project or trip code", "code", 24), ("Expense category", "category", 30), ("Currency", "currency", 14),
+        ("Invoices", "quantity", 14), ("Invoice subtotal", "subtotal", 25),
+        ("Additional cost before tax", "amount", 28), ("Purchase cost after allocation", "total", 32),
+    ], ((row["target"], row["category"], row["currency"], row["count"], row["subtotal"], row["charge"], row["total"])
+        for row in report["totals"]))
+    append_calculation_sheet(workbook, "Cost allocations", [
+        ("Source ID", "id", 39), ("Invoice number", "number", 18), ("Project or trip code", "code", 24),
+        ("Expense category", "category", 30), ("Currency", "currency", 14), ("Allocation method", "method", 22),
+        ("Line number", "quantity", 14), ("Description", "description", 42), ("Line amount", "amount", 23),
+        ("Allocated cost", "amount", 23), ("Cost after allocation", "total", 24), ("Items to check", "error", 90),
+    ], allocation_rows(report))
+
+
 def workbook_for(documents, batch_rows=None, options=None, input_template=False):
     workbook = Workbook()
     headers = workbook.active
@@ -260,6 +287,7 @@ def workbook_for(documents, batch_rows=None, options=None, input_template=False)
                                      ("id", str(row["item"].document_id) if row["item"].document_id else "")])
         finish_sheet(files, [42, 22, 24, 100, 39])
         append_accounting_report(workbook, batch_accounting(documents))
+        append_purchase_costs(workbook, batch_costing(documents))
     output = BytesIO()
     workbook.save(output)
     output.seek(0)

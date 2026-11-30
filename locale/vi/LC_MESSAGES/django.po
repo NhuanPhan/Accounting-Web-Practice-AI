@@ -39,8 +39,17 @@ msgstr "Thêm ghi chú khi sửa dữ liệu hoặc xác nhận ngoại lệ."
 msgid "Added %(count)s document(s). See each result in the register."
 msgstr "Đã thêm %(count)s tài liệu. Xem từng kết quả trong sổ hóa đơn."
 
+msgid "Additional cost before tax"
+msgstr "Chi phí bổ sung chưa thuế"
+
 msgid "All statuses"
 msgstr "Tất cả trạng thái"
+
+msgid "Allocated cost"
+msgstr "Chi phí được phân bổ"
+
+msgid "Allocation method"
+msgstr "Cách phân bổ"
 
 msgid "An invoice with this seller tax code, symbol, and number is already approved or ready to export."
 msgstr "Đã có hóa đơn cùng mã số thuế bên bán, ký hiệu và số hóa đơn được duyệt hoặc sẵn sàng xuất."
@@ -89,6 +98,12 @@ msgstr "Mã số thuế bên mua"
 
 msgid "By"
 msgstr "Người xuất"
+
+msgid "By line value"
+msgstr "Theo thành tiền dòng hàng"
+
+msgid "By quantity"
+msgstr "Theo số lượng"
 
 msgid "By supplier"
 msgstr "Theo nhà cung cấp"
@@ -156,8 +171,14 @@ msgstr "So sánh hai sổ"
 msgid "Compare the sum of line amounts with the invoice subtotal, and check the payment total against subtotal plus tax. Differences may reflect discounts, charges, or rounding."
 msgstr "So sánh tổng thành tiền dòng hàng với tiền trước thuế, và tổng thanh toán với tiền trước thuế cộng tiền thuế. Chênh lệch có thể đến từ chiết khấu, phí hoặc làm tròn."
 
+msgid "Complete the amount on each invoice line before allocating a cost."
+msgstr "Điền đủ thành tiền từng dòng hàng trước khi phân bổ chi phí."
+
 msgid "Confirm for export"
 msgstr "Xác nhận để xuất"
+
+msgid "Confirm the invoice currency before saving the allocation."
+msgstr "Kiểm tra loại tiền trên hóa đơn rồi lưu lại phần phân bổ."
 
 msgid "Correct these rows and rerun the comparison. An unreadable identifier can affect the missing-invoice results."
 msgstr "Sửa các dòng này và chạy lại đối chiếu. Mã định danh không đọc được có thể ảnh hưởng đến kết quả tìm hóa đơn thiếu."
@@ -167,6 +188,9 @@ msgstr "Đã lưu chỉnh sửa."
 
 msgid "Corrections saved. Batch checks updated."
 msgstr "Đã lưu chỉnh sửa và cập nhật kết quả kiểm tra lô."
+
+msgid "Cost after allocation"
+msgstr "Thành tiền sau phân bổ"
 
 msgid "Create a private company workspace or join with an invitation code."
 msgstr "Tạo không gian làm việc riêng cho công ty hoặc tham gia bằng mã mời."
@@ -281,6 +305,9 @@ msgstr "Loại khỏi tệp Excel"
 
 msgid "Expected one invoice with TTChung and NDHDon inside DLHDon."
 msgstr "Cần một hóa đơn có TTChung và NDHDon bên trong DLHDon."
+
+msgid "Expense category"
+msgstr "Khoản mục chi phí"
 
 msgid "Explain why this invoice should be used for the duplicate key."
 msgstr "Giải thích lý do chọn hóa đơn này trong nhóm trùng mã định danh."
@@ -406,6 +433,9 @@ msgstr "Tệp hóa đơn"
 msgid "Invoice number"
 msgstr "Số hóa đơn"
 
+msgid "Invoice subtotal"
+msgstr "Tiền trước thuế trên hóa đơn"
+
 msgid "Invoice symbol"
 msgstr "Ký hiệu hóa đơn"
 
@@ -414,6 +444,9 @@ msgstr "Tổng tiền hóa đơn theo loại tiền tệ"
 
 msgid "Invoices"
 msgstr "Hóa đơn"
+
+msgid "Invoices with purchase costs"
+msgstr "Hóa đơn đã lưu chi phí mua hàng"
 
 msgid "Items to check"
 msgstr "Các mục cần kiểm tra"
@@ -541,6 +574,9 @@ msgstr "Mở Lịch sử để xem lại các lô đã tải lên và tải xu�
 msgid "Open View calculations to check totals by currency. Select Download Excel to save the workbook. For a partial export, review the excluded files and confirm that only ready invoices should be exported."
 msgstr "Mở Xem tính toán để kiểm tra tổng tiền theo loại tiền tệ. Chọn Tải Excel để lưu kết quả. Nếu xuất một phần, hãy kiểm tra các tệp bị loại và xác nhận chỉ xuất hóa đơn đã sẵn sàng."
 
+msgid "Open an invoice from Batch results to enter and save its purchase costs."
+msgstr "Mở hóa đơn trong Kết quả lô để nhập và lưu chi phí mua hàng."
+
 msgid "Open the invoice and save it to run the checks again."
 msgstr "Mở hóa đơn và lưu để kiểm tra lại."
 
@@ -595,8 +631,26 @@ msgstr "Hồ sơ"
 msgid "Profile updated."
 msgstr "Đã cập nhật hồ sơ."
 
+msgid "Project or trip code"
+msgstr "Mã công trình hoặc chuyến xe"
+
+msgid "Purchase cost after allocation"
+msgstr "Chi phí mua sau phân bổ"
+
+msgid "Purchase cost saved"
+msgstr "Đã lưu chi phí mua hàng"
+
+msgid "Purchase cost saved."
+msgstr "Đã lưu chi phí mua hàng."
+
+msgid "Purchase costs"
+msgstr "Chi phí mua hàng"
+
 msgid "Quantity"
 msgstr "Số lượng"
+
+msgid "Quantity allocation requires the same unit on all lines with a quantity."
+msgstr "Phân bổ theo số lượng cần cùng đơn vị tính trên mọi dòng có số lượng."
 
 msgid "Reading, checking and calculating…"
 msgstr "Đang đọc, kiểm tra và tính toán…"
@@ -628,6 +682,9 @@ msgstr "Kiểm tra và chỉnh sửa"
 msgid "Review the excluded files and confirm a partial download."
 msgstr "Kiểm tra các tệp bị loại và xác nhận tải bản xuất một phần."
 
+msgid "Review the purchase costs saved on invoices in this batch, grouped by project or trip, expense category, and currency."
+msgstr "Xem chi phí mua đã lưu trong lô, gộp theo mã công trình hoặc chuyến xe, khoản mục và loại tiền."
+
 msgid "Role"
 msgstr "Vai trò"
 
@@ -651,6 +708,9 @@ msgstr "Lưu chỉnh sửa"
 
 msgid "Save profile"
 msgstr "Lưu hồ sơ"
+
+msgid "Save purchase costs"
+msgstr "Lưu chi phí mua hàng"
 
 msgid "Save role"
 msgstr "Lưu vai trò"
@@ -739,6 +799,9 @@ msgstr "Tên công ty hoặc tên đăng nhập vừa được đăng ký. Hãy 
 msgid "The PDF repeats a header field with a different value."
 msgstr "PDF lặp lại một trường thông tin với giá trị khác."
 
+msgid "The allocation basis needs nonnegative values and a positive total."
+msgstr "Số liệu làm căn cứ phân bổ phải từ 0 trở lên và có tổng lớn hơn 0."
+
 msgid "The expanded workbook is too large for this pilot."
 msgstr "Tệp Excel sau khi giải nén vượt giới hạn của bản thử nghiệm."
 
@@ -750,6 +813,9 @@ msgstr "Không đọc được ngày hóa đơn."
 
 msgid "The saved workbook is unavailable."
 msgstr "Tệp Excel đã lưu không khả dụng."
+
+msgid "The summary uses the invoice subtotal. This table shows the allocation on individual lines."
+msgstr "Tổng chi phí mua dùng tiền trước thuế ở cấp hóa đơn. Bảng bên dưới ghi phần phân bổ cho từng dòng hàng."
 
 msgid "The upload could not be completed. Check your files and try again."
 msgstr "Không thể hoàn tất tải lên. Hãy kiểm tra tệp và thử lại."
@@ -792,6 +858,9 @@ msgstr "Tổng thanh toán trừ tiền trước thuế và thuế"
 
 msgid "Total must be a decimal value. Enter totals over 15 significant digits as text."
 msgstr "Tổng tiền phải là số thập phân. Nhập tổng tiền có hơn 15 chữ số có nghĩa dưới dạng văn bản."
+
+msgid "Track costs by project or trip. Enter only additional costs that are separate from this invoice."
+msgstr "Theo dõi chi phí theo công trình hoặc chuyến xe. Chỉ nhập khoản chi phí bổ sung phát sinh ngoài hóa đơn này."
 
 msgid "Track your imports and get each batch ready for Excel."
 msgstr "Theo dõi các đợt tải lên và chuẩn bị dữ liệu để xuất Excel."
@@ -858,6 +927,9 @@ msgstr "Dùng trang tính Invoices hoặc trang tính đầu tiên. Giữ mã s�
 
 msgid "Use the column names in the invoice template."
 msgstr "Dùng tên cột trong mẫu hóa đơn."
+
+msgid "Use the invoice currency and a period for decimals."
+msgstr "Dùng loại tiền trên hóa đơn và dấu chấm cho phần thập phân."
 
 msgid "Use the invoice template for one invoice per file. To compare a list with invoices already in SmartLedger, put the list into the reconciliation template."
 msgstr "Dùng mẫu nhập hóa đơn nếu mỗi tệp có một hóa đơn. Với bảng kê nhiều hóa đơn, đưa dữ liệu vào mẫu Đối chiếu để so sánh với các hóa đơn đã có trong SmartLedger."

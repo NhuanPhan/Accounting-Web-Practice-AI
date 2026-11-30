@@ -25,6 +25,8 @@ The script installs dependencies in `.venv`, applies database migrations and sta
 
 **View calculations** has separate views for batch totals, suppliers, tax rates, and invoice checks. The tax view shows line amounts per recorded tax rate and VAT explicitly broken down in XML. The workbook includes those tables and can trace an invoice check back to its source ID. Calculations only cover invoices included in the export. Missing values stay blank in Excel.
 
+Open **Purchase costs** on an invoice to save an optional project or trip code, expense category, and a separate cost before tax in the invoice currency. SmartLedger allocates the cost by line value or quantity. Review the grouped results under **View calculations → Purchase costs** and the line allocations in Excel.
+
 Run the Django tests with `.\run-tests.ps1`. The [test automation guide](docs/TEST_AUTOMATION.md) covers the optional Playwright browser suite and its isolated setup.
 
 ## Supported invoice files

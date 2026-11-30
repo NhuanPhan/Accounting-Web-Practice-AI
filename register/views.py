@@ -9,13 +9,15 @@ from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST, require_http_methods, require_safe
 
 from .calculations import batch_accounting, batch_totals
-from .forms import HeaderForm, LineFormSet, ReconciliationForm
+from .costing import InvalidAllocation, batch_costing, document_cost, purchase_cost
+from .forms import HeaderForm, LineFormSet, PurchaseCostForm, ReconciliationForm
 from .invoices import HEADER_LABELS, LINE_LABELS, MAX_BATCH_FILES, MAX_FILE_BYTES, batch_validation, invoice_warnings
 from .models import Document, Export, Membership, Review, UploadBatch
 from .processing import (BATCH_RULES_VERSION, BATCH_TEMPLATE_VERSION, EXPORTABLE_STATUSES, TEMPLATE_VERSION,
@@ -139,10 +141,11 @@ def batch_result(request, batch_id, calculation_only=False):
     options = calculation_options(company)
     totals_options = {**options, "include_source_tax": True} if calculation_only else options
     section = request.GET.get("view")
-    if section not in {"suppliers", "tax", "checks"}:
+    if section not in {"suppliers", "tax", "checks", "costs"}:
         section = "overview"
     show_totals = not calculation_only or section == "overview"
-    accounting = batch_accounting(documents) if calculation_only and documents and not show_totals else None
+    show_costs = calculation_only and section == "costs"
+    accounting = batch_accounting(documents) if calculation_only and documents and not (show_totals or show_costs) else None
     flagged_only = request.GET.get("checks") == "flagged"
     check_rows = accounting["checks"] if accounting else []
     if flagged_only:
@@ -153,6 +156,7 @@ def batch_result(request, batch_id, calculation_only=False):
         "totals": batch_totals(documents, totals_options) if show_totals else [],
         "options": totals_options, "calculation_only": calculation_only, "accounting": accounting,
         "section": section, "check_rows": check_rows, "flagged_only": flagged_only,
+        "cost_report": batch_costing(documents) if show_costs and documents else None,
     })
 
 
@@ -179,6 +183,34 @@ def export_batch(request, batch_id):
         messages.error(request, gettext("Excel could not be saved to history. Try the download again."))
         return redirect("batch", batch_id=batch.pk)
     return excel_download(workbook, f"invoice-batch-{batch.pk}.xlsx")
+
+
+def save_purchase_cost(document, user, form):
+    with transaction.atomic():
+        locked = Document.objects.select_for_update().get(pk=document.pk)
+        revision = form.cleaned_data["revision"]
+        changed_message = gettext("This invoice changed while you were reviewing it. Reload the page.")
+        if locked.revision != revision:
+            form.add_error(None, changed_message)
+            return False
+
+        invoice = locked.current
+        parameters = form.parameters(invoice["header"]["currency"].upper())
+        if parameters:
+            try:
+                purchase_cost(invoice, parameters)
+            except InvalidAllocation as error:
+                form.add_error(None, gettext(str(error)))
+                return False
+        if parameters != locked.costing:
+            updated = Document.objects.filter(pk=locked.pk, revision=revision).update(
+                costing=parameters, revision=revision + 1,
+            )
+            if not updated:
+                form.add_error(None, changed_message)
+                return False
+            Review.objects.create(document=locked, actor=user, snapshot={"costing": parameters})
+    return True
 
 
 def save_review(document, user, header_form, lines, approve, batch_mode=False):
@@ -240,17 +272,33 @@ def review_document(request, document_id, batch_id=None):
     if batch:
         params["batch_id"] = batch.pk
     current = document.current
+    cost_requested = request.method == "POST" and request.POST.get("action") == "costing"
+    cost_editable = bool(current and request.user.membership.can_process)
+    cost_form = None
+    if cost_editable:
+        cost_form = PurchaseCostForm(
+            request.POST if cost_requested else None, prefix="cost",
+            initial={**document.costing, "revision": document.revision},
+        )
+    if cost_requested:
+        if cost_form is None:
+            return redirect(view, **params)
+        if cost_form.is_valid() and save_purchase_cost(document, request.user, cost_form):
+            messages.success(request, gettext("Purchase cost saved."))
+            return redirect(reverse(view, kwargs=params) + "#purchase-cost")
+
     editable = request.user.membership.can_process and (
         document.status == Document.Status.REVIEW or (batch and document.status == Document.Status.READY)
     )
     header_form = line_forms = None
-    if request.method == "POST" and not editable:
+    correction_post = request.method == "POST" and not cost_requested
+    if correction_post and not editable:
         return redirect(view, **params)
     if editable:
-        data = request.POST if request.method == "POST" else None
+        data = request.POST if correction_post else None
         header_form = HeaderForm(data, initial={**current["header"], "revision": document.revision})
         line_forms = LineFormSet(data, initial=current["lines"], prefix="lines")
-        if request.method == "POST" and all([header_form.is_valid(), line_forms.is_valid()]):
+        if correction_post and all([header_form.is_valid(), line_forms.is_valid()]):
             if len(line_forms.forms) != len(current["lines"]) or line_forms.initial_form_count() != len(current["lines"]):
                 header_form.add_error(None, gettext("Line counts changed. Reload this invoice and try again."))
             else:
@@ -271,6 +319,7 @@ def review_document(request, document_id, batch_id=None):
     return render(request, "register/review.html", {
         "company": company, "document": document, "batch": batch, "current": current, "header_form": header_form,
         "line_forms": line_forms, "warnings": warnings,
+        "cost_form": cost_form, "purchase_cost": document_cost(document),
         "matches": matching_documents(document), "history": document.reviews.select_related("actor"),
         "line_labels": LINE_LABELS.values(),
         "display_header": [(label, current["header"][key]) for key, label in HEADER_LABELS.items()] if current else [],

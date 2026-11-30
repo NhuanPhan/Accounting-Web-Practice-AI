@@ -152,6 +152,7 @@ class RegisterTests(TestCase):
         workbook = load_workbook(BytesIO(b"".join(response.streaming_content)))
         self.assertEqual(workbook.sheetnames, [
             "Summary", "Invoices", "Line items", "File results", "Suppliers", "Invoice checks", "Line tax rates", "XML VAT",
+            "Purchase costs", "Cost allocations",
         ])
         self.assertEqual(list(workbook["Summary"].values)[1:], [("USD", 1, 110000), ("VND", 1, 110000)])
         self.assertEqual([row[1] for row in list(workbook["Invoices"].values)[1:]], ["0000124", "0000125"])
@@ -310,6 +311,59 @@ class RegisterTests(TestCase):
         ])
         self.assertEqual(workbook["Invoice checks"]["K3"].value, -5000)
         self.assertIsNone(workbook["Invoice checks"]["L3"].value)
+
+    def test_purchase_cost_allocation_keeps_the_invoice_and_archived_export_separate(self):
+        line = SAMPLE[SAMPLE.index(b"<HHDVu>"):SAMPLE.index(b"</HHDVu>") + len(b"</HHDVu>")]
+        second_line = line.replace(b"<ThTien>100000", b"<ThTien>200000").replace("chuyến".encode(), b"kg")
+        raw = SAMPLE.replace(b"</DSHHDVu>", second_line + b"</DSHHDVu>")
+        raw = (raw.replace(b"<TgTCThue>100000", b"<TgTCThue>300000")
+               .replace(b"<TgTThue>10000", b"<TgTThue>30000").replace(b"110000", b"330000"))
+        _, batch = self.upload_batch(("purchases.xml", raw))
+        document = batch.items.get().document
+        url = reverse("batch-review", args=[batch.pk, document.pk])
+        data = {"action": "costing", "cost-target": "ct-01", "cost-category": "Vận chuyển",
+                "cost-charge": "100001", "cost-method": "quantity", "cost-revision": document.revision}
+        invalid = self.client.post(url, data)
+        self.assertContains(invalid, "Quantity allocation requires the same unit")
+        document.refresh_from_db()
+        self.assertEqual(document.costing, {})
+        self.assertFalse(document.reviews.exists())
+
+        data["cost-method"] = "value"
+        page = self.client.post(url, data, follow=True)
+        self.assertContains(page, "Purchase cost saved.")
+        document.refresh_from_db()
+        self.assertEqual(document.status, Document.Status.READY)
+        self.assertEqual(document.current["header"]["total"], "330000")
+        self.assertEqual(document.costing["target"], "CT-01")
+        self.assertEqual(document.reviews.get().snapshot, {"costing": document.costing})
+        self.assertContains(self.client.post(url, {**data, "cost-charge": "1"}), "This invoice changed")
+
+        report = self.client.get(reverse("batch-calculations", args=[batch.pk]), {"view": "costs"})
+        self.assertContains(report, "CT-01")
+        self.assertContains(report, "400,001")
+        response = self.client.post(reverse("batch-export", args=[batch.pk]))
+        workbook = load_workbook(BytesIO(b"".join(response.streaming_content)))
+        self.assertEqual(workbook["Invoices"]["L2"].value, 330000)
+        self.assertEqual(list(workbook["Purchase costs"].values)[1], ("CT-01", "Vận chuyển", "VND", 1, 300000, 100001, 400001))
+        self.assertEqual([row[8:11] for row in list(workbook["Cost allocations"].values)[1:]], [
+            (100000, 33334, 133334), (200000, 66667, 266667),
+        ])
+
+        matching_units = second_line.replace(b"<DVTinh>kg", "<DVTinh>chuyến".encode()).replace(b"<SLuong>2", b"<SLuong>1")
+        quantity_xml = raw.replace(second_line, matching_units).replace(b"0000123", b"0000128")
+        _, quantity_batch = self.upload_batch(("quantity.xml", quantity_xml))
+        quantity_doc = quantity_batch.items.get().document
+        quantity_url = reverse("batch-review", args=[quantity_batch.pk, quantity_doc.pk])
+        saved = self.client.post(quantity_url, {**data, "cost-method": "quantity", "cost-revision": quantity_doc.revision},
+                                 follow=True)
+        self.assertEqual([row["share"] for row in saved.context["purchase_cost"]["rows"]], [66667, 33334])
+
+        membership = self.user.membership
+        membership.role = Membership.Role.VIEWER
+        membership.save(update_fields=["role"])
+        self.assertContains(self.client.get(url), "CT-01")
+        self.assertEqual(self.client.post(url, data).status_code, 403)
 
     def test_registration_roles_and_profile(self):
         self.client.logout()

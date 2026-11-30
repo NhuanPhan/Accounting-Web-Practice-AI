@@ -41,6 +41,7 @@
   <a href="{{ calculation_url }}?view=suppliers" {% if section == 'suppliers' %}aria-current="page"{% endif %}>{% translate "By supplier" %}</a>
   <a href="{{ calculation_url }}?view=tax" {% if section == 'tax' %}aria-current="page"{% endif %}>{% translate "By tax rate" %}</a>
   <a href="{{ calculation_url }}?view=checks" {% if section == 'checks' %}aria-current="page"{% endif %}>{% translate "Invoice checks" %}</a>
+  <a href="{{ calculation_url }}?view=costs" {% if section == 'costs' %}aria-current="page"{% endif %}>{% translate "Purchase costs" %}</a>
 </nav>
 {% endif %}
 
@@ -67,6 +68,8 @@
 
 {% if accounting %}
 {% include 'register/batch_accounting.html' %}
+{% elif cost_report %}
+{% include 'register/batch_costing.html' %}
 {% elif calculation_only and not included_count %}
 <p class="notice">{% translate "Open Batch results to review which files still need attention before calculations can run." %}</p>
 {% endif %}

@@ -179,6 +179,14 @@ browserTest("register, sign in, upload XML/PDF/XLSX, and reload the same workboo
   await page.getByRole("link", { name: "example-invoice.xml", exact: true }).click();
   const original = await download(page, page.getByRole("link", { name: "Download original", exact: true }));
   assert.deepEqual(original.bytes, await fs.readFile(sampleXml));
+  await page.locator("#purchase-cost summary").click();
+  await page.getByLabel("Project or trip code").fill("ct-01");
+  await page.getByLabel("Expense category").fill("Transport");
+  await page.getByLabel("Additional cost before tax").fill("20000");
+  await page.getByRole("button", { name: "Save purchase costs", exact: true }).click();
+  await page.getByText("Purchase cost saved.", { exact: true }).waitFor();
+  await page.locator("#purchase-cost").getByText("120,000", { exact: true }).first().waitFor();
+  await captureEvidence(page, "12-invoice-purchase-cost");
   await page.getByRole("link", { name: "Batch results", exact: false }).click();
   await page.getByRole("link", { name: "View calculations", exact: true }).click();
   await page.getByRole("heading", { name: "Calculations and export", exact: true }).waitFor();
@@ -198,6 +206,9 @@ browserTest("register, sign in, upload XML/PDF/XLSX, and reload the same workboo
     (table) => table.scrollWidth <= table.clientWidth
   ), "The invoice checks fit the desktop report width.");
   await captureEvidence(page, "10-accounting-invoice-checks");
+  await reportNav.getByRole("link", { name: "Purchase costs", exact: true }).click();
+  await page.getByRole("rowheader", { name: "CT-01", exact: true }).waitFor();
+  await captureEvidence(page, "13-batch-purchase-costs");
 
   const workbook = await download(page, page.getByRole("button", { name: "Download Excel", exact: true }));
   assert.match(workbook.name, /^invoice-batch-.+\.xlsx$/);

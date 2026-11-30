@@ -1,0 +1,33 @@
+{% load i18n %}
+<section class="card document-card report-card" aria-labelledby="cost-report-title">
+  <h2 id="cost-report-title">{% translate "Purchase costs" %}</h2>
+  <p class="report-context">{% translate "Review the purchase costs saved on invoices in this batch, grouped by project or trip, expense category, and currency." %}</p>
+  {% if cost_report.totals %}
+  <div class="table-scroll" tabindex="0" role="region" aria-labelledby="cost-report-title">
+    <table>
+      <thead><tr><th scope="col">{% translate "Project or trip code" %}</th>
+        <th scope="col">{% translate "Expense category" %}</th><th scope="col">{% translate "Currency" %}</th>
+        <th scope="col" class="report-number">{% translate "Invoices" %}</th>
+        <th scope="col" class="report-number">{% translate "Invoice subtotal" %}</th>
+        <th scope="col" class="report-number">{% translate "Additional cost before tax" %}</th>
+        <th scope="col" class="report-number">{% translate "Purchase cost after allocation" %}</th></tr></thead>
+      <tbody>{% for row in cost_report.totals %}<tr>
+        <th scope="row">{{ row.target|default:"—" }}</th><td>{{ row.category|default:"—" }}</td><td>{{ row.currency }}</td>
+        <td class="report-number">{{ row.count }}</td>
+        <td class="report-number">{{ row.subtotal|floatformat:"-8g"|default:"—" }}</td>
+        <td class="report-number">{{ row.charge|floatformat:"-8g"|default:"—" }}</td>
+        <td class="report-number">{{ row.total|floatformat:"-8g"|default:"—" }}</td>
+      </tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  <h3 class="report-context">{% translate "Invoices with purchase costs" %}</h3>
+  <ul class="report-context">
+    {% for row in cost_report.invoices %}
+    <li><a href="{% url 'batch-review' batch.id row.document.id %}#purchase-cost">{{ row.document.invoice_number }} · {{ row.document.filename }}</a>
+      {% if row.error %}<span class="report-gap"> · {% translate row.error %}</span>{% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="report-context">{% translate "Open an invoice from Batch results to enter and save its purchase costs." %}</p>
+  {% endif %}
+</section>

@@ -74,6 +74,7 @@ class Document(models.Model):
     extracted = models.JSONField(default=dict)
     normalized = models.JSONField(default=dict)
     reviewed = models.JSONField(default=dict)
+    costing = models.JSONField(default=dict, blank=True)
     error = models.CharField(max_length=255, blank=True)
     revision = models.PositiveIntegerField(default=0)
 
