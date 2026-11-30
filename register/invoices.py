@@ -101,7 +101,14 @@ def parse_invoice(raw):
                 "quantity": value(item, "SLuong"), "unit_price": value(item, "DGia"),
                 "amount": value(item, "ThTien"), "tax_rate": value(item, "TSuat"),
             })
-    return value(common, "PBan")[:50], {"header": header, "lines": lines}
+    invoice_data = {"header": header, "lines": lines}
+    rate_nodes = child(totals, "THTTLTSuat")
+    if rate_nodes is not None:
+        invoice_data["vat_breakdown"] = [
+            {"rate": value(row, "TSuat"), "subtotal": value(row, "ThTien"), "tax": value(row, "TThue")}
+            for row in rate_nodes if row.tag.rsplit("}", 1)[-1] == "LTSuat"
+        ]
+    return value(common, "PBan")[:50], invoice_data
 
 
 def invoice_warnings(invoice):

@@ -34,20 +34,40 @@
 </form>
 {% endif %}
 
+{% if accounting %}
+<nav class="report-nav" aria-label='{% translate "Calculation report sections" %}'>
+  <a href="#totals-title">{% translate "Batch totals" %}</a>
+  <a href="#supplier-totals">{% translate "By supplier" %}</a>
+  <a href="#tax-rates">{% translate "By tax rate" %}</a>
+  <a href="#invoice-checks">{% translate "Invoice checks" %}</a>
+</nav>
+{% endif %}
+
 {% if totals %}
 <section class="card review-card" aria-labelledby="totals-title">
-  <h2 id="totals-title">{% translate "Invoice totals by currency" %}</h2>
+  <h2 id="totals-title">{% if calculation_only %}{% translate "Batch totals" %}{% else %}{% translate "Invoice totals by currency" %}{% endif %}</h2>
   <dl class="field-grid">
     {% for total in totals %}<div>
       <dt>{{ total.currency }}{% if total.supplier %} · {{ total.supplier }}{% endif %} · {% blocktranslate count count=total.count %}{{ count }} invoice{% plural %}{{ count }} invoices{% endblocktranslate %}</dt>
-      <dd class="batch-total">{{ total.amount }}</dd>
+      <dd class="batch-total">{% if calculation_only %}{{ total.amount|floatformat:"-8g" }}{% else %}{{ total.amount }}{% endif %}</dd>
       {% if options.include_source_tax %}
+      {% if calculation_only %}
+      <dd>{% translate "Source subtotal" %} {{ total.subtotal|floatformat:"-8g"|default:_("Unavailable") }}</dd>
+      <dd>{% translate "Source tax" %} {{ total.tax|floatformat:"-8g"|default:_("Unavailable") }}</dd>
+      {% else %}
       <dd>{% translate "Source subtotal" %} {{ total.subtotal|default_if_none:_("Unavailable") }}</dd>
       <dd>{% translate "Source tax" %} {{ total.tax|default_if_none:_("Unavailable") }}</dd>
+      {% endif %}
       {% endif %}
     </div>{% endfor %}
   </dl>
 </section>
+{% endif %}
+
+{% if accounting %}
+{% include 'register/batch_accounting.html' %}
+{% elif calculation_only %}
+<p class="notice">{% translate "Open Batch results to review which files still need attention before calculations can run." %}</p>
 {% endif %}
 
 {% if not calculation_only %}

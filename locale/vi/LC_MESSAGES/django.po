@@ -75,6 +75,9 @@ msgstr "Phân trang lịch sử lô"
 msgid "Batch results"
 msgstr "Kết quả lô"
 
+msgid "Batch totals"
+msgstr "Tổng hợp lô"
+
 msgid "Break down totals by supplier within each currency"
 msgstr "Chi tiết tổng tiền theo nhà cung cấp trong từng loại tiền tệ"
 
@@ -86,6 +89,15 @@ msgstr "Mã số thuế bên mua"
 
 msgid "By"
 msgstr "Người xuất"
+
+msgid "By supplier"
+msgstr "Theo nhà cung cấp"
+
+msgid "By tax rate"
+msgstr "Theo thuế suất"
+
+msgid "Calculation report sections"
+msgstr "Các phần của báo cáo tính toán"
 
 msgid "Calculation settings"
 msgstr "Cài đặt tính toán"
@@ -140,6 +152,9 @@ msgstr "So sánh hóa đơn đủ điều kiện xuất với sổ Excel bên ng
 
 msgid "Compare registers"
 msgstr "So sánh hai sổ"
+
+msgid "Compare the sum of line amounts with the invoice subtotal, and check the payment total against subtotal plus tax. Differences may reflect discounts, charges, or rounding."
+msgstr "So sánh tổng thành tiền dòng hàng với tiền trước thuế, và tổng thanh toán với tiền trước thuế cộng tiền thuế. Chênh lệch có thể đến từ chiết khấu, phí hoặc làm tròn."
 
 msgid "Confirm for export"
 msgstr "Xác nhận để xuất"
@@ -286,6 +301,9 @@ msgstr "Sổ mua hàng bên ngoài"
 msgid "Fields extracted from the original XML"
 msgstr "Các trường trích xuất từ XML gốc"
 
+msgid "Figures are grouped by seller tax code and currency. A dash indicates incomplete amounts."
+msgstr "Gộp theo mã số thuế bên bán và loại tiền tệ. Dấu gạch ngang cho biết còn thiếu số liệu."
+
 msgid "File"
 msgstr "Tệp"
 
@@ -334,6 +352,9 @@ msgstr "Bao gồm tiền trước thuế và tiền thuế theo hóa đơn"
 msgid "Included in Excel"
 msgstr "Được đưa vào Excel"
 
+msgid "Includes only invoices with a VAT breakdown recorded in the original XML."
+msgstr "Chỉ cộng các hóa đơn có bảng chi tiết thuế GTGT trong XML gốc."
+
 msgid "Interface language"
 msgstr "Ngôn ngữ giao diện"
 
@@ -351,6 +372,9 @@ msgstr "Hóa đơn"
 
 msgid "Invoice approved."
 msgstr "Đã duyệt hóa đơn."
+
+msgid "Invoice checks"
+msgstr "Kiểm tra số liệu hóa đơn"
 
 msgid "Invoice confirmed."
 msgstr "Đã xác nhận hóa đơn."
@@ -403,11 +427,23 @@ msgstr "Dòng"
 msgid "Line amount"
 msgstr "Thành tiền"
 
+msgid "Line amounts are grouped by the rates recorded on the line items."
+msgstr "Thành tiền được nhóm theo thuế suất ghi trên từng dòng hàng."
+
+msgid "Line amounts by tax rate"
+msgstr "Thành tiền dòng hàng theo thuế suất"
+
+msgid "Line amounts differ from the invoice subtotal"
+msgstr "Tổng thành tiền dòng hàng lệch tiền trước thuế"
+
 msgid "Line counts changed. Reload this invoice and try again."
 msgstr "Số dòng đã thay đổi. Hãy tải lại hóa đơn và thử lại."
 
 msgid "Line items"
 msgstr "Dòng hàng hóa, dịch vụ"
+
+msgid "Line sum minus subtotal"
+msgstr "Tổng dòng trừ tiền trước thuế"
 
 msgid "Manage access to %(company_name)s."
 msgstr "Quản lý quyền truy cập vào %(company_name)s."
@@ -430,8 +466,14 @@ msgstr "Thiếu ngày hóa đơn."
 msgid "Missing invoice number."
 msgstr "Thiếu số hóa đơn."
 
+msgid "Missing invoice subtotal or tax"
+msgstr "Thiếu tiền trước thuế hoặc tiền thuế"
+
 msgid "Missing invoice symbol."
 msgstr "Thiếu ký hiệu hóa đơn."
+
+msgid "Missing line amounts"
+msgstr "Thiếu thành tiền dòng hàng"
 
 msgid "Missing seller name."
 msgstr "Thiếu tên bên bán."
@@ -460,14 +502,23 @@ msgstr "Không có hóa đơn đủ thông tin để đối chiếu trong kỳ n
 msgid "No documents match these filters."
 msgstr "Không có tài liệu phù hợp với bộ lọc."
 
+msgid "No flagged invoices in this batch."
+msgstr "Lô này không có hóa đơn bị đánh dấu."
+
 msgid "No invoice exceptions in this period."
 msgstr "Không có hóa đơn chênh lệch trong kỳ này."
+
+msgid "No line items to summarize."
+msgstr "Không có dòng hàng để tổng hợp."
 
 msgid "No line items were extracted from this file."
 msgstr "Không trích xuất được dòng hàng hóa, dịch vụ từ tệp này."
 
 msgid "No line items were extracted."
 msgstr "Không trích xuất được dòng hàng hóa, dịch vụ."
+
+msgid "No recorded XML breakdown is available for this batch. Check the invoice totals for the recorded tax."
+msgstr "Lô này chưa có bảng chi tiết thuế theo thuế suất. Xem tiền thuế đã ghi ở phần tổng hợp hóa đơn."
 
 msgid "Note"
 msgstr "Ghi chú"
@@ -480,6 +531,9 @@ msgstr "Một hóa đơn mỗi tệp · Tối đa 20 tệp · 2 MB mỗi tệp"
 
 msgid "One or more totals use an unsupported number format."
 msgstr "Một hoặc nhiều khoản tiền dùng định dạng số chưa được hỗ trợ."
+
+msgid "Open Batch results to review which files still need attention before calculations can run."
+msgstr "Mở Kết quả lô để xem các tệp cần xử lý trước khi tính toán."
 
 msgid "Open History to revisit uploaded batches and download saved Excel exports. Use Documents to search invoices or open the original files."
 msgstr "Mở Lịch sử để xem lại các lô đã tải lên và tải xuống các tệp Excel đã lưu. Dùng Tài liệu để tìm hóa đơn hoặc mở tệp gốc."
@@ -628,6 +682,12 @@ msgstr "Cài đặt"
 msgid "Share this single-use code with the person you invited. It expires in seven days."
 msgstr "Chia sẻ mã dùng một lần này với người được mời. Mã hết hạn sau bảy ngày."
 
+msgid "Show all invoices"
+msgstr "Xem tất cả hóa đơn"
+
+msgid "Show only flagged invoices"
+msgstr "Chỉ xem hóa đơn cần kiểm tra"
+
 msgid "Sign in"
 msgstr "Đăng nhập"
 
@@ -654,6 +714,9 @@ msgstr "Tiền trước thuế"
 
 msgid "Subtotal plus tax differs from the stated total."
 msgstr "Tiền trước thuế cộng tiền thuế không khớp tổng tiền ghi trên hóa đơn."
+
+msgid "Sum of line amounts"
+msgstr "Tổng thành tiền dòng hàng"
 
 msgid "Supplier"
 msgstr "Nhà cung cấp"
@@ -724,6 +787,9 @@ msgstr "Tổng tiền"
 msgid "Total differs"
 msgstr "Khác tổng tiền"
 
+msgid "Total minus subtotal and tax"
+msgstr "Tổng thanh toán trừ tiền trước thuế và thuế"
+
 msgid "Total must be a decimal value. Enter totals over 15 significant digits as text."
 msgstr "Tổng tiền phải là số thập phân. Nhập tổng tiền có hơn 15 chữ số có nghĩa dưới dạng văn bản."
 
@@ -738,6 +804,9 @@ msgstr "Đơn vị tính"
 
 msgid "Unit price"
 msgstr "Đơn giá"
+
+msgid "Unspecified rate"
+msgstr "Thiếu thuế suất"
 
 msgid "Unsupported"
 msgstr "Không được hỗ trợ"
@@ -804,6 +873,9 @@ msgstr "Tên đăng nhập"
 
 msgid "Utilities"
 msgstr "Tiện ích"
+
+msgid "VAT recorded by rate in XML"
+msgstr "Thuế GTGT theo thuế suất ghi trong XML"
 
 msgid "View calculations"
 msgstr "Xem tính toán"

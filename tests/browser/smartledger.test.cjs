@@ -182,6 +182,13 @@ browserTest("register, sign in, upload XML/PDF/XLSX, and reload the same workboo
   await page.getByRole("link", { name: "Batch results", exact: false }).click();
   await page.getByRole("link", { name: "View calculations", exact: true }).click();
   await page.getByRole("heading", { name: "Calculations and export", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "By supplier", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "VAT recorded by rate in XML", exact: true }).waitFor();
+  await page.getByRole("link", { name: "0000123", exact: true }).waitFor();
+  assert.ok(await page.locator("#invoice-checks .table-scroll").evaluate(
+    (table) => table.scrollWidth <= table.clientWidth
+  ), "The invoice checks fit the desktop report width.");
+  await captureEvidence(page, "09-accounting-calculations");
 
   const workbook = await download(page, page.getByRole("button", { name: "Download Excel", exact: true }));
   assert.match(workbook.name, /^invoice-batch-.+\.xlsx$/);

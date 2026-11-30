@@ -292,6 +292,18 @@ td small { display: block; margin-top: .18rem; }
 .results-context { margin-bottom: .8rem; }
 .batch-list li:first-child { border-top: 0; }
 .batch-total { font-size: 1.3rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.report-nav { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
+.report-nav a { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: .45rem .7rem; font-size: .85rem; }
+.report-card { margin-bottom: 1.25rem; scroll-margin-top: 1rem; }
+.report-context { margin: .55rem 1.3rem .8rem; font-size: .85rem; }
+h3.report-context { margin-top: 1rem; font-size: .95rem; }
+.report-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: .5rem 1rem; }
+.report-heading a { margin-inline: 1.3rem; font-size: .85rem; }
+.report-card th small { display: block; margin-top: .22rem; color: var(--dim); font-weight: 400; }
+.report-card td small { min-width: 9rem; }
+.report-number { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.report-card thead th { white-space: normal; }
+.report-gap { color: #892d23; font-weight: 650; }
 .partial-export { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .8rem; }
 .partial-export label { color: var(--ink); }
 .partial-export input[type=checkbox] { width: auto; margin-right: .35rem; }

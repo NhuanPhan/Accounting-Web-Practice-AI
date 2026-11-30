@@ -150,7 +150,9 @@ class RegisterTests(TestCase):
         response = self.client.post(reverse("batch-export", args=[batch.pk]))
         self.assertEqual(response.status_code, 200)
         workbook = load_workbook(BytesIO(b"".join(response.streaming_content)))
-        self.assertEqual(workbook.sheetnames, ["Summary", "Invoices", "Line items", "File results"])
+        self.assertEqual(workbook.sheetnames, [
+            "Summary", "Invoices", "Line items", "File results", "Suppliers", "Invoice checks", "Line tax rates", "XML VAT",
+        ])
         self.assertEqual(list(workbook["Summary"].values)[1:], [("USD", 1, 110000), ("VND", 1, 110000)])
         self.assertEqual([row[1] for row in list(workbook["Invoices"].values)[1:]], ["0000124", "0000125"])
         self.assertEqual(workbook["Line items"].max_row, 4)
@@ -261,6 +263,49 @@ class RegisterTests(TestCase):
         self.assertEqual(list(sheet.values)[1], ("VND", "0000000001", 1, 110000, 100000, 10000))
         self.assertEqual(Export.objects.get().calculation_options,
                          {"group_by_supplier": True, "include_source_tax": True})
+
+    def test_calculations_group_suppliers_and_keep_xml_tax_separate_from_line_amounts(self):
+        def vat_row(rate, subtotal, tax):
+            return (f"<LTSuat><TSuat>{rate}</TSuat><ThTien>{subtotal}</ThTien>"
+                    f"<TThue>{tax}</TThue></LTSuat>").encode()
+
+        line = SAMPLE[SAMPLE.index(b"<HHDVu>"):SAMPLE.index(b"</HHDVu>") + len(b"</HHDVu>")]
+        second_line = line.replace(b"100000", b"50000").replace(b"10%", b"8%")
+        mixed = SAMPLE.replace(b"</DSHHDVu>", second_line + b"</DSHHDVu>")
+        mixed = mixed.replace(b"<TToan>", b"<TToan><THTTLTSuat>" +
+                              vat_row("10%", 100000, 10000) + vat_row("8.0%", 50000, 4000) + b"</THTTLTSuat>")
+        mixed = (mixed.replace(b"<TgTCThue>100000", b"<TgTCThue>150000")
+                 .replace(b"<TgTThue>10000", b"<TgTThue>14000").replace(b"110000", b"164000"))
+        unknown_tax = (SAMPLE.replace(b"0000123", b"0000124").replace(b"0000000001", b"0000000003")
+                       .replace(b"VND", b"USD").replace(b"<TgTThue>10000</TgTThue>", b"")
+                       .replace(b"<ThTien>100000", b"<ThTien>95000"))
+        zero_tax = (SAMPLE.replace(b"0000123", b"0000125").replace(b"110000", b"100000")
+                    .replace(b"<TgTThue>10000", b"<TgTThue>0").replace(b"10%", b"0%")
+                    .replace(b"<TToan>", b"<TToan><THTTLTSuat>" + vat_row("0%", 100000, 0) + b"</THTTLTSuat>"))
+        _, batch = self.upload_batch(("mixed-rates.xml", mixed), ("unknown-tax.xml", unknown_tax),
+                                     ("zero-tax.xml", zero_tax))
+        url = reverse("batch-calculations", args=[batch.pk])
+        report = self.client.get(url)
+        self.assertContains(report, "VAT recorded by rate in XML")
+        self.assertContains(report, "Line amounts differ from the invoice subtotal")
+        self.assertEqual(report.context["included_count"], 3)
+        flagged = self.client.get(url, {"checks": "flagged"})
+        self.assertContains(flagged, "Missing invoice subtotal or tax")
+        self.assertEqual([row["header"]["number"] for row in flagged.context["check_rows"]], ["0000124"])
+
+        exported = self.client.post(reverse("batch-export", args=[batch.pk]))
+        workbook = load_workbook(BytesIO(b"".join(exported.streaming_content)))
+        self.assertEqual([row[3:] for row in list(workbook["Suppliers"].values)[1:]], [
+            (1, 100000, None, 110000), (2, 250000, 14000, 264000),
+        ])
+        self.assertEqual(list(workbook["Line tax rates"].values)[1:], [
+            ("USD", "10%", 1, 95000), ("VND", "0%", 1, 100000), ("VND", "8%", 1, 50000), ("VND", "10%", 1, 100000),
+        ])
+        self.assertEqual(list(workbook["XML VAT"].values)[1:], [
+            ("VND", "0%", 100000, 0), ("VND", "8%", 50000, 4000), ("VND", "10%", 100000, 10000),
+        ])
+        self.assertEqual(workbook["Invoice checks"]["K3"].value, -5000)
+        self.assertIsNone(workbook["Invoice checks"]["L3"].value)
 
     def test_registration_roles_and_profile(self):
         self.client.logout()

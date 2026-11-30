@@ -14,11 +14,12 @@ from django.utils.translation import gettext
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST, require_http_methods, require_safe
 
+from .calculations import batch_accounting, batch_totals
 from .forms import HeaderForm, LineFormSet, ReconciliationForm
 from .invoices import HEADER_LABELS, LINE_LABELS, MAX_BATCH_FILES, MAX_FILE_BYTES, batch_validation, invoice_warnings
 from .models import Document, Export, Membership, Review, UploadBatch
 from .processing import (BATCH_RULES_VERSION, BATCH_TEMPLATE_VERSION, EXPORTABLE_STATUSES, TEMPLATE_VERSION,
-                         archive_export, batch_results, batch_totals, calculation_options, ingest,
+                         archive_export, batch_results, calculation_options, ingest,
                          matching_documents, process_batch, workbook_for)
 from .reconciliation import MAX_WORKBOOK_ROWS, InvalidRegister, read_register, reconcile, template_workbook
 
@@ -136,10 +137,17 @@ def batch_result(request, batch_id, calculation_only=False):
     batch = get_object_or_404(UploadBatch, pk=batch_id, company=company)
     rows, documents = batch_results(batch) if batch.completed_at else ([], [])
     options = calculation_options(company)
+    totals_options = {**options, "include_source_tax": True} if calculation_only else options
+    accounting = batch_accounting(documents) if calculation_only and documents else None
+    flagged_only = request.GET.get("checks") == "flagged"
+    check_rows = accounting["checks"] if accounting else []
+    if flagged_only:
+        check_rows = [row for row in check_rows if row["flags"]]
     return render(request, "register/batch.html", {
         "company": company, "batch": batch, "rows": rows, "included_count": len(documents),
-        "excluded_count": len(rows) - len(documents), "totals": batch_totals(documents, options), "options": options,
-        "calculation_only": calculation_only,
+        "excluded_count": len(rows) - len(documents), "totals": batch_totals(documents, totals_options),
+        "options": totals_options, "calculation_only": calculation_only, "accounting": accounting,
+        "check_rows": check_rows, "flagged_only": flagged_only,
     })
 
 

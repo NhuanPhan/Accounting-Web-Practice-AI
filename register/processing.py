@@ -1,4 +1,4 @@
-from decimal import Decimal, localcontext
+from decimal import Decimal
 from hashlib import sha256
 from io import BytesIO
 
@@ -9,14 +9,15 @@ from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
+from .calculations import batch_accounting, batch_totals
 from .import_formats import INPUT_TYPES, parse_invoice_file, source_type
 from .invoices import (HEADER_LABELS, LINE_LABELS, MAX_FILE_BYTES, MONEY_FIELDS, InvalidInvoice,
                        UnsupportedInvoice, batch_validation, indexable_invoice, normalized_invoice)
 from .models import Document, Export, UploadBatchItem
 
 TEMPLATE_VERSION = "purchase-register-v1"
-BATCH_TEMPLATE_VERSION = "invoice-batch-v1"
-BATCH_RULES_VERSION = "source-total-by-currency-v1"
+BATCH_TEMPLATE_VERSION = "invoice-batch-v2"
+BATCH_RULES_VERSION = "invoice-checks-v2"
 EXPORTABLE_STATUSES = (Document.Status.READY, Document.Status.APPROVED)
 
 
@@ -122,29 +123,6 @@ def calculation_options(company):
     return {"group_by_supplier": company.group_by_supplier, "include_source_tax": company.include_source_tax}
 
 
-def batch_totals(documents, options):
-    totals = {}
-    with localcontext() as context:
-        context.prec = 40
-        for document in documents:
-            header = document.current["header"]
-            currency = header["currency"].upper()
-            supplier = header["seller_tax_code"].upper() if options["group_by_supplier"] else ""
-            total = totals.setdefault((currency, supplier), {
-                "currency": currency, "supplier": supplier, "count": 0, "amount": Decimal(0),
-                "subtotal": Decimal(0), "tax": Decimal(0),
-            })
-            total["count"] += 1
-            total["amount"] += Decimal(header["total"])
-            if options["include_source_tax"]:
-                for key in ("subtotal", "tax"):
-                    if not header[key]:
-                        total[key] = None
-                    elif total[key] is not None:
-                        total[key] += Decimal(header[key])
-    return [totals[key] for key in sorted(totals)]
-
-
 def archive_export(workbook, **fields):
     record = Export(**fields)
     record.file.save("result.xlsx", ContentFile(workbook.getvalue()), save=False)
@@ -161,7 +139,8 @@ def excel_value(cell, key, value):
         return
     if key in MONEY_FIELDS:
         number = Decimal(value)
-        if len(number.normalize().as_tuple().digits) <= 15:
+        significant_digits = "".join(map(str, number.as_tuple().digits)).rstrip("0")
+        if len(significant_digits) <= 15:
             cell.value = number
             return
     cell.value = ILLEGAL_CHARACTERS_RE.sub(lambda m: f"\\x{ord(m[0]):02x}", str(value))
@@ -183,6 +162,49 @@ def finish_sheet(sheet, widths):
         cell.font = Font(color="FFFFFF", bold=True)
         cell.alignment = Alignment(vertical="center")
         sheet.column_dimensions[get_column_letter(cell.column)].width = width
+
+
+def append_calculation_sheet(workbook, name, columns, rows):
+    sheet = workbook.create_sheet(name)
+    labels, kinds, widths = zip(*columns)
+    sheet.append(labels)
+    for row in rows:
+        append_excel_row(sheet, [
+            (kind, format(value, "f") if isinstance(value, Decimal) else str(value) if value is not None else "")
+            for kind, value in zip(kinds, row, strict=True)
+        ])
+    finish_sheet(sheet, widths)
+
+
+def append_accounting_report(workbook, report):
+    append_calculation_sheet(workbook, "Suppliers", [
+        ("Currency", "currency", 14), ("Seller tax code", "id", 23), ("Supplier", "name", 40),
+        ("Invoices", "quantity", 13), ("Invoice subtotal", "subtotal", 23), ("Invoice tax", "tax", 23),
+        ("Invoice total", "total", 25),
+    ], (
+        (row["currency"], row["supplier"], row["supplier_name"], row["count"], row["subtotal"], row["tax"], row["amount"])
+        for row in report["suppliers"]
+    ))
+    append_calculation_sheet(workbook, "Invoice checks", [
+        ("Source ID", "id", 39), ("Invoice symbol", "symbol", 18), ("Invoice number", "number", 18),
+        ("Invoice date", "date", 16), ("Seller tax code", "id", 23), ("Currency", "currency", 14),
+        ("Invoice subtotal", "subtotal", 23), ("Invoice tax", "tax", 23), ("Invoice total", "total", 25),
+        ("Sum of line amounts", "amount", 25), ("Line sum minus subtotal", "amount", 25),
+        ("Total minus subtotal and tax", "amount", 28), ("Items to check", "details", 100),
+    ], (
+        (row["document"].pk, row["header"]["symbol"], row["header"]["number"], row["header"]["date"],
+         row["header"]["seller_tax_code"], row["header"]["currency"], row["subtotal"], row["tax"], row["total"],
+         row["line_sum"], row["line_gap"], row["payment_gap"], " ".join(row["flags"]))
+        for row in report["checks"]
+    ))
+    append_calculation_sheet(workbook, "Line tax rates", [
+        ("Currency", "currency", 14), ("Tax rate (source text)", "rate", 24), ("Line items", "quantity", 14),
+        ("Sum of line amounts", "amount", 24),
+    ], ((row["currency"], row["rate"], row["count"], row["amount"]) for row in report["line_rates"]))
+    append_calculation_sheet(workbook, "XML VAT", [
+        ("Source currency", "currency", 18), ("Tax rate (source text)", "rate", 24),
+        ("Subtotal recorded in XML", "subtotal", 26), ("VAT recorded in XML", "tax", 26),
+    ], ((row["currency"], row["rate"], row["subtotal"], row["tax"]) for row in report["xml_rates"]))
 
 
 def workbook_for(documents, batch_rows=None, options=None, input_template=False):
@@ -237,6 +259,7 @@ def workbook_for(documents, batch_rows=None, options=None, input_template=False)
                                      ("status", row["status"]), ("details", " ".join(row["reasons"])),
                                      ("id", str(row["item"].document_id) if row["item"].document_id else "")])
         finish_sheet(files, [42, 22, 24, 100, 39])
+        append_accounting_report(workbook, batch_accounting(documents))
     output = BytesIO()
     workbook.save(output)
     output.seek(0)
