@@ -4,33 +4,60 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Purchase register{% endblock %}</title>
-  <link rel="stylesheet" href="{% static 'register/register.css' %}">
+  <title>{% block title %}Overview{% endblock %} · Sổ Gọn</title>
+  <link rel="stylesheet" href="{% static 'register/register.css' %}?v=2">
   <script src="{% static 'register/register.js' %}" defer></script>
 </head>
-<body>
-  <header class="topbar">
-    <div class="shell topbar-inner">
-      <a href="{% url 'register' %}" class="brand">Purchase register</a>
-      {% if company %}
-      <div class="account">
-        <nav aria-label="Workspace">
-          <a class="text-button" href="{% url 'documents' %}">Documents</a>
-          <a class="text-button" href="{% url 'history' %}">History</a>
-          {% if request.user.membership.can_process %}<a class="text-button" href="{% url 'reconcile' %}">Reconcile</a>{% endif %}
-          <a class="text-button" href="{% url 'profile' %}">Settings</a>
-          {% if request.user.membership.can_manage %}<a class="text-button" href="{% url 'people' %}">People</a>{% endif %}
-        </nav>
-        <form method="post" action="{% url 'logout' %}">
-          {% csrf_token %}<button class="text-button" type="submit">Sign out</button>
-        </form>
+<body class="{% if company %}app-page{% else %}auth-page{% endif %}">
+  <div class="app-frame">
+    {% if company %}
+    <aside class="sidebar">
+      {% include 'register/brand.html' %}
+      <nav class="side-nav" aria-label="Workspace">
+        {% with view=request.resolver_match.url_name %}
+        <a href="{% url 'register' %}" {% if view == 'register' %}aria-current="page"{% endif %}><span class="nav-icon overview-icon" aria-hidden="true"></span>Overview</a>
+        <a href="{% url 'documents' %}" {% if view == 'documents' or view == 'review' or view == 'batch-review' or view == 'batch' or view == 'batch-calculations' %}aria-current="page"{% endif %}><span class="nav-icon documents-icon" aria-hidden="true"></span>Documents</a>
+        <a href="{% url 'history' %}" {% if view == 'history' %}aria-current="page"{% endif %}><span class="nav-icon history-icon" aria-hidden="true"></span>History</a>
+        {% if request.user.membership.can_process %}<a href="{% url 'reconcile' %}" {% if view == 'reconcile' %}aria-current="page"{% endif %}><span class="nav-icon reconcile-icon" aria-hidden="true"></span>Reconcile</a>{% endif %}
+        <a href="{% url 'profile' %}" {% if view == 'profile' %}aria-current="page"{% endif %}><span class="nav-icon settings-icon" aria-hidden="true"></span>Settings</a>
+        {% if request.user.membership.can_manage %}<a href="{% url 'people' %}" {% if view == 'people' %}aria-current="page"{% endif %}><span class="nav-icon people-icon" aria-hidden="true"></span>People</a>{% endif %}
+        {% endwith %}
+      </nav>
+      <form class="sidebar-end" method="post" action="{% url 'logout' %}">
+        {% csrf_token %}<button class="sign-out" type="submit">Sign out <span aria-hidden="true">↗</span></button>
+      </form>
+    </aside>
+    {% else %}
+    <aside class="auth-aside">
+      {% include 'register/brand.html' %}
+      <div class="auth-intro">
+        <p>Supplier invoices<br>to Excel.</p>
+        <div class="ledger-graphic" aria-hidden="true">
+          <div class="graphic-sheet graphic-source"><i></i><i></i><i></i></div>
+          <div class="graphic-sheet graphic-result"><i></i><i></i><i></i><i></i></div>
+          <div class="graphic-check">✓</div>
+        </div>
       </div>
+    </aside>
+    {% endif %}
+    <div class="workspace">
+      {% if company %}
+      <header class="workspace-bar">
+        <div class="workspace-identity">
+          <span class="workspace-mark" aria-hidden="true">{{ company.name|first|upper }}</span>
+          <span>{{ company.name }}</span>
+        </div>
+        <a class="profile-link" href="{% url 'profile' %}">
+          <span class="profile-name">{{ request.user.get_short_name|default:request.user.username }}</span>
+          <span class="avatar" aria-hidden="true">{{ request.user.username|first|upper }}</span>
+        </a>
+      </header>
       {% endif %}
+      <main class="shell main{% block main_class %}{% endblock %}">
+        {% for message in messages %}<div class="notice {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}
+        {% block content %}{% endblock %}
+      </main>
     </div>
-  </header>
-  <main class="shell main{% block main_class %}{% endblock %}">
-    {% for message in messages %}<div class="notice {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}
-    {% block content %}{% endblock %}
-  </main>
+  </div>
 </body>
 </html>

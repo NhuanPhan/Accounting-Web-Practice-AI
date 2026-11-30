@@ -1,4 +1,4 @@
-# Accounting Web Practice AI
+# Sổ Gọn
 
 A browser application for turning supplier invoices into an Excel purchase register. A workspace user can upload a batch, preview the extraction, handle exceptions, review exact totals and download a workbook. History retains each batch and the Excel file that was downloaded.
 

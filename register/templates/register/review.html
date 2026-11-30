@@ -1,5 +1,5 @@
 {% extends 'register/base.html' %}
-{% block title %}Invoice details · Purchase register{% endblock %}
+{% block title %}Invoice details{% endblock %}
 {% block content %}
 {% if batch %}<a class="back" href="{% url 'batch' batch.id %}">← Batch results</a>
 {% else %}<a class="back" href="{% url 'register' %}">← Supplier invoices</a>{% endif %}

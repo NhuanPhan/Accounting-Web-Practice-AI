@@ -1,5 +1,5 @@
 {% extends 'register/base.html' %}
-{% block title %}Create an account · Purchase register{% endblock %}
+{% block title %}Create an account{% endblock %}
 {% block main_class %} login-main{% endblock %}
 {% block content %}
 <section class="card login-card">
@@ -8,6 +8,6 @@
   <form method="post">{% csrf_token %}{{ form.as_p }}
     <button class="button primary" type="submit">Create account</button>
   </form>
-  <p><a href="{% url 'login' %}">Sign in to an existing account</a></p>
+  <p class="auth-alternate"><a href="{% url 'login' %}">Sign in to an existing account</a></p>
 </section>
 {% endblock %}

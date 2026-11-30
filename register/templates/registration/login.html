@@ -1,5 +1,5 @@
 {% extends 'register/base.html' %}
-{% block title %}Sign in · Purchase register{% endblock %}
+{% block title %}Sign in{% endblock %}
 {% block main_class %} login-main{% endblock %}
 {% block content %}
 <section class="card login-card">
@@ -9,6 +9,6 @@
     {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
     <button class="button primary" type="submit">Sign in</button>
   </form>
-  <p><a href="{% url 'sign-up' %}">Create an account</a></p>
+  <p class="auth-alternate"><a href="{% url 'sign-up' %}">Create an account</a></p>
 </section>
 {% endblock %}

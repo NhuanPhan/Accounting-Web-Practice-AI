@@ -1,5 +1,5 @@
 {% extends 'register/base.html' %}
-{% block title %}{% if calculation_only %}Calculations and export{% else %}Batch results{% endif %} · Purchase register{% endblock %}
+{% block title %}{% if calculation_only %}Calculations and export{% else %}Batch results{% endif %}{% endblock %}
 {% block content %}
 {% if calculation_only %}<a class="back" href="{% url 'batch' batch.id %}">← Batch results</a>
 {% else %}<a class="back" href="{% url 'register' %}">← Supplier invoices</a>{% endif %}
