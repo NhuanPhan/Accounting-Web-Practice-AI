@@ -2,6 +2,10 @@
 
 A two-user pilot for producing a purchase register from Vietnamese supplier invoice XML. It takes a batch of XML files through review and approval to an Excel workbook with invoice and line-item sheets.
 
+## Project planning
+
+The Vietnamese planning documents cover [requirements and MVP scope](docs/PRD.md), [architecture](docs/ARCHITECTURE.md), [database design](docs/DATABASE_DESIGN.md), [technical design and testing](docs/TECHNICAL_DESIGN.md), and the [roadmap and review gate](docs/DEVELOPMENT_ROADMAP.md).
+
 ## Run locally
 
 Use Python 3.11 or newer. These commands use PowerShell on Windows.
