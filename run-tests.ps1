@@ -1,5 +1,6 @@
 param(
     [switch]$Browser,
+    [switch]$DeploymentEvidence,
     [string]$PythonExecutable,
     [string]$BrowserChannel,
     [string]$EvidenceDir
@@ -19,6 +20,14 @@ try {
             if (-not $launcher) { throw 'Install Python or pass -PythonExecutable.' }
             $python = $launcher.Source
         }
+    }
+    if ($DeploymentEvidence) {
+        if ($BrowserChannel) { $env:SMARTLEDGER_TEST_BROWSER_CHANNEL = $BrowserChannel }
+        $arguments = @('-m', 'tests.deployment_evidence')
+        if ($EvidenceDir) { $arguments += @('--output-root', $EvidenceDir) }
+        & $python @arguments
+        if ($LASTEXITCODE -ne 0) { throw 'Deployment evidence checks failed. Review execution.log.' }
+        return
     }
     & $python manage.py test --settings=tests.settings
     if ($LASTEXITCODE -ne 0) { throw 'Django tests failed.' }

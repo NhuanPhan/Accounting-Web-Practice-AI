@@ -14,6 +14,7 @@ const samplePdf = path.join(root, "register", "static", "register", "smartledger
 const venvPython = path.join(root, ".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
 const python = process.env.SMARTLEDGER_TEST_PYTHON || (existsSync(venvPython) ? venvPython : "python");
 const evidenceDir = process.env.SMARTLEDGER_TEST_EVIDENCE_DIR;
+const evidencePages = new WeakMap();
 
 let testRoot;
 let testData;
@@ -88,6 +89,7 @@ async function openPage(t, options = {}) {
   const context = await browser.newContext({ baseURL: baseUrl, acceptDownloads: true, ...options });
   t.after(() => context.close());
   const page = await context.newPage();
+  evidencePages.get(t)?.push(page);
   page.setDefaultTimeout(7000);
   page.setDefaultNavigationTimeout(10000);
   return page;
@@ -128,11 +130,40 @@ async function captureEvidence(page, name) {
   const output = path.resolve(root, evidenceDir);
   await fs.mkdir(output, { recursive: true });
   const filename = name + ".png";
-  await page.screenshot({ path: path.join(output, filename), fullPage: true, animations: "disabled", caret: "hide" });
+  await page.screenshot({
+    path: path.join(output, filename),
+    fullPage: true,
+    animations: "disabled",
+    caret: "hide",
+    timeout: 5000,
+  });
   console.log("Evidence " + filename);
 }
 
-test("register, sign in, upload XML/PDF/XLSX, and reload the same workbook from History", { timeout: 45000 }, async (t) => {
+function browserTest(name, options, callback) {
+  test(name, options, async (t) => {
+    if (!evidenceDir) return callback(t);
+    const pages = [];
+    evidencePages.set(t, pages);
+    try {
+      await callback(t);
+    } catch (error) {
+      const label = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 55).replace(/-$/, "");
+      await Promise.all(pages.map(async (page, index) => {
+        if (page.isClosed()) return;
+        const filename = `failed-${label}-${index + 1}`;
+        try {
+          await captureEvidence(page, filename);
+        } catch (captureError) {
+          console.error(`Could not capture ${filename}.png. ${captureError.message}`);
+        }
+      }));
+      throw error;
+    }
+  });
+}
+
+browserTest("register, sign in, upload XML/PDF/XLSX, and reload the same workbook from History", { timeout: 45000 }, async (t) => {
   const page = await openPage(t);
   const { username, password } = await register(page, "accountant");
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
@@ -161,7 +192,7 @@ test("register, sign in, upload XML/PDF/XLSX, and reload the same workbook from 
   await captureEvidence(page, "02-excel-download-history");
 });
 
-test("show duplicate and invalid files, and require confirmation for a partial download", { timeout: 30000 }, async (t) => {
+browserTest("show duplicate and invalid files, and require confirmation for a partial download", { timeout: 30000 }, async (t) => {
   const page = await openPage(t);
   await register(page, "partial");
   const bytes = await fs.readFile(sampleXml);
@@ -181,7 +212,7 @@ test("show duplicate and invalid files, and require confirmation for a partial d
   assert.equal(workbook.bytes.subarray(0, 2).toString("ascii"), "PK");
 });
 
-test("filter stored invoices, apply calculation settings, and reconcile a different register", { timeout: 35000 }, async (t) => {
+browserTest("filter stored invoices, apply calculation settings, and reconcile a different register", { timeout: 35000 }, async (t) => {
   const page = await openPage(t);
   await register(page, "reconcile");
   await page.getByRole("link", { name: "Settings", exact: true }).click();
@@ -208,7 +239,7 @@ test("filter stored invoices, apply calculation settings, and reconcile a differ
   await captureEvidence(page, "04-reconciliation-exceptions");
 });
 
-test("enforce invitations, viewer permissions, and separation between workspaces", { timeout: 45000 }, async (t) => {
+browserTest("enforce invitations, viewer permissions, and separation between workspaces", { timeout: 45000 }, async (t) => {
   const owner = await openPage(t);
   await register(owner, "owner");
   await upload(owner, [sampleXml]);
@@ -240,7 +271,7 @@ test("enforce invitations, viewer permissions, and separation between workspaces
   await viewer.getByRole("button", { name: "Process files", exact: true }).waitFor();
 });
 
-test("keep the main controls usable at a 390-pixel mobile viewport", { timeout: 25000 }, async (t) => {
+browserTest("keep the main controls usable at a 390-pixel mobile viewport", { timeout: 25000 }, async (t) => {
   const page = await openPage(t, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await register(page, "mobile");
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);

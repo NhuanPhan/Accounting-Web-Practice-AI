@@ -30,6 +30,18 @@ On macOS or Linux, use `python manage.py test --settings=tests.settings`, then `
 
 Playwright saves screenshots of the mixed batch and totals, Excel history, excluded files in a partial export, reconciliation exceptions, the viewer's batch page, and the mobile documents page. The test log prints each screenshot name after capture. Set `SMARTLEDGER_TEST_EVIDENCE_DIR` to enable capture when running Playwright directly.
 
+## Save deployment test evidence
+
+```powershell
+.\run-tests.ps1 -DeploymentEvidence -BrowserChannel msedge
+```
+
+Use this command before a release from Windows. With Playwright Chromium installed, omit `-BrowserChannel msedge`. On macOS or Linux, use `python -m tests.deployment_evidence` after installing the same test dependencies. Each run creates a separate directory under `.local-data/test-results/deploy/` with `execution.log`, `summary.json`, and the PNG screenshots. The summary records the commit, status, and each suite's exit code.
+
+The runner executes both suites and exits with a failure if a suite fails or screenshots are missing. When a browser test fails with a page open, Playwright attempts to capture a `failed-*.png` before closing it. If the browser cannot start, use the execution log and summary to diagnose the failure.
+
+In GitHub, open **Actions → Deployment evidence**, select a run, and download **smartledger-test-evidence** under **Artifacts**. Each artifact name includes the run ID and attempt. GitHub retains it for 30 days, including on failed test runs. If dependency setup fails before testing, the artifact contains the setup log and GitHub Actions shows the failed step. See the [deployment guide](DEPLOYMENT_GUIDE.md) to use this check as a release gate.
+
 ## Coverage
 
 | Feature | Automated checks |
