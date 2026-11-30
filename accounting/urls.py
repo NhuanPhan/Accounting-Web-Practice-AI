@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import path
+from django.views.i18n import set_language
 
 from register import accounts, views
 
@@ -10,6 +11,8 @@ urlpatterns = [
     path("sign-up/", accounts.sign_up, name="sign-up"),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("profile/", accounts.profile, name="profile"),
+    path("utilities/", views.utilities, name="utilities"),
+    path("language/", set_language, name="set_language"),
     path("settings/calculations/", accounts.calculation_settings, name="calculation-settings"),
     path("people/", accounts.people, name="people"),
     path("people/<int:member_id>/role/", accounts.change_role, name="change-role"),

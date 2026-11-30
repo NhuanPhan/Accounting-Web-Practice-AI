@@ -1,21 +1,22 @@
 {% extends 'register/base.html' %}
-{% block title %}Invoice details{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Invoice details" %}{% endblock %}
 {% block content %}
-{% if batch %}<a class="back" href="{% url 'batch' batch.id %}">← Batch results</a>
-{% else %}<a class="back" href="{% url 'register' %}">← Supplier invoices</a>{% endif %}
+{% if batch %}<a class="back" href="{% url 'batch' batch.id %}">{% translate "← Batch results" %}</a>
+{% else %}<a class="back" href="{% url 'register' %}">{% translate "← Supplier invoices" %}</a>{% endif %}
 <div class="page-heading">
-  <div><h1>{{ document.filename }}</h1><p><span class="status {{ document.status }}">{{ document.get_status_display }}</span>
-    {% if document.schema_version %} · XML version {{ document.schema_version }}{% endif %}</p></div>
-  <a class="button outline" href="{% url 'original' document.id %}">Download original</a>
+  <div><h1>{{ document.filename }}</h1><p><span class="status {{ document.status }}">{% translate document.get_status_display %}</span>
+    {% if document.schema_version %} · {% blocktranslate with version=document.schema_version %}XML version {{ version }}{% endblocktranslate %}{% endif %}</p></div>
+  <a class="button outline" href="{% url 'original' document.id %}">{% translate "Download original" %}</a>
 </div>
 
-{% if document.error %}<div class="notice error" role="status">{{ document.error }}</div>{% endif %}
+{% if document.error %}<div class="notice error" role="status">{% translate document.error %}</div>{% endif %}
 {% if warnings or matches %}
 <section class="notice review-notice" aria-labelledby="checks-title">
-  <h2 id="checks-title">Items to check</h2>
+  <h2 id="checks-title">{% translate "Items to check" %}</h2>
   <ul>
-    {% for warning in warnings %}<li>{{ warning }}</li>{% endfor %}
-    {% for match in matches %}<li>Possible duplicate with <a href="{% url 'review' match.id %}">{{ match.filename }}</a> ({{ match.get_status_display }}).</li>{% endfor %}
+    {% for warning in warnings %}<li>{% translate warning %}</li>{% endfor %}
+    {% for match in matches %}<li>{% translate "Possible duplicate with" %} <a href="{% url 'review' match.id %}">{{ match.filename }}</a> ({% translate match.get_status_display %}).</li>{% endfor %}
   </ul>
 </section>
 {% endif %}
@@ -26,7 +27,7 @@
   {{ header_form.revision }}
   {{ header_form.revision.errors }}
   <section class="card review-card">
-    <h2>Invoice details</h2>
+    <h2>{% translate "Invoice details" %}</h2>
     {{ header_form.non_field_errors }}
     <div class="field-grid">
       {% for field in header_form.visible_fields %}{% if field.name != 'note' %}
@@ -35,53 +36,53 @@
     </div>
   </section>
   <section class="card review-card">
-    <h2>Line items</h2>
+    <h2>{% translate "Line items" %}</h2>
     {{ line_forms.management_form }}
     {{ line_forms.non_form_errors }}
     {% if line_forms.forms %}
     <div class="table-scroll"><table class="line-table">
-      <thead><tr><th scope="col">Line</th>{% for field in line_forms.forms.0 %}<th scope="col">{{ field.label }}</th>{% endfor %}</tr></thead>
+      <thead><tr><th scope="col">{% translate "Line" %}</th>{% for field in line_forms.forms.0 %}<th scope="col">{{ field.label }}</th>{% endfor %}</tr></thead>
       <tbody>{% for form in line_forms %}<tr><th scope="row">{{ forloop.counter }}</th>
-        {% for field in form %}<td><label class="sr-only" for="{{ field.id_for_label }}">Line {{ forloop.parentloop.counter }} · {{ field.label }}</label>{{ field }}{{ field.errors }}</td>{% endfor %}</tr>
+        {% for field in form %}<td><label class="sr-only" for="{{ field.id_for_label }}">{% translate "Line" %} {{ forloop.parentloop.counter }} · {{ field.label }}</label>{{ field }}{{ field.errors }}</td>{% endfor %}</tr>
       {% endfor %}</tbody>
     </table></div>
-    {% else %}<p>No line items were extracted from this file.</p>{% endif %}
+    {% else %}<p>{% translate "No line items were extracted from this file." %}</p>{% endif %}
   </section>
   <section class="card review-card">
     {{ header_form.note.label_tag }}{{ header_form.note }}{{ header_form.note.errors }}
-    <p class="form-hint">{% if batch %}Add a note when correcting values or confirming an exception.
-      {% else %}A note is required when saving a correction or approving with a remaining warning.{% endif %}</p>
+    <p class="form-hint">{% if batch %}{% translate "Add a note when correcting values or confirming an exception." %}
+      {% else %}{% translate "A note is required when saving a correction or approving with a remaining warning." %}{% endif %}</p>
     <div class="actions">
-      <button class="button outline" name="action" value="save" type="submit">Save corrections</button>
+      <button class="button outline" name="action" value="save" type="submit">{% translate "Save corrections" %}</button>
       {% if not batch or warnings or matches %}<button class="button primary" name="action" value="approve" type="submit">
-        {% if batch %}Confirm for export{% else %}Approve invoice{% endif %}</button>{% endif %}
+        {% if batch %}{% translate "Confirm for export" %}{% else %}{% translate "Approve invoice" %}{% endif %}</button>{% endif %}
     </div>
   </section>
 </form>
 {% elif current %}
 <section class="card review-card">
-  <h2>Invoice details</h2>
-  <dl class="field-grid">{% for label, value in display_header %}<div><dt>{{ label }}</dt><dd>{{ value|default:'—' }}</dd></div>{% endfor %}</dl>
+  <h2>{% translate "Invoice details" %}</h2>
+  <dl class="field-grid">{% for label, value in display_header %}<div><dt>{% translate label %}</dt><dd>{{ value|default:'—' }}</dd></div>{% endfor %}</dl>
   {% include 'register/lines.html' with rows=display_lines %}
 </section>
 {% endif %}
 
 {% if source_header %}
 <details class="card review-card source">
-  <summary>Fields extracted from the original XML</summary>
-  <dl class="field-grid">{% for label, value in source_header %}<div><dt>{{ label }}</dt><dd>{{ value|default:'—' }}</dd></div>{% endfor %}</dl>
+  <summary>{% translate "Fields extracted from the original XML" %}</summary>
+  <dl class="field-grid">{% for label, value in source_header %}<div><dt>{% translate label %}</dt><dd>{{ value|default:'—' }}</dd></div>{% endfor %}</dl>
   {% include 'register/lines.html' with rows=source_lines %}
 </details>
 {% endif %}
 <section class="card review-card">
-  <h2>Processing history</h2>
+  <h2>{% translate "Processing history" %}</h2>
   <ul class="history">
     {% for event in history %}
-    <li><strong>{% if event.approved %}Approved{% else %}Saved corrections{% endif %}</strong>
-      <small>{{ event.created_at|date:'Y-m-d H:i' }} · {{ event.actor.username|default:'Former user' }}</small>
+    <li><strong>{% if event.approved %}{% translate "Approved" %}{% else %}{% translate "Saved corrections" %}{% endif %}</strong>
+      <small>{{ event.created_at|date:'Y-m-d H:i' }} · {{ event.actor.username|default:_("Former user") }}</small>
       {% if event.note %}<p>{{ event.note }}</p>{% endif %}</li>
     {% endfor %}
-    <li><strong>Uploaded</strong><small>{{ document.uploaded_at|date:'Y-m-d H:i' }} · {{ document.uploaded_by.username|default:'Former user' }}</small></li>
+    <li><strong>{% translate "Uploaded" %}</strong><small>{{ document.uploaded_at|date:'Y-m-d H:i' }} · {{ document.uploaded_by.username|default:_("Former user") }}</small></li>
   </ul>
 </section>
 {% endblock %}

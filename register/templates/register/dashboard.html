@@ -1,62 +1,66 @@
 {% extends 'register/base.html' %}
-{% load static %}
-{% block title %}{% if documents_only %}Documents{% else %}Overview{% endif %}{% endblock %}
+{% load static i18n %}
+{% block title %}{% if documents_only %}{% translate "Documents" %}{% else %}{% translate "Overview" %}{% endif %}{% endblock %}
 {% block content %}
 <div class="page-heading">
   <div>
-    <h1>{% if documents_only %}Documents{% else %}Supplier invoices{% endif %}</h1>
-    <p>{% if documents_only %}Find an invoice, review its details, or download the original.{% else %}Track your imports and get each batch ready for Excel.{% endif %}</p>
+    <h1>{% if documents_only %}{% translate "Documents" %}{% else %}{% translate "Supplier invoices" %}{% endif %}</h1>
+    <p>{% if documents_only %}{% translate "Find an invoice, review its details, or download the original." %}{% else %}{% translate "Track your imports and get each batch ready for Excel." %}{% endif %}</p>
   </div>
   {% if approved_count and request.user.membership.can_process %}<form method="post" action="{% url 'export' %}">{% csrf_token %}
-    <button class="button outline" type="submit">Export approved register</button>
+    <button class="button outline" type="submit">{% translate "Export approved register" %}</button>
   </form>{% endif %}
 </div>
 
-{% if not documents_only %}<div class="metrics" aria-label="Document counts">
-  <div class="metric metric-ready"><span>Ready for Excel</span><strong>{{ ready_count }}</strong></div>
-  <div class="metric metric-review"><span>Needs review</span><strong>{{ review_count }}</strong></div>
-  <div class="metric metric-error"><span>Import errors</span><strong>{{ failed_count }}</strong></div>
+{% if not documents_only %}<div class="metrics" aria-label='{% translate "Document counts" %}'>
+  <div class="metric metric-ready"><span>{% translate "Ready for Excel" %}</span><strong>{{ ready_count }}</strong></div>
+  <div class="metric metric-review"><span>{% translate "Needs review" %}</span><strong>{{ review_count }}</strong></div>
+  <div class="metric metric-error"><span>{% translate "Import errors" %}</span><strong>{{ failed_count }}</strong></div>
 </div>{% endif %}
 
 <div class="workflow-grid{% if not request.user.membership.can_process or documents_only %} single-panel{% endif %}">
 {% if request.user.membership.can_process %}<section class="card upload" aria-labelledby="upload-title">
-  <div class="panel-heading"><h2 id="upload-title">Upload invoices</h2>
-    <a href="{% url 'invoice-template' %}" class="utility-link">Excel template <span aria-hidden="true">↓</span></a></div>
-  <form action="{% url 'import-batch' %}" method="post" enctype="multipart/form-data" class="upload-form">
+  <div class="panel-heading"><h2 id="upload-title">{% translate "Upload invoices" %}</h2>
+    <a href="{% url 'invoice-template' %}" class="utility-link">{% translate "Excel template" %} <span aria-hidden="true">↓</span></a></div>
+  <form action="{% url 'import-batch' %}" method="post" enctype="multipart/form-data" class="upload-form"
+    data-file-selected='{% translate "file selected" %}' data-files-selected='{% translate "files selected" %}'
+    data-uploading='{% translate "Uploading your files…" %}' data-upload-prefix='{% translate "Uploading" %}'
+    data-processing='{% translate "Reading, checking and calculating…" %}'
+    data-upload-error='{% translate "The upload could not be completed. Check your files and try again." %}'>
     {% csrf_token %}
     <label class="dropzone" for="files">
       <span class="drop-icon" aria-hidden="true"><i></i></span>
-      <span class="drop-copy"><strong>Choose invoice files</strong><span class="drop-hint"> or drop them here</span></span>
+      <span class="drop-copy"><strong>{% translate "Choose invoice files" %}</strong><span class="drop-hint"> {% translate "or drop them here" %}</span></span>
       <input id="files" type="file" name="files" accept=".xml,.pdf,.xlsx" multiple required>
       <span class="selection" aria-live="polite"></span>
     </label>
     <div class="upload-footer">
-      <p>XML, supported PDF invoice layouts, or XLSX<br>
-        <small>One invoice per file · 20 files max · 2 MB each</small><br>
-        <a class="utility-link" href="{% static 'register/smartledger-invoice-example.pdf' %}" download>Download a PDF example <span aria-hidden="true">↓</span></a>
+      <p>{% translate "XML, supported PDF invoice layouts, or XLSX" %}<br>
+        <small>{% translate "One invoice per file · 20 files max · 2 MB each" %}</small><br>
+        <a class="utility-link" href="{% static 'register/smartledger-invoice-example.pdf' %}" download>{% translate "Download a PDF example" %} <span aria-hidden="true">↓</span></a>
       </p>
-      <button class="button primary" type="submit">Process files <span aria-hidden="true">→</span></button>
+      <button class="button primary" type="submit">{% translate "Process files" %} <span aria-hidden="true">→</span></button>
     </div>
   </form>
   <div class="upload-progress" hidden>
-    <progress aria-label="Upload progress" max="100"></progress>
+    <progress aria-label='{% translate "Upload progress" %}' max="100"></progress>
     <p role="status"></p>
   </div>
 </section>{% endif %}
 
 {% if not documents_only %}
 <section class="card recent-panel" aria-labelledby="batch-title">
-  <div class="panel-heading"><h2 id="batch-title">Recent uploads</h2>
-    <a class="utility-link" href="{% url 'history' %}">View history <span aria-hidden="true">→</span></a></div>
+  <div class="panel-heading"><h2 id="batch-title">{% translate "Recent uploads" %}</h2>
+    <a class="utility-link" href="{% url 'history' %}">{% translate "View history" %} <span aria-hidden="true">→</span></a></div>
   <ul class="batch-list">
     {% for batch in recent_batches %}
     <li><a href="{% url 'batch' batch.id %}" class="batch-link">
       <span class="batch-icon nav-icon documents-icon" aria-hidden="true"></span>
-      <span><strong>Batch {{ batch.id|stringformat:"s"|slice:":8" }}</strong><small>{{ batch.created_at|date:"d M, H:i" }} · {{ batch.file_count }} file{{ batch.file_count|pluralize }}</small></span>
-      {% if not batch.completed_at %}<span class="status">Processing</span>{% else %}<span class="batch-arrow" aria-hidden="true">›</span>{% endif %}
+      <span><strong>{% translate "Batch" %} {{ batch.id|stringformat:"s"|slice:":8" }}</strong><small>{{ batch.created_at|date:"d M, H:i" }} · {% blocktranslate count count=batch.file_count %}{{ count }} file{% plural %}{{ count }} files{% endblocktranslate %}</small></span>
+      {% if not batch.completed_at %}<span class="status">{% translate "Processing" %}</span>{% else %}<span class="batch-arrow" aria-hidden="true">›</span>{% endif %}
     </a></li>
     {% empty %}
-    <li class="batch-empty">Processed batches will appear here.</li>
+    <li class="batch-empty">{% translate "Processed batches will appear here." %}</li>
     {% endfor %}
   </ul>
 </section>
@@ -64,19 +68,19 @@
 </div>
 
 <section class="card document-card" aria-labelledby="document-title">
-  <h2 id="document-title">{% if documents_only %}Invoice files{% else %}Documents{% endif %}</h2>
+  <h2 id="document-title">{% if documents_only %}{% translate "Invoice files" %}{% else %}{% translate "Documents" %}{% endif %}</h2>
   <form method="get" class="filters">
-    <label>Search<input name="q" type="search" value="{{ query }}" placeholder="Supplier, invoice number, or file"></label>
-    <label>Status<select name="status"><option value="">All statuses</option>
-      {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    <label>{% translate "Search" %}<input name="q" type="search" value="{{ query }}" placeholder='{% translate "Supplier, invoice number, or file" %}'></label>
+    <label>{% translate "Status" %}<select name="status"><option value="">{% translate "All statuses" %}</option>
+      {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{% translate label %}</option>{% endfor %}
     </select></label>
-    <label>Invoice date from<input name="from" type="date" value="{{ date_from }}"></label>
-    <label>Invoice date to<input name="to" type="date" value="{{ date_to }}"></label>
-    <button type="submit" class="button outline">Filter</button>
+    <label>{% translate "Invoice date from" %}<input name="from" type="date" value="{{ date_from }}"></label>
+    <label>{% translate "Invoice date to" %}<input name="to" type="date" value="{{ date_to }}"></label>
+    <button type="submit" class="button outline">{% translate "Filter" %}</button>
   </form>
   <div class="table-scroll">
     <table>
-      <thead><tr><th scope="col">File</th><th scope="col">Invoice</th><th scope="col">Supplier</th><th scope="col">Invoice date</th><th scope="col">Status</th></tr></thead>
+      <thead><tr><th scope="col">{% translate "File" %}</th><th scope="col">{% translate "Invoice" %}</th><th scope="col">{% translate "Supplier" %}</th><th scope="col">{% translate "Invoice date" %}</th><th scope="col">{% translate "Status" %}</th></tr></thead>
       <tbody>
       {% for item in page %}
       <tr>
@@ -84,17 +88,17 @@
         <td>{{ item.invoice_number|default:'—' }}{% if item.invoice_symbol %}<small>{{ item.invoice_symbol }}</small>{% endif %}</td>
         <td>{{ item.seller_name|default:'—' }}</td>
         <td>{{ item.invoice_date|date:'Y-m-d'|default:'—' }}</td>
-        <td><span class="status {{ item.status }}">{{ item.get_status_display }}</span></td>
+        <td><span class="status {{ item.status }}">{% translate item.get_status_display %}</span></td>
       </tr>
-      {% empty %}<tr><td colspan="5" class="empty">{% if filters %}No documents match these filters.{% else %}Uploaded invoices will appear here.{% endif %}</td></tr>{% endfor %}
+      {% empty %}<tr><td colspan="5" class="empty">{% if filters %}{% translate "No documents match these filters." %}{% else %}{% translate "Uploaded invoices will appear here." %}{% endif %}</td></tr>{% endfor %}
       </tbody>
     </table>
   </div>
   {% if page.has_other_pages %}
-  <nav class="pagination" aria-label="Document pages">
-    {% if page.has_previous %}<a href="?{{ filters }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}
-    <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
-    {% if page.has_next %}<a href="?{{ filters }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}
+  <nav class="pagination" aria-label='{% translate "Document pages" %}'>
+    {% if page.has_previous %}<a href="?{{ filters }}&amp;page={{ page.previous_page_number }}">{% translate "Previous" %}</a>{% endif %}
+    <span>{% blocktranslate with page_number=page.number pages=page.paginator.num_pages %}Page {{ page_number }} of {{ pages }}{% endblocktranslate %}</span>
+    {% if page.has_next %}<a href="?{{ filters }}&amp;page={{ page.next_page_number }}">{% translate "Next" %}</a>{% endif %}
   </nav>
   {% endif %}
 </section>

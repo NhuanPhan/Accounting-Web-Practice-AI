@@ -1,28 +1,29 @@
 {% extends 'register/base.html' %}
-{% block title %}People{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "People" %}{% endblock %}
 {% block content %}
-<div class="page-heading"><div><h1>People</h1><p>Manage access to {{ company.name }}.</p></div></div>
+<div class="page-heading"><div><h1>{% translate "People" %}</h1><p>{% blocktranslate with company_name=company.name %}Manage access to {{ company_name }}.{% endblocktranslate %}</p></div></div>
 <section class="card review-card">
-  <h2>Invite a user</h2>
-  <p>A processor can upload, correct and export. A viewer can open records and download existing files.</p>
+  <h2>{% translate "Invite a user" %}</h2>
+  <p>{% translate "A processor can upload, correct and export. A viewer can open records and download existing files." %}</p>
   {% if code %}<div class="notice" role="status">
-    Share this single-use code with the person you invited. It expires in seven days.<br><code>{{ code }}</code>
+    {% translate "Share this single-use code with the person you invited. It expires in seven days." %}<br><code>{{ code }}</code>
   </div>{% endif %}
   <form method="post">{% csrf_token %}{{ form.as_p }}
-    <div class="actions"><button class="button primary" type="submit">Generate invitation</button></div>
+    <div class="actions"><button class="button primary" type="submit">{% translate "Generate invitation" %}</button></div>
   </form>
 </section>
 <section class="card document-card">
-  <h2>Workspace members</h2>
+  <h2>{% translate "Workspace members" %}</h2>
   <div class="table-scroll"><table>
-    <thead><tr><th scope="col">Username</th><th scope="col">Role</th></tr></thead>
+    <thead><tr><th scope="col">{% translate "Username" %}</th><th scope="col">{% translate "Role" %}</th></tr></thead>
     <tbody>{% for member in members %}<tr><td>{{ member.user.username }}</td><td>
-      {% if member.can_manage or member.user_id == request.user.id %}{{ member.get_role_display }}
+      {% if member.can_manage or member.user_id == request.user.id %}{% translate member.get_role_display %}
       {% else %}<form class="role-form" method="post" action="{% url 'change-role' member.id %}">{% csrf_token %}
-        <label class="sr-only" for="role-{{ member.id }}">Role for {{ member.user.username }}</label>
+        <label class="sr-only" for="role-{{ member.id }}">{% blocktranslate with username=member.user.username %}Role for {{ username }}{% endblocktranslate %}</label>
         <select id="role-{{ member.id }}" name="role">{% for value, label in role_choices %}
           <option value="{{ value }}" {% if member.role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
-        <button class="button outline" type="submit">Save role</button></form>{% endif %}
+        <button class="button outline" type="submit">{% translate "Save role" %}</button></form>{% endif %}
     </td></tr>{% endfor %}</tbody>
   </table></div>
 </section>

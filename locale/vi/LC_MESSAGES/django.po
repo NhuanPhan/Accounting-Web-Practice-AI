@@ -1,0 +1,848 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: SmartLedger\n"
+"Language: vi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "%(count)s file"
+msgid_plural "%(count)s files"
+msgstr[0] "%(count)s tệp"
+
+msgid "%(count)s invoice"
+msgid_plural "%(count)s invoices"
+msgstr[0] "%(count)s hóa đơn"
+
+msgid "%(filename)s: select an XML file no larger than 2 MB."
+msgstr "%(filename)s: chọn tệp XML không quá 2 MB."
+
+msgid "%(filename)s: storage failed. Try uploading it again."
+msgstr "%(filename)s: không thể lưu tệp. Hãy thử tải lại."
+
+msgid "%(invoices)s workspace invoices · %(rows)s usable workbook rows"
+msgstr "%(invoices)s hóa đơn trên hệ thống · %(rows)s dòng Excel hợp lệ"
+
+msgid "%(rows)s workbook rows outside the period"
+msgstr "%(rows)s dòng Excel ngoài kỳ"
+
+msgid "A note is required when saving a correction or approving with a remaining warning."
+msgstr "Cần ghi chú khi lưu chỉnh sửa hoặc duyệt hóa đơn còn cảnh báo."
+
+msgid "A processor can upload, correct and export. A viewer can open records and download existing files."
+msgstr "Người xử lý có thể tải lên, chỉnh sửa và xuất dữ liệu. Người xem có thể mở hồ sơ và tải tệp có sẵn."
+
+msgid "Add a note when correcting values or confirming an exception."
+msgstr "Thêm ghi chú khi sửa dữ liệu hoặc xác nhận ngoại lệ."
+
+msgid "Added %(count)s document(s). See each result in the register."
+msgstr "Đã thêm %(count)s tài liệu. Xem từng kết quả trong sổ hóa đơn."
+
+msgid "All statuses"
+msgstr "Tất cả trạng thái"
+
+msgid "An invoice with this seller tax code, symbol, and number is already approved or ready to export."
+msgstr "Đã có hóa đơn cùng mã số thuế bên bán, ký hiệu và số hóa đơn được duyệt hoặc sẵn sàng xuất."
+
+msgid "Another XML has the same seller tax code, invoice symbol and invoice number."
+msgstr "Một tệp XML khác có cùng mã số thuế bên bán, ký hiệu và số hóa đơn."
+
+msgid "Apply language"
+msgstr "Áp dụng"
+
+msgid "Approve an invoice before exporting."
+msgstr "Hãy duyệt ít nhất một hóa đơn trước khi xuất."
+
+msgid "Approve invoice"
+msgstr "Duyệt hóa đơn"
+
+msgid "Approved"
+msgstr "Đã duyệt"
+
+msgid "Ask your administrator to add you to a company workspace."
+msgstr "Hãy nhờ quản trị viên thêm bạn vào không gian làm việc của công ty."
+
+msgid "Awaiting result"
+msgstr "Đang chờ kết quả"
+
+msgid "Batch"
+msgstr "Lô"
+
+msgid "Batch history pages"
+msgstr "Phân trang lịch sử lô"
+
+msgid "Batch results"
+msgstr "Kết quả lô"
+
+msgid "Break down totals by supplier within each currency"
+msgstr "Chi tiết tổng tiền theo nhà cung cấp trong từng loại tiền tệ"
+
+msgid "Buyer name"
+msgstr "Tên bên mua"
+
+msgid "Buyer tax code"
+msgstr "Mã số thuế bên mua"
+
+msgid "By"
+msgstr "Người xuất"
+
+msgid "Calculation settings"
+msgstr "Cài đặt tính toán"
+
+msgid "Calculation settings saved."
+msgstr "Đã lưu cài đặt tính toán."
+
+msgid "Calculations and export"
+msgstr "Tính toán và xuất Excel"
+
+msgid "Change password"
+msgstr "Đổi mật khẩu"
+
+msgid "Change the interface language on this browser."
+msgstr "Đổi ngôn ngữ giao diện trên trình duyệt này."
+
+msgid "Check totals and export Excel"
+msgstr "Kiểm tra tổng tiền và xuất Excel"
+
+msgid "Choose a different company name or use an invitation."
+msgstr "Chọn tên công ty khác hoặc dùng mã mời."
+
+msgid "Choose a period and workbook"
+msgstr "Chọn kỳ và tệp Excel"
+
+msgid "Choose a processor or viewer in this company."
+msgstr "Chọn một người xử lý hoặc người xem trong công ty này."
+
+msgid "Choose a shorter period with up to %(count)s workspace invoices."
+msgstr "Chọn kỳ ngắn hơn, có tối đa %(count)s hóa đơn trên hệ thống."
+
+msgid "Choose a valid role."
+msgstr "Hãy chọn vai trò hợp lệ."
+
+msgid "Choose an .xlsx workbook no larger than 2 MB."
+msgstr "Chọn tệp .xlsx không quá 2 MB."
+
+msgid "Choose an XML, PDF, or XLSX file."
+msgstr "Chọn tệp XML, PDF hoặc XLSX."
+
+msgid "Choose an end date on or after the start date."
+msgstr "Chọn ngày kết thúc từ ngày bắt đầu trở đi."
+
+msgid "Choose how batch sheets summarize amounts recorded on the original invoices."
+msgstr "Chọn cách tổng hợp số tiền từ hóa đơn gốc trong bảng kết quả."
+
+msgid "Choose invoice files"
+msgstr "Chọn tệp hóa đơn"
+
+msgid "Compare exportable invoices and an external Excel register for the same invoice dates."
+msgstr "So sánh hóa đơn đủ điều kiện xuất với sổ Excel bên ngoài trong cùng kỳ hóa đơn."
+
+msgid "Compare registers"
+msgstr "So sánh hai sổ"
+
+msgid "Confirm for export"
+msgstr "Xác nhận để xuất"
+
+msgid "Correct these rows and rerun the comparison. An unreadable identifier can affect the missing-invoice results."
+msgstr "Sửa các dòng này và chạy lại đối chiếu. Mã định danh không đọc được có thể ảnh hưởng đến kết quả tìm hóa đơn thiếu."
+
+msgid "Corrections saved."
+msgstr "Đã lưu chỉnh sửa."
+
+msgid "Corrections saved. Batch checks updated."
+msgstr "Đã lưu chỉnh sửa và cập nhật kết quả kiểm tra lô."
+
+msgid "Create a private company workspace or join with an invitation code."
+msgstr "Tạo không gian làm việc riêng cho công ty hoặc tham gia bằng mã mời."
+
+msgid "Create account"
+msgstr "Tạo tài khoản"
+
+msgid "Create an account"
+msgstr "Tạo tài khoản"
+
+msgid "Currency"
+msgstr "Loại tiền tệ"
+
+msgid "Currency differs"
+msgstr "Khác loại tiền tệ"
+
+msgid "Currency must be a three-letter code such as VND."
+msgstr "Loại tiền tệ phải là mã ba chữ cái, chẳng hạn VND."
+
+msgid "Currency must be a three-letter code."
+msgstr "Loại tiền tệ phải là mã gồm ba chữ cái."
+
+msgid "Describe your correction or how you resolved the exception."
+msgstr "Ghi rõ nội dung chỉnh sửa hoặc cách xử lý ngoại lệ."
+
+msgid "Description"
+msgstr "Mô tả"
+
+msgid "Details"
+msgstr "Chi tiết"
+
+msgid "Document counts"
+msgstr "Số lượng tài liệu"
+
+msgid "Document pages"
+msgstr "Phân trang tài liệu"
+
+msgid "Documents"
+msgstr "Tài liệu"
+
+msgid "Download Excel"
+msgstr "Tải Excel"
+
+msgid "Download Excel template"
+msgstr "Tải mẫu Excel"
+
+msgid "Download a PDF example"
+msgstr "Tải PDF mẫu"
+
+msgid "Download a supported PDF example"
+msgstr "Tải PDF mẫu được hỗ trợ"
+
+msgid "Download original"
+msgstr "Tải tệp gốc"
+
+msgid "Download partial Excel"
+msgstr "Tải Excel một phần"
+
+msgid "Duplicate workbook entries"
+msgstr "Trùng hóa đơn trong tệp Excel"
+
+msgid "Enter a company name or an invitation code."
+msgstr "Nhập tên công ty hoặc mã mời."
+
+msgid "Enter a decimal using a period, up to 18 whole and 8 fractional digits."
+msgstr "Nhập số thập phân dùng dấu chấm, tối đa 18 chữ số phần nguyên và 8 chữ số phần thập phân."
+
+msgid "Enter at most %(limit)s characters after normalization."
+msgstr "Nhập tối đa %(limit)s ký tự sau khi chuẩn hóa."
+
+msgid "Enter filter dates in YYYY-MM-DD format."
+msgstr "Nhập ngày lọc theo định dạng YYYY-MM-DD."
+
+msgid "Enter one invoice below the Excel header."
+msgstr "Nhập một hóa đơn bên dưới hàng tiêu đề Excel."
+
+msgid "Excel could not be saved to history. Try the download again."
+msgstr "Không thể lưu tệp Excel vào lịch sử. Hãy thử tải lại."
+
+msgid "Excel could not read this workbook. Save a new copy as .xlsx and try again."
+msgstr "Không thể đọc tệp Excel này. Hãy lưu bản sao dưới dạng .xlsx và thử lại."
+
+msgid "Excel downloads will appear here."
+msgstr "Các tệp Excel đã xuất sẽ xuất hiện ở đây."
+
+msgid "Excel exports"
+msgstr "Tệp Excel đã xuất"
+
+msgid "Excel history pages"
+msgstr "Phân trang lịch sử Excel"
+
+msgid "Excel template"
+msgstr "Mẫu Excel"
+
+msgid "Exception"
+msgstr "Chênh lệch"
+
+msgid "Excluded"
+msgstr "Đã loại"
+
+msgid "Excluded from Excel"
+msgstr "Loại khỏi tệp Excel"
+
+msgid "Expected one invoice with TTChung and NDHDon inside DLHDon."
+msgstr "Cần một hóa đơn có TTChung và NDHDon bên trong DLHDon."
+
+msgid "Explain why this invoice should be used for the duplicate key."
+msgstr "Giải thích lý do chọn hóa đơn này trong nhóm trùng mã định danh."
+
+msgid "Export approved register"
+msgstr "Xuất sổ hóa đơn đã duyệt"
+
+msgid "Export only the %(count)s ready invoice."
+msgid_plural "Export only the %(count)s ready invoices."
+msgstr[0] "Chỉ xuất %(count)s hóa đơn đã sẵn sàng."
+
+msgid "Exported"
+msgstr "Thời điểm xuất"
+
+msgid "External purchase register"
+msgstr "Sổ mua hàng bên ngoài"
+
+msgid "Fields extracted from the original XML"
+msgstr "Các trường trích xuất từ XML gốc"
+
+msgid "File"
+msgstr "Tệp"
+
+msgid "File results"
+msgstr "Kết quả theo tệp"
+
+msgid "Files"
+msgstr "Tệp"
+
+msgid "Files received"
+msgstr "Tệp đã nhận"
+
+msgid "Filter"
+msgstr "Lọc"
+
+msgid "Find an invoice, review its details, or download the original."
+msgstr "Tìm hóa đơn, kiểm tra chi tiết hoặc tải tệp gốc."
+
+msgid "Find results in History"
+msgstr "Tìm lại kết quả trong Lịch sử"
+
+msgid "Former user"
+msgstr "Người dùng cũ"
+
+msgid "Generate invitation"
+msgstr "Tạo mã mời"
+
+msgid "Go to Overview"
+msgstr "Mở Tổng quan"
+
+msgid "History"
+msgstr "Lịch sử"
+
+msgid "History entry"
+msgstr "Mục lịch sử"
+
+msgid "Import errors"
+msgstr "Lỗi nhập liệu"
+
+msgid "In Batch results, open flagged files and compare the extracted values with the original. Save corrections with a note. Resolve warnings and duplicate entries before including an invoice in the export."
+msgstr "Trong Kết quả lô, mở các tệp được đánh dấu và so sánh dữ liệu trích xuất với bản gốc. Lưu chỉnh sửa kèm ghi chú. Xử lý cảnh báo và các hóa đơn trùng trước khi đưa hóa đơn vào bản xuất."
+
+msgid "Include source subtotals and tax totals"
+msgstr "Bao gồm tiền trước thuế và tiền thuế theo hóa đơn"
+
+msgid "Included in Excel"
+msgstr "Được đưa vào Excel"
+
+msgid "Interface language"
+msgstr "Ngôn ngữ giao diện"
+
+msgid "Invalid XML"
+msgstr "XML không hợp lệ"
+
+msgid "Invitation code"
+msgstr "Mã mời"
+
+msgid "Invite a user"
+msgstr "Mời người dùng"
+
+msgid "Invoice"
+msgstr "Hóa đơn"
+
+msgid "Invoice approved."
+msgstr "Đã duyệt hóa đơn."
+
+msgid "Invoice confirmed."
+msgstr "Đã xác nhận hóa đơn."
+
+msgid "Invoice date"
+msgstr "Ngày hóa đơn"
+
+msgid "Invoice date differs"
+msgstr "Khác ngày hóa đơn"
+
+msgid "Invoice date from"
+msgstr "Từ ngày hóa đơn"
+
+msgid "Invoice date must be an Excel date or use YYYY-MM-DD."
+msgstr "Ngày hóa đơn phải là ngày Excel hoặc theo định dạng YYYY-MM-DD."
+
+msgid "Invoice date to"
+msgstr "Đến ngày hóa đơn"
+
+msgid "Invoice details"
+msgstr "Chi tiết hóa đơn"
+
+msgid "Invoice exceptions"
+msgstr "Hóa đơn có chênh lệch"
+
+msgid "Invoice files"
+msgstr "Tệp hóa đơn"
+
+msgid "Invoice number"
+msgstr "Số hóa đơn"
+
+msgid "Invoice symbol"
+msgstr "Ký hiệu hóa đơn"
+
+msgid "Invoice totals by currency"
+msgstr "Tổng tiền hóa đơn theo loại tiền tệ"
+
+msgid "Invoices"
+msgstr "Hóa đơn"
+
+msgid "Items to check"
+msgstr "Các mục cần kiểm tra"
+
+msgid "Language"
+msgstr "Ngôn ngữ"
+
+msgid "Line"
+msgstr "Dòng"
+
+msgid "Line amount"
+msgstr "Thành tiền"
+
+msgid "Line counts changed. Reload this invoice and try again."
+msgstr "Số dòng đã thay đổi. Hãy tải lại hóa đơn và thử lại."
+
+msgid "Line items"
+msgstr "Dòng hàng hóa, dịch vụ"
+
+msgid "Manage access to %(company_name)s."
+msgstr "Quản lý quyền truy cập vào %(company_name)s."
+
+msgid "Matched"
+msgstr "Đã khớp"
+
+msgid "Missing currency."
+msgstr "Thiếu loại tiền tệ."
+
+msgid "Missing from workbook"
+msgstr "Thiếu trong tệp Excel"
+
+msgid "Missing from workspace invoices"
+msgstr "Thiếu trong hóa đơn trên hệ thống"
+
+msgid "Missing invoice date."
+msgstr "Thiếu ngày hóa đơn."
+
+msgid "Missing invoice number."
+msgstr "Thiếu số hóa đơn."
+
+msgid "Missing invoice symbol."
+msgstr "Thiếu ký hiệu hóa đơn."
+
+msgid "Missing seller name."
+msgstr "Thiếu tên bên bán."
+
+msgid "Missing seller tax code."
+msgstr "Thiếu mã số thuế bên bán."
+
+msgid "Missing total."
+msgstr "Thiếu tổng tiền."
+
+msgid "Needs review"
+msgstr "Cần kiểm tra"
+
+msgid "New company name"
+msgstr "Tên công ty mới"
+
+msgid "Next"
+msgstr "Trang sau"
+
+msgid "No batches yet."
+msgstr "Chưa có lô nào."
+
+msgid "No comparable invoices in this period."
+msgstr "Không có hóa đơn đủ thông tin để đối chiếu trong kỳ này."
+
+msgid "No documents match these filters."
+msgstr "Không có tài liệu phù hợp với bộ lọc."
+
+msgid "No invoice exceptions in this period."
+msgstr "Không có hóa đơn chênh lệch trong kỳ này."
+
+msgid "No line items were extracted from this file."
+msgstr "Không trích xuất được dòng hàng hóa, dịch vụ từ tệp này."
+
+msgid "No line items were extracted."
+msgstr "Không trích xuất được dòng hàng hóa, dịch vụ."
+
+msgid "Note"
+msgstr "Ghi chú"
+
+msgid "On Overview, select or drop up to 20 invoice files, each up to 2 MB. Use the XML when available, a supported text-based PDF, or the SmartLedger XLSX template. Put one invoice in each file. Select Process files to read and check the batch."
+msgstr "Trong Tổng quan, chọn hoặc kéo thả tối đa 20 tệp hóa đơn, không quá 2 MB mỗi tệp. Ưu tiên XML nếu có, hoặc dùng PDF có văn bản với bố cục được hỗ trợ hay mẫu XLSX của SmartLedger. Mỗi tệp chứa một hóa đơn. Chọn Xử lý tệp để đọc và kiểm tra lô."
+
+msgid "One invoice per file · 20 files max · 2 MB each"
+msgstr "Một hóa đơn mỗi tệp · Tối đa 20 tệp · 2 MB mỗi tệp"
+
+msgid "One or more totals use an unsupported number format."
+msgstr "Một hoặc nhiều khoản tiền dùng định dạng số chưa được hỗ trợ."
+
+msgid "Open History to revisit uploaded batches and download saved Excel exports. Use Documents to search invoices or open the original files."
+msgstr "Mở Lịch sử để xem lại các lô đã tải lên và tải xuống các tệp Excel đã lưu. Dùng Tài liệu để tìm hóa đơn hoặc mở tệp gốc."
+
+msgid "Open View calculations to check totals by currency. Select Download Excel to save the workbook. For a partial export, review the excluded files and confirm that only ready invoices should be exported."
+msgstr "Mở Xem tính toán để kiểm tra tổng tiền theo loại tiền tệ. Chọn Tải Excel để lưu kết quả. Nếu xuất một phần, hãy kiểm tra các tệp bị loại và xác nhận chỉ xuất hóa đơn đã sẵn sàng."
+
+msgid "Open the invoice and save it to run the checks again."
+msgstr "Mở hóa đơn và lưu để kiểm tra lại."
+
+msgid "Original file unavailable."
+msgstr "Tệp gốc không khả dụng."
+
+msgid "Overview"
+msgstr "Tổng quan"
+
+msgid "Owner"
+msgstr "Chủ công ty"
+
+msgid "Page %(page_number)s of %(pages)s"
+msgstr "Trang %(page_number)s trên %(pages)s"
+
+msgid "Password updated."
+msgstr "Đã cập nhật mật khẩu."
+
+msgid "People"
+msgstr "Thành viên"
+
+msgid "Possible duplicate with"
+msgstr "Có thể trùng với"
+
+msgid "Previous"
+msgstr "Trang trước"
+
+msgid "Process files"
+msgstr "Xử lý tệp"
+
+msgid "Processed"
+msgstr "Đã xử lý"
+
+msgid "Processed batches will appear here."
+msgstr "Các lô đã xử lý sẽ xuất hiện ở đây."
+
+msgid "Processing"
+msgstr "Đang xử lý"
+
+msgid "Processing history"
+msgstr "Lịch sử xử lý"
+
+msgid "Processor"
+msgstr "Người xử lý"
+
+msgid "Profile"
+msgstr "Hồ sơ"
+
+msgid "Profile updated."
+msgstr "Đã cập nhật hồ sơ."
+
+msgid "Quantity"
+msgstr "Số lượng"
+
+msgid "Reading, checking and calculating…"
+msgstr "Đang đọc, kiểm tra và tính toán…"
+
+msgid "Ready"
+msgstr "Sẵn sàng"
+
+msgid "Ready for Excel"
+msgstr "Sẵn sàng xuất Excel"
+
+msgid "Ready to export"
+msgstr "Sẵn sàng xuất"
+
+msgid "Recent uploads"
+msgstr "Tải lên gần đây"
+
+msgid "Reconcile"
+msgstr "Đối chiếu"
+
+msgid "Reconcile invoices"
+msgstr "Đối chiếu hóa đơn"
+
+msgid "Reconciliation results"
+msgstr "Kết quả đối chiếu"
+
+msgid "Review and correct"
+msgstr "Kiểm tra và chỉnh sửa"
+
+msgid "Review the excluded files and confirm a partial download."
+msgstr "Kiểm tra các tệp bị loại và xác nhận tải bản xuất một phần."
+
+msgid "Role"
+msgstr "Vai trò"
+
+msgid "Role for %(username)s"
+msgstr "Vai trò của %(username)s"
+
+msgid "Role updated."
+msgstr "Đã cập nhật vai trò."
+
+msgid "Row %(row)s"
+msgstr "Dòng %(row)s"
+
+msgid "Rows %(rows)s"
+msgstr "Các dòng %(rows)s"
+
+msgid "Save calculation settings"
+msgstr "Lưu cài đặt tính toán"
+
+msgid "Save corrections"
+msgstr "Lưu chỉnh sửa"
+
+msgid "Save profile"
+msgstr "Lưu hồ sơ"
+
+msgid "Save role"
+msgstr "Lưu vai trò"
+
+msgid "Saved corrections"
+msgstr "Đã lưu chỉnh sửa"
+
+msgid "Search"
+msgstr "Tìm kiếm"
+
+msgid "Select 1 to %(count)s files."
+msgstr "Chọn từ 1 đến %(count)s tệp."
+
+msgid "Select 1 to 20 XML files."
+msgstr "Chọn từ 1 đến 20 tệp XML."
+
+msgid "Seller name"
+msgstr "Tên bên bán"
+
+msgid "Seller tax code"
+msgstr "Mã số thuế bên bán"
+
+msgid "Separate the six fields on each PDF item line with |."
+msgstr "Dùng dấu gạch đứng để phân cách sáu trường trên mỗi dòng hàng hóa, dịch vụ trong PDF."
+
+msgid "Settings"
+msgstr "Cài đặt"
+
+msgid "Share this single-use code with the person you invited. It expires in seven days."
+msgstr "Chia sẻ mã dùng một lần này với người được mời. Mã hết hạn sau bảy ngày."
+
+msgid "Sign in"
+msgstr "Đăng nhập"
+
+msgid "Sign in to an existing account"
+msgstr "Đăng nhập bằng tài khoản hiện có"
+
+msgid "Sign out"
+msgstr "Đăng xuất"
+
+msgid "Skipped %(count)s file(s) already in this workspace."
+msgstr "Đã bỏ qua %(count)s tệp đã có trong công ty."
+
+msgid "Source subtotal"
+msgstr "Tiền trước thuế theo hóa đơn"
+
+msgid "Source tax"
+msgstr "Tiền thuế theo hóa đơn"
+
+msgid "Status"
+msgstr "Trạng thái"
+
+msgid "Subtotal"
+msgstr "Tiền trước thuế"
+
+msgid "Subtotal plus tax differs from the stated total."
+msgstr "Tiền trước thuế cộng tiền thuế không khớp tổng tiền ghi trên hóa đơn."
+
+msgid "Supplier"
+msgstr "Nhà cung cấp"
+
+msgid "Supplier invoices"
+msgstr "Hóa đơn nhà cung cấp"
+
+msgid "Supplier, invoice number, or file"
+msgstr "Nhà cung cấp, số hóa đơn hoặc tên tệp"
+
+msgid "Tax amount"
+msgstr "Tiền thuế"
+
+msgid "Tax rate (source text)"
+msgstr "Thuế suất theo hóa đơn"
+
+msgid "That company or username was registered by another request. Try a new one."
+msgstr "Tên công ty hoặc tên đăng nhập vừa được đăng ký. Hãy thử một tên khác."
+
+msgid "The PDF repeats a header field with a different value."
+msgstr "PDF lặp lại một trường thông tin với giá trị khác."
+
+msgid "The expanded workbook is too large for this pilot."
+msgstr "Tệp Excel sau khi giải nén vượt giới hạn của bản thử nghiệm."
+
+msgid "The file could not be read as a safe XML document."
+msgstr "Không thể đọc tệp dưới dạng XML an toàn."
+
+msgid "The invoice date could not be read."
+msgstr "Không đọc được ngày hóa đơn."
+
+msgid "The saved workbook is unavailable."
+msgstr "Tệp Excel đã lưu không khả dụng."
+
+msgid "The upload could not be completed. Check your files and try again."
+msgstr "Không thể hoàn tất tải lên. Hãy kiểm tra tệp và thử lại."
+
+msgid "The workbook needs at least one worksheet."
+msgstr "Tệp Excel cần có ít nhất một trang tính."
+
+msgid "There are no exportable invoices in this batch."
+msgstr "Lô này chưa có hóa đơn đủ điều kiện xuất."
+
+msgid "This PDF contains too much extracted text for the pilot."
+msgstr "Văn bản trích xuất từ PDF vượt giới hạn của bản thử nghiệm."
+
+msgid "This PDF could not be read."
+msgstr "Không thể đọc tệp PDF này."
+
+msgid "This PDF has no readable text. Upload its XML or a text-based PDF."
+msgstr "Tệp PDF này không có văn bản đọc được. Hãy tải XML hoặc PDF có văn bản."
+
+msgid "This batch is still processing or was interrupted. Refresh this page or upload the files again."
+msgstr "Lô này đang xử lý hoặc đã bị gián đoạn. Hãy tải lại trang hoặc tải các tệp lên lại."
+
+msgid "This invitation is no longer available."
+msgstr "Mã mời này không còn khả dụng."
+
+msgid "This invitation is unavailable or has expired."
+msgstr "Mã mời không khả dụng hoặc đã hết hạn."
+
+msgid "This invoice changed while you were reviewing it. Reload the page."
+msgstr "Hóa đơn đã thay đổi trong khi bạn kiểm tra. Hãy tải lại trang."
+
+msgid "Total"
+msgstr "Tổng tiền"
+
+msgid "Total differs"
+msgstr "Khác tổng tiền"
+
+msgid "Total must be a decimal value. Enter totals over 15 significant digits as text."
+msgstr "Tổng tiền phải là số thập phân. Nhập tổng tiền có hơn 15 chữ số có nghĩa dưới dạng văn bản."
+
+msgid "Track your imports and get each batch ready for Excel."
+msgstr "Theo dõi các đợt tải lên và chuẩn bị dữ liệu để xuất Excel."
+
+msgid "Unavailable"
+msgstr "Không có dữ liệu"
+
+msgid "Unit"
+msgstr "Đơn vị tính"
+
+msgid "Unit price"
+msgstr "Đơn giá"
+
+msgid "Unsupported"
+msgstr "Không được hỗ trợ"
+
+msgid "Upload invoices"
+msgstr "Tải hóa đơn lên"
+
+msgid "Upload progress"
+msgstr "Tiến độ tải lên"
+
+msgid "Uploaded"
+msgstr "Đã tải lên"
+
+msgid "Uploaded batches"
+msgstr "Các lô đã tải lên"
+
+msgid "Uploaded invoices will appear here."
+msgstr "Hóa đơn đã tải lên sẽ xuất hiện ở đây."
+
+msgid "Uploading"
+msgstr "Đang tải lên"
+
+msgid "Uploading your files…"
+msgstr "Đang tải tệp lên…"
+
+msgid "Use a PDF with one to five pages."
+msgstr "Dùng tệp PDF từ một đến năm trang."
+
+msgid "Use a text-based invoice matching the PDF example, or upload the original invoice XML."
+msgstr "Dùng hóa đơn PDF có văn bản, theo bố cục của PDF mẫu, hoặc tải tệp XML gốc."
+
+msgid "Use a workbook with an Invoices worksheet."
+msgstr "Dùng tệp Excel có trang tính Invoices."
+
+msgid "Use an unlocked PDF."
+msgstr "Dùng tệp PDF không bị khóa."
+
+msgid "Use one invoice per workbook and place its items on the Line items sheet."
+msgstr "Mỗi tệp Excel chỉ chứa một hóa đơn. Đặt các dòng hàng hóa, dịch vụ trong trang tính Line items."
+
+msgid "Use the Invoices sheet or the first sheet. Keep the tax code, invoice symbol, and invoice number as text. Upload up to 1,000 rows in one .xlsx file of up to 2 MB."
+msgstr "Dùng trang tính Invoices hoặc trang tính đầu tiên. Giữ mã số thuế, ký hiệu và số hóa đơn ở dạng văn bản. Tải tối đa 1.000 dòng trong một tệp .xlsx không quá 2 MB."
+
+msgid "Use the column names in the invoice template."
+msgstr "Dùng tên cột trong mẫu hóa đơn."
+
+msgid "Use your company workspace account."
+msgstr "Đăng nhập bằng tài khoản của công ty bạn."
+
+msgid "User guide"
+msgstr "Hướng dẫn sử dụng"
+
+msgid "Username"
+msgstr "Tên đăng nhập"
+
+msgid "Utilities"
+msgstr "Tiện ích"
+
+msgid "View calculations"
+msgstr "Xem tính toán"
+
+msgid "View history"
+msgstr "Xem lịch sử"
+
+msgid "Viewer"
+msgstr "Người xem"
+
+msgid "Workbook"
+msgstr "Tệp Excel"
+
+msgid "Workbook row errors"
+msgstr "Lỗi theo dòng Excel"
+
+msgid "Workbook row needs correction"
+msgstr "Dòng Excel cần sửa"
+
+msgid "Workbook rows to correct"
+msgstr "Dòng Excel cần sửa"
+
+msgid "Workspace"
+msgstr "Không gian làm việc"
+
+msgid "Workspace invoice"
+msgstr "Hóa đơn trong hệ thống"
+
+msgid "Workspace members"
+msgstr "Thành viên công ty"
+
+msgid "XML version %(version)s"
+msgstr "Phiên bản XML %(version)s"
+
+msgid "XML, supported PDF invoice layouts, or XLSX"
+msgstr "XML, PDF có bố cục được hỗ trợ hoặc XLSX"
+
+msgid "Your viewer role lets you open records and download existing files. A processor or owner can upload, correct and export invoices."
+msgstr "Vai trò người xem cho phép mở hồ sơ và tải tệp có sẵn. Người xử lý hoặc chủ công ty có thể tải lên, chỉnh sửa và xuất hóa đơn."
+
+msgid "Your workspace role does not allow this action."
+msgstr "Vai trò của bạn không có quyền thực hiện thao tác này."
+
+msgid "file selected"
+msgstr "tệp đã chọn"
+
+msgid "files selected"
+msgstr "tệp đã chọn"
+
+msgid "or drop them here"
+msgstr "hoặc kéo thả vào đây"
+
+msgid "row %(row)s"
+msgstr "dòng %(row)s"
+
+msgid "to Excel."
+msgstr "sang Excel."
+
+msgid "← Batch results"
+msgstr "← Kết quả lô"
+
+msgid "← Supplier invoices"
+msgstr "← Hóa đơn nhà cung cấp"

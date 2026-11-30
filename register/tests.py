@@ -102,6 +102,36 @@ class RegisterTests(TestCase):
         self.assertEqual(response.status_code, 200)
         return response, response.context["batch"]
 
+    def test_utilities_respects_access_and_updates_the_browser_language(self):
+        url = reverse("utilities")
+        self.assertRedirects(Client().get(url), reverse("login") + "?next=" + url)
+        self.assertContains(self.client.get(url), "User guide")
+
+        changed = self.client.post(reverse("set_language"), {"language": "vi", "next": url}, follow=True)
+        self.assertEqual(changed.headers["Content-Language"], "vi")
+        self.assertContains(changed, "Hướng dẫn sử dụng")
+        self.assertContains(self.client.get(reverse("documents")), "Tệp hóa đơn")
+
+        response, batch = self.upload_batch(("sample.xml", SAMPLE))
+        self.assertContains(response, "Sẵn sàng")
+        review = self.client.get(reverse("batch-review", args=[batch.pk, batch.items.get().document_id]))
+        self.assertContains(review, "Số hóa đơn")
+        self.assertContains(review, 'value="2026-11-25"')
+        exported = self.client.post(reverse("batch-export", args=[batch.pk]))
+        workbook = load_workbook(BytesIO(b"".join(exported.streaming_content)))
+        self.assertEqual(workbook["Invoices"]["B1"].value, "Invoice number")
+
+        membership = self.user.membership
+        membership.role = Membership.Role.VIEWER
+        membership.save(update_fields=["role"])
+        guide = self.client.get(url)
+        self.assertContains(guide, "Vai trò người xem")
+        self.assertNotContains(guide, reverse("invoice-template"))
+
+        changed = self.client.post(reverse("set_language"), {"language": "en", "next": url}, follow=True)
+        self.assertEqual(changed.headers["Content-Language"], "en")
+        self.assertContains(changed, "User guide")
+
     def test_one_user_can_sign_in_process_and_download_batch_totals(self):
         self.client.logout()
         self.assertRedirects(self.client.get(reverse("register")), "/login/?next=/")

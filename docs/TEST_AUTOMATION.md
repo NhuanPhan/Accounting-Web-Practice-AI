@@ -53,5 +53,6 @@ In GitHub, open **Actions → Deployment evidence**, select a run, and download 
 | Excel export and History | Expected workbook data and worksheets, export only from the selected batch, saved download byte-for-byte identical to the browser's original export. |
 | Reconciliation | Browser display of missing records in either register, plus Django checks for mismatches, ambiguous keys, dates and invalid cells. |
 | Responsive layout | Browser navigation and upload controls at a 390-pixel viewport. |
+| Utilities and language | Bilingual user guide, language selection before and after sign-in, persistence across pages, Vietnamese upload controls and unchanged Excel headers. |
 
 These suites exercise currently supported input layouts. Tests for OCR, additional invoice layouts and a deployed environment will use separate fixtures when those capabilities are introduced.

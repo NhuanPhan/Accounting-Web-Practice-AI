@@ -1,14 +1,15 @@
 {% extends 'register/base.html' %}
-{% block title %}Sign in{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Sign in" %}{% endblock %}
 {% block main_class %} login-main{% endblock %}
 {% block content %}
 <section class="card login-card">
-  <h1>Sign in</h1>
-  <p>Use your company workspace account.</p>
+  <h1>{% translate "Sign in" %}</h1>
+  <p>{% translate "Use your company workspace account." %}</p>
   <form method="post">{% csrf_token %}{{ form.as_p }}
     {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-    <button class="button primary" type="submit">Sign in</button>
+    <button class="button primary" type="submit">{% translate "Sign in" %}</button>
   </form>
-  <p class="auth-alternate"><a href="{% url 'sign-up' %}">Create an account</a></p>
+  <p class="auth-alternate"><a href="{% url 'sign-up' %}">{% translate "Create an account" %}</a></p>
 </section>
 {% endblock %}

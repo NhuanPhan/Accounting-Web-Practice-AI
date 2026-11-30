@@ -3,10 +3,12 @@ const fileInput = document.querySelector("#files");
 if (fileInput) {
   const dropzone = fileInput.closest(".dropzone");
   const selection = dropzone.querySelector(".selection");
+  const form = fileInput.form;
+  const copy = form.dataset;
 
   fileInput.addEventListener("change", () => {
     const count = fileInput.files.length;
-    selection.textContent = count ? count + (count === 1 ? " file selected" : " files selected") : "";
+    selection.textContent = count ? count + " " + (count === 1 ? copy.fileSelected : copy.filesSelected) : "";
   });
   dropzone.addEventListener("dragover", (event) => {
     event.preventDefault();
@@ -22,7 +24,6 @@ if (fileInput) {
     fileInput.dispatchEvent(new Event("change"));
   });
 
-  const form = fileInput.form;
   const indicator = form.parentElement.querySelector(".upload-progress");
   const meter = indicator.querySelector("progress");
   const label = indicator.querySelector("p");
@@ -34,21 +35,21 @@ if (fileInput) {
     upload.open("POST", form.action);
     indicator.hidden = false;
     meter.removeAttribute("value");
-    label.textContent = "Uploading your files…";
+    label.textContent = copy.uploading;
     button.disabled = true;
     upload.upload.addEventListener("progress", (progress) => {
       if (!progress.lengthComputable) return;
       const percent = Math.round(progress.loaded * 100 / progress.total);
       meter.value = percent;
-      label.textContent = "Uploading " + percent + "%";
+      label.textContent = copy.uploadPrefix + " " + percent + "%";
     });
     upload.upload.addEventListener("load", () => {
       meter.removeAttribute("value");
-      label.textContent = "Reading, checking and calculating…";
+      label.textContent = copy.processing;
     });
     const failed = () => {
       meter.hidden = true;
-      label.textContent = "The upload could not be completed. Check your files and try again.";
+      label.textContent = copy.uploadError;
       button.disabled = false;
     };
     upload.addEventListener("load", () => {

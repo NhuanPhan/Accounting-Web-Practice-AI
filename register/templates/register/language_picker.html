@@ -1,0 +1,13 @@
+{% load i18n %}
+<form class="language-picker" method="post" action="{% url 'set_language' %}">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <label for="interface-language">{% translate "Interface language" %}</label>
+  <div class="actions">
+    <select id="interface-language" name="language">
+      <option value="en" lang="en" {% if request.LANGUAGE_CODE == 'en' %}selected{% endif %}>English</option>
+      <option value="vi" lang="vi" {% if request.LANGUAGE_CODE == 'vi' %}selected{% endif %}>Tiếng Việt</option>
+    </select>
+    <button type="submit" class="button outline">{% translate "Apply language" %}</button>
+  </div>
+</form>

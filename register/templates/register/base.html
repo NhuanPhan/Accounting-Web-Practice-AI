@@ -1,43 +1,45 @@
-{% load static %}
+{% load static i18n %}
 <!doctype html>
-<html lang="en">
+<html lang="{{ request.LANGUAGE_CODE }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Overview{% endblock %} · SmartLedger</title>
-  <link rel="stylesheet" href="{% static 'register/register.css' %}?v=2">
-  <script src="{% static 'register/register.js' %}" defer></script>
+  <title>{% block title %}{% translate "Overview" %}{% endblock %} · SmartLedger</title>
+  <link rel="stylesheet" href="{% static 'register/register.css' %}?v=3">
+  <script src="{% static 'register/register.js' %}?v=2" defer></script>
 </head>
 <body class="{% if company %}app-page{% else %}auth-page{% endif %}">
   <div class="app-frame">
     {% if company %}
     <aside class="sidebar">
       {% include 'register/brand.html' %}
-      <nav class="side-nav" aria-label="Workspace">
+      <nav class="side-nav" aria-label='{% translate "Workspace" %}'>
         {% with view=request.resolver_match.url_name %}
-        <a href="{% url 'register' %}" {% if view == 'register' %}aria-current="page"{% endif %}><span class="nav-icon overview-icon" aria-hidden="true"></span>Overview</a>
-        <a href="{% url 'documents' %}" {% if view == 'documents' or view == 'review' or view == 'batch-review' or view == 'batch' or view == 'batch-calculations' %}aria-current="page"{% endif %}><span class="nav-icon documents-icon" aria-hidden="true"></span>Documents</a>
-        <a href="{% url 'history' %}" {% if view == 'history' %}aria-current="page"{% endif %}><span class="nav-icon history-icon" aria-hidden="true"></span>History</a>
-        {% if request.user.membership.can_process %}<a href="{% url 'reconcile' %}" {% if view == 'reconcile' %}aria-current="page"{% endif %}><span class="nav-icon reconcile-icon" aria-hidden="true"></span>Reconcile</a>{% endif %}
-        <a href="{% url 'profile' %}" {% if view == 'profile' %}aria-current="page"{% endif %}><span class="nav-icon settings-icon" aria-hidden="true"></span>Settings</a>
-        {% if request.user.membership.can_manage %}<a href="{% url 'people' %}" {% if view == 'people' %}aria-current="page"{% endif %}><span class="nav-icon people-icon" aria-hidden="true"></span>People</a>{% endif %}
+        <a href="{% url 'register' %}" {% if view == 'register' %}aria-current="page"{% endif %}><span class="nav-icon overview-icon" aria-hidden="true"></span>{% translate "Overview" %}</a>
+        <a href="{% url 'documents' %}" {% if view == 'documents' or view == 'review' or view == 'batch-review' or view == 'batch' or view == 'batch-calculations' %}aria-current="page"{% endif %}><span class="nav-icon documents-icon" aria-hidden="true"></span>{% translate "Documents" %}</a>
+        <a href="{% url 'history' %}" {% if view == 'history' %}aria-current="page"{% endif %}><span class="nav-icon history-icon" aria-hidden="true"></span>{% translate "History" %}</a>
+        {% if request.user.membership.can_process %}<a href="{% url 'reconcile' %}" {% if view == 'reconcile' %}aria-current="page"{% endif %}><span class="nav-icon reconcile-icon" aria-hidden="true"></span>{% translate "Reconcile" %}</a>{% endif %}
+        <a href="{% url 'profile' %}" {% if view == 'profile' %}aria-current="page"{% endif %}><span class="nav-icon settings-icon" aria-hidden="true"></span>{% translate "Settings" %}</a>
+        <a href="{% url 'utilities' %}" {% if view == 'utilities' %}aria-current="page"{% endif %}><span class="nav-icon utilities-icon" aria-hidden="true"></span>{% translate "Utilities" %}</a>
+        {% if request.user.membership.can_manage %}<a href="{% url 'people' %}" {% if view == 'people' %}aria-current="page"{% endif %}><span class="nav-icon people-icon" aria-hidden="true"></span>{% translate "People" %}</a>{% endif %}
         {% endwith %}
       </nav>
       <form class="sidebar-end" method="post" action="{% url 'logout' %}">
-        {% csrf_token %}<button class="sign-out" type="submit">Sign out <span aria-hidden="true">↗</span></button>
+        {% csrf_token %}<button class="sign-out" type="submit">{% translate "Sign out" %} <span aria-hidden="true">↗</span></button>
       </form>
     </aside>
     {% else %}
     <aside class="auth-aside">
       {% include 'register/brand.html' %}
       <div class="auth-intro">
-        <p>Supplier invoices<br>to Excel.</p>
+        <p>{% translate "Supplier invoices" %}<br>{% translate "to Excel." %}</p>
         <div class="ledger-graphic" aria-hidden="true">
           <div class="graphic-sheet graphic-source"><i></i><i></i><i></i></div>
           <div class="graphic-sheet graphic-result"><i></i><i></i><i></i><i></i></div>
           <div class="graphic-check">✓</div>
         </div>
       </div>
+      {% include 'register/language_picker.html' %}
     </aside>
     {% endif %}
     <div class="workspace">

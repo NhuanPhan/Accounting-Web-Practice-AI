@@ -1,0 +1,42 @@
+{% extends 'register/base.html' %}
+{% load i18n static %}
+{% block title %}{% translate "Utilities" %}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>{% translate "Utilities" %}</h1></div></div>
+<section class="card review-card utility-language">
+  <h2>{% translate "Language" %}</h2>
+  <p>{% translate "Change the interface language on this browser." %}</p>
+  {% include 'register/language_picker.html' %}
+</section>
+<section class="card review-card" aria-labelledby="guide-title">
+  <h2 id="guide-title">{% translate "User guide" %}</h2>
+  <ol class="guide-steps">
+    <li><h3>{% translate "Upload invoices" %}</h3>
+      <p>{% translate "On Overview, select or drop up to 20 invoice files, each up to 2 MB. Use the XML when available, a supported text-based PDF, or the SmartLedger XLSX template. Put one invoice in each file. Select Process files to read and check the batch." %}</p>
+      {% if request.user.membership.can_process %}
+      <div class="actions">
+        <a href="{% url 'register' %}">{% translate "Go to Overview" %}</a>
+        <a href="{% url 'invoice-template' %}">{% translate "Excel template" %}</a>
+        <a href="{% static 'register/smartledger-invoice-example.pdf' %}" download>{% translate "Download a PDF example" %}</a>
+      </div>
+      {% endif %}
+    </li>
+    <li><h3>{% translate "Review and correct" %}</h3>
+      <p>{% translate "In Batch results, open flagged files and compare the extracted values with the original. Save corrections with a note. Resolve warnings and duplicate entries before including an invoice in the export." %}</p>
+    </li>
+    <li><h3>{% translate "Check totals and export Excel" %}</h3>
+      <p>{% translate "Open View calculations to check totals by currency. Select Download Excel to save the workbook. For a partial export, review the excluded files and confirm that only ready invoices should be exported." %}</p>
+    </li>
+    <li><h3>{% translate "Find results in History" %}</h3>
+      <p>{% translate "Open History to revisit uploaded batches and download saved Excel exports. Use Documents to search invoices or open the original files." %}</p>
+      <div class="actions">
+        <a href="{% url 'history' %}">{% translate "View history" %}</a>
+        <a href="{% url 'documents' %}">{% translate "Documents" %}</a>
+      </div>
+    </li>
+  </ol>
+  {% if not request.user.membership.can_process %}
+  <p class="notice">{% translate "Your viewer role lets you open records and download existing files. A processor or owner can upload, correct and export invoices." %}</p>
+  {% endif %}
+</section>
+{% endblock %}

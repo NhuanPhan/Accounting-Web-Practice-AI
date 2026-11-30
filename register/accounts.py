@@ -10,13 +10,15 @@ from django.contrib.auth.forms import PasswordChangeForm, UserCreationForm
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.translation import gettext as _, gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
 from .models import Company, Invitation, Membership
 from .views import company_for
 
-MEMBER_ROLES = [(Membership.Role.PROCESSOR, "Processor"), (Membership.Role.VIEWER, "Viewer")]
+MEMBER_ROLES = [(Membership.Role.PROCESSOR, gettext_lazy("Processor")),
+                (Membership.Role.VIEWER, gettext_lazy("Viewer"))]
 
 
 def hash_code(code):
@@ -24,8 +26,8 @@ def hash_code(code):
 
 
 class RegistrationForm(UserCreationForm):
-    workspace = forms.CharField(max_length=150, required=False, label="New company name")
-    invite = forms.CharField(max_length=100, required=False, label="Invitation code")
+    workspace = forms.CharField(max_length=150, required=False, label=gettext_lazy("New company name"))
+    invite = forms.CharField(max_length=100, required=False, label=gettext_lazy("Invitation code"))
 
     def clean(self):
         cleaned = super().clean()
@@ -33,11 +35,11 @@ class RegistrationForm(UserCreationForm):
         if invite:
             if not Invitation.objects.filter(code_hash=hash_code(invite), used_at__isnull=True,
                                              expires_at__gt=timezone.now()).exists():
-                self.add_error("invite", "This invitation is unavailable or has expired.")
+                self.add_error("invite", _("This invitation is unavailable or has expired."))
         elif not workspace:
-            self.add_error("workspace", "Enter a company name or an invitation code.")
+            self.add_error("workspace", _("Enter a company name or an invitation code."))
         elif Company.objects.filter(name=workspace).exists():
-            self.add_error("workspace", "Choose a different company name or use an invitation.")
+            self.add_error("workspace", _("Choose a different company name or use an invitation."))
         return cleaned
 
 
@@ -48,7 +50,7 @@ class ProfileForm(forms.ModelForm):
 
 
 class RoleForm(forms.Form):
-    role = forms.ChoiceField(choices=MEMBER_ROLES)
+    role = forms.ChoiceField(label=gettext_lazy("Role"), choices=MEMBER_ROLES)
 
 
 class CalculationSettingsForm(forms.ModelForm):
@@ -56,8 +58,8 @@ class CalculationSettingsForm(forms.ModelForm):
         model = Company
         fields = ["group_by_supplier", "include_source_tax"]
         labels = {
-            "group_by_supplier": "Break down totals by supplier within each currency",
-            "include_source_tax": "Include source subtotals and tax totals",
+            "group_by_supplier": gettext_lazy("Break down totals by supplier within each currency"),
+            "include_source_tax": gettext_lazy("Include source subtotals and tax totals"),
         }
 
 
@@ -79,7 +81,7 @@ def sign_up(request):
                     if invitation is None or not Invitation.objects.filter(
                         pk=invitation.pk, used_at__isnull=True, expires_at__gt=now,
                     ).update(used_at=now):
-                        form.add_error("invite", "This invitation is no longer available.")
+                        form.add_error("invite", _("This invitation is no longer available."))
                         return render(request, "registration/sign_up.html", {"form": form})
                     company, role = invitation.company, invitation.role
                 else:
@@ -88,7 +90,7 @@ def sign_up(request):
                 user = form.save()
                 Membership.objects.create(user=user, company=company, role=role)
         except IntegrityError:
-            form.add_error(None, "That company or username was registered by another request. Try a new one.")
+            form.add_error(None, _("That company or username was registered by another request. Try a new one."))
         else:
             login(request, user)
             return redirect("register")
@@ -110,11 +112,11 @@ def profile(request):
     if password_post and password.is_valid():
         password.save()
         update_session_auth_hash(request, request.user)
-        messages.success(request, "Password updated.")
+        messages.success(request, _("Password updated."))
         return redirect("profile")
     if posted and not password_post and details.is_valid():
         details.save()
-        messages.success(request, "Profile updated.")
+        messages.success(request, _("Profile updated."))
         return redirect("profile")
     return render(request, "register/profile.html", {
         "company": company, "details": details, "password": password, "settings_form": settings,
@@ -128,7 +130,7 @@ def calculation_settings(request):
     settings = CalculationSettingsForm(request.POST, instance=company)
     if settings.is_valid():
         settings.save()
-        messages.success(request, "Calculation settings saved.")
+        messages.success(request, _("Calculation settings saved."))
     return redirect("profile")
 
 
@@ -156,11 +158,11 @@ def change_role(request, member_id):
     member = get_object_or_404(Membership, pk=member_id, company=company)
     form = RoleForm(request.POST)
     if member.pk == request.user.membership.pk or member.role == Membership.Role.OWNER or member.user.is_superuser:
-        messages.error(request, "Choose a processor or viewer in this company.")
+        messages.error(request, _("Choose a processor or viewer in this company."))
     elif form.is_valid():
         Membership.objects.filter(pk=member.pk, company=company, role__in=[value for value, _ in MEMBER_ROLES]).update(
             role=form.cleaned_data["role"])
-        messages.success(request, "Role updated.")
+        messages.success(request, _("Role updated."))
     else:
-        messages.error(request, "Choose a valid role.")
+        messages.error(request, _("Choose a valid role."))
     return redirect("people")

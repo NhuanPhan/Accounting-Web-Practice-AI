@@ -281,3 +281,38 @@ browserTest("keep the main controls usable at a 390-pixel mobile viewport", { ti
   await page.getByRole("button", { name: "Process files", exact: true }).waitFor();
   await captureEvidence(page, "06-mobile-documents");
 });
+
+browserTest("open the user guide and switch SmartLedger between English and Vietnamese", { timeout: 40000 }, async (t) => {
+  const page = await openPage(t, { viewport: { width: 390, height: 844 } });
+  await page.goto("/login/?next=/utilities/");
+  await page.getByLabel("Interface language").selectOption("vi");
+  await page.getByRole("button", { name: "Apply language", exact: true }).click();
+  await page.getByRole("heading", { name: "Đăng nhập", exact: true }).waitFor();
+  assert.equal(new URL(page.url()).searchParams.get("next"), "/utilities/");
+  await page.getByLabel("Ngôn ngữ giao diện").selectOption("en");
+  await page.getByRole("button", { name: "Áp dụng", exact: true }).click();
+  await page.getByRole("heading", { name: "Sign in", exact: true }).waitFor();
+
+  await register(page, "bilingual");
+  await page.getByRole("link", { name: "Utilities", exact: true }).click();
+  await page.getByRole("heading", { name: "User guide", exact: true }).waitFor();
+  await page.getByLabel("Interface language").selectOption("vi");
+  await page.getByRole("button", { name: "Apply language", exact: true }).click();
+  await page.getByRole("heading", { name: "Hướng dẫn sử dụng", exact: true }).waitFor();
+  await page.getByRole("navigation").getByRole("link", { name: "Lịch sử", exact: true }).waitFor();
+  assert.equal(await page.locator("html").getAttribute("lang"), "vi");
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+  await captureEvidence(page, "07-vietnamese-utilities");
+
+  await page.getByRole("link", { name: "Mở Tổng quan", exact: true }).click();
+  await page.locator("#files").setInputFiles(sampleXml);
+  await page.getByText("1 tệp đã chọn", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Xử lý tệp", exact: true }).click();
+  await page.getByRole("heading", { name: "Kết quả lô", exact: true }).waitFor();
+  await page.getByRole("link", { name: "Tiện ích", exact: true }).click();
+  assert.equal(await page.getByLabel("Ngôn ngữ giao diện").inputValue(), "vi");
+  await page.getByLabel("Ngôn ngữ giao diện").selectOption("en");
+  await page.getByRole("button", { name: "Áp dụng", exact: true }).click();
+  await page.getByRole("heading", { name: "User guide", exact: true }).waitFor();
+  assert.equal(await page.locator("html").getAttribute("lang"), "en");
+});

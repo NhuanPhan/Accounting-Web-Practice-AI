@@ -1,5 +1,6 @@
 from django import forms
 from django.forms import formset_factory
+from django.utils.translation import gettext, gettext_lazy as _
 
 from .invoices import (HEADER_LABELS, HEADER_LIMITS, LINE_LABELS, MAX_FILE_BYTES, MAX_LINES,
                        REQUIRED_HEADER, decimal_text)
@@ -11,13 +12,14 @@ class ExactNumberField(forms.CharField):
         try:
             return decimal_text(value)
         except ValueError as error:
-            raise forms.ValidationError(str(error)) from error
+            raise forms.ValidationError(gettext(str(error))) from error
 
 
 class HeaderForm(forms.Form):
     number = forms.CharField(max_length=50)
     symbol = forms.CharField(max_length=50)
-    date = forms.DateField(input_formats=["%Y-%m-%d"], widget=forms.DateInput(attrs={"type": "date"}))
+    date = forms.DateField(input_formats=["%Y-%m-%d"],
+                           widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}))
     seller_tax_code = forms.CharField(max_length=30)
     seller_name = forms.CharField(max_length=300)
     buyer_tax_code = forms.CharField(max_length=30, required=False)
@@ -26,20 +28,20 @@ class HeaderForm(forms.Form):
     subtotal = ExactNumberField(max_length=28, required=False)
     tax = ExactNumberField(max_length=28, required=False)
     total = ExactNumberField(max_length=28)
-    note = forms.CharField(max_length=500, required=False, widget=forms.Textarea(attrs={"rows": 2}))
+    note = forms.CharField(label=_("Note"), max_length=500, required=False, widget=forms.Textarea(attrs={"rows": 2}))
     revision = forms.IntegerField(min_value=0, widget=forms.HiddenInput)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for name, label in HEADER_LABELS.items():
-            self.fields[name].label = label
+            self.fields[name].label = gettext(label)
             self.fields[name].required = name in REQUIRED_HEADER
 
     def clean(self):
         cleaned = super().clean()
         for name, limit in HEADER_LIMITS.items():
             if len(cleaned.get(name, "").upper()) > limit:
-                self.add_error(name, f"Enter at most {limit} characters after normalization.")
+                self.add_error(name, _("Enter at most %(limit)s characters after normalization.") % {"limit": limit})
         return cleaned
 
     def invoice_header(self):
@@ -60,29 +62,29 @@ class LineForm(forms.Form):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for name, label in LINE_LABELS.items():
-            self.fields[name].label = label
+            self.fields[name].label = gettext(label)
 
 
 LineFormSet = formset_factory(LineForm, extra=0, max_num=MAX_LINES, validate_max=True, absolute_max=MAX_LINES)
 
 
 class ReconciliationForm(forms.Form):
-    start = forms.DateField(label="Invoice date from", input_formats=["%Y-%m-%d"],
-                            widget=forms.DateInput(attrs={"type": "date"}))
-    end = forms.DateField(label="Invoice date to", input_formats=["%Y-%m-%d"],
-                          widget=forms.DateInput(attrs={"type": "date"}))
-    workbook = forms.FileField(label="External purchase register", widget=forms.ClearableFileInput(
+    start = forms.DateField(label=_("Invoice date from"), input_formats=["%Y-%m-%d"],
+                            widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}))
+    end = forms.DateField(label=_("Invoice date to"), input_formats=["%Y-%m-%d"],
+                          widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}))
+    workbook = forms.FileField(label=_("External purchase register"), widget=forms.ClearableFileInput(
         attrs={"accept": ".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}))
 
     def clean_workbook(self):
         workbook = self.cleaned_data["workbook"]
         if not workbook.name.lower().endswith(".xlsx") or workbook.size > MAX_FILE_BYTES:
-            raise forms.ValidationError("Choose an .xlsx workbook no larger than 2 MB.")
+            raise forms.ValidationError(_("Choose an .xlsx workbook no larger than 2 MB."))
         return workbook
 
     def clean(self):
         values = super().clean()
         start, end = values.get("start"), values.get("end")
         if start and end and start > end:
-            self.add_error("end", "Choose an end date on or after the start date.")
+            self.add_error("end", _("Choose an end date on or after the start date."))
         return values

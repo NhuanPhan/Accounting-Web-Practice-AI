@@ -1,30 +1,31 @@
 {% extends 'register/base.html' %}
-{% block title %}Settings{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Settings" %}{% endblock %}
 {% block content %}
 <div class="page-heading">
-  <div><h1>Settings</h1><p>{{ request.user.username }} · {{ company.name }} · {{ request.user.membership.get_role_display }}</p></div>
+  <div><h1>{% translate "Settings" %}</h1><p>{{ request.user.username }} · {{ company.name }} · {% translate request.user.membership.get_role_display %}</p></div>
 </div>
 <section class="card review-card">
-  <h2>Profile</h2>
+  <h2>{% translate "Profile" %}</h2>
   <form method="post">{% csrf_token %}
     <div class="field-grid">{% for field in details %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}</div>
-    <div class="actions"><button class="button primary" name="action" value="details" type="submit">Save profile</button></div>
+    <div class="actions"><button class="button primary" name="action" value="details" type="submit">{% translate "Save profile" %}</button></div>
   </form>
 </section>
 <section class="card review-card">
-  <h2>Change password</h2>
+  <h2>{% translate "Change password" %}</h2>
   <form method="post">{% csrf_token %}{{ password.non_field_errors }}
     <div class="field-grid">{% for field in password %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}</div>
-    <div class="actions"><button class="button primary" name="action" value="password" type="submit">Change password</button></div>
+    <div class="actions"><button class="button primary" name="action" value="password" type="submit">{% translate "Change password" %}</button></div>
   </form>
 </section>
 {% if settings_form %}
 <section class="card review-card">
-  <h2>Calculation settings</h2>
-  <p>Choose how batch sheets summarize amounts recorded on the original invoices.</p>
+  <h2>{% translate "Calculation settings" %}</h2>
+  <p>{% translate "Choose how batch sheets summarize amounts recorded on the original invoices." %}</p>
   <form method="post" action="{% url 'calculation-settings' %}">{% csrf_token %}
     {% for field in settings_form %}<label class="check-option">{{ field }} {{ field.label }}</label>{% endfor %}
-    <div class="actions"><button class="button primary" type="submit">Save calculation settings</button></div>
+    <div class="actions"><button class="button primary" type="submit">{% translate "Save calculation settings" %}</button></div>
   </form>
 </section>
 {% endif %}

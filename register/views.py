@@ -9,6 +9,7 @@ from django.db.models import Count, Q
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.translation import gettext
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
@@ -24,10 +25,16 @@ from .reconciliation import MAX_WORKBOOK_ROWS, InvalidRegister, read_register, r
 def company_for(request, write=False, owner=False):
     membership = Membership.objects.select_related("company").filter(user=request.user).first()
     if membership is None:
-        raise PermissionDenied("Ask your administrator to add you to a company workspace.")
+        raise PermissionDenied(gettext("Ask your administrator to add you to a company workspace."))
     if (owner and not membership.can_manage) or (write and not membership.can_process):
-        raise PermissionDenied("Your workspace role does not allow this action.")
+        raise PermissionDenied(gettext("Your workspace role does not allow this action."))
     return membership.company
+
+
+@login_required
+@require_GET
+def utilities(request):
+    return render(request, "register/utilities.html", {"company": company_for(request)})
 
 
 @login_required
@@ -50,7 +57,7 @@ def dashboard(request, documents_only=False):
         if date_to:
             documents = documents.filter(invoice_date__lte=date.fromisoformat(date_to))
     except ValueError:
-        messages.error(request, "Enter filter dates in YYYY-MM-DD format.")
+        messages.error(request, gettext("Enter filter dates in YYYY-MM-DD format."))
     filters = request.GET.copy()
     filters.pop("page", None)
     return render(request, "register/dashboard.html", {
@@ -73,26 +80,26 @@ def import_documents(request):
     company = company_for(request, write=True)
     files = request.FILES.getlist("files")
     if not files or len(files) > MAX_BATCH_FILES:
-        messages.error(request, "Select 1 to 20 XML files.")
+        messages.error(request, gettext("Select 1 to 20 XML files."))
         return redirect("register")
     stored = repeated = 0
     for file in files:
         if not file.name.lower().endswith(".xml") or file.size > MAX_FILE_BYTES:
-            messages.error(request, f"{file.name}: select an XML file no larger than 2 MB.")
+            messages.error(request, gettext("%(filename)s: select an XML file no larger than 2 MB.") % {"filename": file.name})
             continue
         try:
             _, created = ingest(company, request.user, file.name, file.read(MAX_FILE_BYTES + 1))
         except OSError:
-            messages.error(request, f"{file.name}: storage failed. Try uploading it again.")
+            messages.error(request, gettext("%(filename)s: storage failed. Try uploading it again.") % {"filename": file.name})
             continue
         if created:
             stored += 1
         else:
             repeated += 1
     if stored:
-        messages.success(request, f"Added {stored} document(s). See each result in the register.")
+        messages.success(request, gettext("Added %(count)s document(s). See each result in the register.") % {"count": stored})
     if repeated:
-        messages.info(request, f"Skipped {repeated} file(s) already in this workspace.")
+        messages.info(request, gettext("Skipped %(count)s file(s) already in this workspace.") % {"count": repeated})
     return redirect("register")
 
 
@@ -102,7 +109,7 @@ def import_batch(request):
     company = company_for(request, write=True)
     files = request.FILES.getlist("files")
     if not files or len(files) > MAX_BATCH_FILES:
-        messages.error(request, f"Select 1 to {MAX_BATCH_FILES} files.")
+        messages.error(request, gettext("Select 1 to %(count)s files.") % {"count": MAX_BATCH_FILES})
         return redirect("register")
     batch = UploadBatch.objects.create(company=company, uploaded_by=request.user)
     process_batch(batch, request.user, files)
@@ -133,10 +140,10 @@ def export_batch(request, batch_id):
     batch = get_object_or_404(UploadBatch, pk=batch_id, company=company)
     rows, documents = batch_results(batch) if batch.completed_at else ([], [])
     if not documents:
-        messages.error(request, "There are no exportable invoices in this batch.")
+        messages.error(request, gettext("There are no exportable invoices in this batch."))
         return redirect("batch", batch_id=batch.pk)
     if len(documents) != len(rows) and request.POST.get("allow_partial") != "yes":
-        messages.error(request, "Review the excluded files and confirm a partial download.")
+        messages.error(request, gettext("Review the excluded files and confirm a partial download."))
         return redirect("batch", batch_id=batch.pk)
     options = calculation_options(company)
     workbook = workbook_for(documents, batch_rows=rows, options=options)
@@ -146,7 +153,7 @@ def export_batch(request, batch_id):
                        calculation_options=options,
                        documents=[{"id": str(document.id), "revision": document.revision} for document in documents])
     except OSError:
-        messages.error(request, "Excel could not be saved to history. Try the download again.")
+        messages.error(request, gettext("Excel could not be saved to history. Try the download again."))
         return redirect("batch", batch_id=batch.pk)
     return excel_download(workbook, f"invoice-batch-{batch.pk}.xlsx")
 
@@ -157,7 +164,7 @@ def save_review(document, user, header_form, lines, approve, batch_mode=False):
     note = header_form.cleaned_data["note"]
     warnings = batch_validation(invoice) if batch_mode else invoice_warnings(invoice)
     if (invoice != document.current or (approve and warnings)) and not note:
-        header_form.add_error("note", "Describe your correction or how you resolved the exception.")
+        header_form.add_error("note", gettext("Describe your correction or how you resolved the exception."))
         return False
 
     with transaction.atomic():
@@ -165,15 +172,15 @@ def save_review(document, user, header_form, lines, approve, batch_mode=False):
         initial_status = locked.status
         editable_statuses = (Document.Status.REVIEW, Document.Status.READY) if batch_mode else (Document.Status.REVIEW,)
         if initial_status not in editable_statuses or locked.revision != header_form.cleaned_data["revision"]:
-            header_form.add_error(None, "This invoice changed while you were reviewing it. Reload the page.")
+            header_form.add_error(None, gettext("This invoice changed while you were reviewing it. Reload the page."))
             return False
         locked.index_invoice(invoice)
         matches = matching_documents(locked)
         if approve and matches.filter(status__in=EXPORTABLE_STATUSES).exists():
-            header_form.add_error(None, "An invoice with this seller tax code, symbol, and number is already approved or ready to export.")
+            header_form.add_error(None, gettext("An invoice with this seller tax code, symbol, and number is already approved or ready to export."))
             return False
         if batch_mode and approve and not note and matches.exists():
-            header_form.add_error("note", "Explain why this invoice should be used for the duplicate key.")
+            header_form.add_error("note", gettext("Explain why this invoice should be used for the duplicate key."))
             return False
         locked.reviewed = invoice
         locked.revision += 1
@@ -188,7 +195,7 @@ def save_review(document, user, header_form, lines, approve, batch_mode=False):
             invoice_date=locked.invoice_date, reviewed=locked.reviewed, revision=locked.revision,
             status=locked.status)
         if not updated:
-            header_form.add_error(None, "This invoice changed while you were reviewing it. Reload the page.")
+            header_form.add_error(None, gettext("This invoice changed while you were reviewing it. Reload the page."))
             return False
         Review.objects.create(document=locked, actor=user, note=note, snapshot=invoice, approved=approve)
     return True
@@ -222,19 +229,19 @@ def review_document(request, document_id, batch_id=None):
         line_forms = LineFormSet(data, initial=current["lines"], prefix="lines")
         if request.method == "POST" and all([header_form.is_valid(), line_forms.is_valid()]):
             if len(line_forms.forms) != len(current["lines"]) or line_forms.initial_form_count() != len(current["lines"]):
-                header_form.add_error(None, "Line counts changed. Reload this invoice and try again.")
+                header_form.add_error(None, gettext("Line counts changed. Reload this invoice and try again."))
             else:
                 approve = request.POST.get("action") == "approve"
                 try:
                     saved = save_review(document, request.user, header_form, line_forms, approve, batch_mode=batch is not None)
                 except IntegrityError:
-                    header_form.add_error(None, "An invoice with this seller tax code, symbol, and number is already approved or ready to export.")
+                    header_form.add_error(None, gettext("An invoice with this seller tax code, symbol, and number is already approved or ready to export."))
                 else:
                     if saved:
                         if batch:
-                            messages.success(request, "Invoice confirmed." if approve else "Corrections saved. Batch checks updated.")
+                            messages.success(request, gettext("Invoice confirmed.") if approve else gettext("Corrections saved. Batch checks updated."))
                             return redirect("batch", batch_id=batch.pk)
-                        messages.success(request, "Invoice approved." if approve else "Corrections saved.")
+                        messages.success(request, gettext("Invoice approved.") if approve else gettext("Corrections saved."))
                         return redirect(view, **params)
     source = document.extracted
     warnings = (batch_validation(current) if batch else invoice_warnings(current)) if current else []
@@ -257,7 +264,7 @@ def download_original(request, document_id):
     try:
         original = document.original.open("rb")
     except FileNotFoundError as error:
-        raise Http404("Original file unavailable.") from error
+        raise Http404(gettext("Original file unavailable.")) from error
     response = FileResponse(original, as_attachment=True, filename=document.filename,
                             content_type="application/octet-stream")
     response["Cache-Control"] = "private, no-store"
@@ -271,14 +278,14 @@ def export_register(request):
     documents = list(Document.objects.filter(company=company, status=Document.Status.APPROVED)
                      .order_by("invoice_date", "seller_name", "invoice_number", "id"))
     if not documents:
-        messages.info(request, "Approve an invoice before exporting.")
+        messages.info(request, gettext("Approve an invoice before exporting."))
         return redirect("register")
     workbook = workbook_for(documents)
     try:
         archive_export(workbook, company=company, actor=request.user, template_version=TEMPLATE_VERSION,
                        documents=[{"id": str(document.id), "revision": document.revision} for document in documents])
     except OSError:
-        messages.error(request, "Excel could not be saved to history. Try the download again.")
+        messages.error(request, gettext("Excel could not be saved to history. Try the download again."))
         return redirect("register")
     return excel_download(workbook, "purchase-register.xlsx")
 
@@ -309,11 +316,11 @@ def processing_history(request):
 def download_export(request, export_id):
     record = get_object_or_404(Export, pk=export_id, company=company_for(request))
     if not record.file:
-        raise Http404("The saved workbook is unavailable.")
+        raise Http404(gettext("The saved workbook is unavailable."))
     try:
         workbook = record.file.open("rb")
     except FileNotFoundError as error:
-        raise Http404("The saved workbook is unavailable.") from error
+        raise Http404(gettext("The saved workbook is unavailable.")) from error
     filename = f"invoice-batch-{record.batch_id}.xlsx" if record.batch_id else "purchase-register.xlsx"
     return excel_download(workbook, filename)
 
@@ -338,13 +345,14 @@ def reconcile_register(request):
         try:
             rows, issues, unresolved_keys, outside_period = read_register(workbook.read(), start, end)
         except InvalidRegister as error:
-            form.add_error("workbook", str(error))
+            form.add_error("workbook", gettext(str(error)))
         else:
             documents = list(Document.objects.filter(
                 company=company, status__in=EXPORTABLE_STATUSES, invoice_date__range=(start, end)
             )[:MAX_WORKBOOK_ROWS + 1])
             if len(documents) > MAX_WORKBOOK_ROWS:
-                form.add_error("end", f"Choose a shorter period with up to {MAX_WORKBOOK_ROWS:,} workspace invoices.")
+                form.add_error("end", gettext("Choose a shorter period with up to %(count)s workspace invoices.") %
+                               {"count": f"{MAX_WORKBOOK_ROWS:,}"})
             else:
                 matched, exceptions = reconcile(documents, rows, unresolved_keys)
                 result = {"matched": matched, "exceptions": exceptions, "issues": issues,
