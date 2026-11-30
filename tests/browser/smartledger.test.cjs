@@ -1,0 +1,236 @@
+const assert = require("node:assert/strict");
+const { spawn } = require("node:child_process");
+const { randomBytes } = require("node:crypto");
+const { existsSync } = require("node:fs");
+const fs = require("node:fs/promises");
+const os = require("node:os");
+const path = require("node:path");
+const { after, before, test } = require("node:test");
+const { chromium } = require("playwright");
+
+const root = path.resolve(__dirname, "../..");
+const sampleXml = path.join(root, "samples", "example-invoice.xml");
+const samplePdf = path.join(root, "register", "static", "register", "smartledger-invoice-example.pdf");
+const venvPython = path.join(root, ".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
+const python = process.env.SMARTLEDGER_TEST_PYTHON || (existsSync(venvPython) ? venvPython : "python");
+
+let testRoot;
+let testData;
+let testServer;
+let serverClosed = false;
+let browser;
+let baseUrl;
+
+function startServer() {
+  testServer = spawn(python, ["-u", "-m", "tests.browser_server"], {
+    cwd: root,
+    env: { ...process.env, SMARTLEDGER_TEST_DATA_DIR: testData },
+    stdio: ["ignore", "pipe", "pipe"],
+    windowsHide: true,
+  });
+  return new Promise((resolve, reject) => {
+    let stdout = "";
+    let diagnostics = "";
+    const timeout = setTimeout(() => reject(new Error("Django test server startup timed out.")), 20000);
+    testServer.stdout.on("data", (chunk) => {
+      stdout = (stdout + chunk).slice(-4000);
+      const match = stdout.match(/SMARTLEDGER_TEST_URL=(http:\/\/127\.0\.0\.1:\d+)\r?\n/);
+      if (match) {
+        clearTimeout(timeout);
+        resolve(match[1]);
+      }
+    });
+    testServer.stderr.on("data", (chunk) => {
+      diagnostics = (diagnostics + chunk).slice(-4000);
+    });
+    testServer.once("error", (error) => {
+      clearTimeout(timeout);
+      reject(error);
+    });
+    testServer.once("close", (code) => {
+      serverClosed = true;
+      clearTimeout(timeout);
+      reject(new Error(`Django test server stopped (${code}). ${diagnostics}`));
+    });
+  });
+}
+
+before(async () => {
+  testRoot = await fs.realpath(os.tmpdir());
+  testData = await fs.mkdtemp(path.join(testRoot, "smartledger-e2e-"));
+  baseUrl = await startServer();
+  const channel = process.env.SMARTLEDGER_TEST_BROWSER_CHANNEL;
+  browser = await chromium.launch({ headless: true, ...(channel ? { channel } : {}) });
+}, { timeout: 35000 });
+
+after(async () => {
+  try {
+    await browser?.close();
+  } finally {
+    if (testServer?.pid && !serverClosed) {
+      await new Promise((resolve) => {
+        testServer.once("close", resolve);
+        testServer.kill();
+      });
+    }
+    if (testData) {
+      const resolved = await fs.realpath(testData);
+      if (path.dirname(resolved) !== testRoot || !path.basename(resolved).startsWith("smartledger-e2e-")) {
+        throw new Error("Refusing to remove an unexpected test data directory.");
+      }
+      await fs.rm(resolved, { recursive: true, force: true });
+    }
+  }
+});
+
+async function openPage(t, options = {}) {
+  const context = await browser.newContext({ baseURL: baseUrl, acceptDownloads: true, ...options });
+  t.after(() => context.close());
+  const page = await context.newPage();
+  page.setDefaultTimeout(7000);
+  page.setDefaultNavigationTimeout(10000);
+  return page;
+}
+
+async function register(page, prefix, invite = "") {
+  const suffix = randomBytes(5).toString("hex");
+  const username = `${prefix}-${suffix}`;
+  const password = "Browser-test-" + randomBytes(12).toString("hex");
+  await page.goto("/sign-up/");
+  await page.getByLabel("Username:", { exact: true }).fill(username);
+  await page.getByLabel("Password:", { exact: true }).fill(password);
+  await page.getByLabel("Password confirmation:", { exact: true }).fill(password);
+  if (invite) {
+    await page.getByLabel("Invitation code:", { exact: true }).fill(invite);
+  } else {
+    await page.getByLabel("New company name:", { exact: true }).fill(`Workspace ${suffix}`);
+  }
+  await page.getByRole("button", { name: "Create account", exact: true }).click();
+  await page.getByRole("heading", { name: "Supplier invoices", exact: true }).waitFor();
+  return { username, password };
+}
+
+async function upload(page, files) {
+  await page.getByRole("link", { name: "Overview", exact: true }).click();
+  await page.locator('input[type="file"][name="files"]').setInputFiles(files);
+  await page.getByRole("button", { name: "Process files", exact: true }).click();
+  await page.getByRole("heading", { name: "Batch results", exact: true }).waitFor();
+}
+
+async function download(page, control) {
+  const [file] = await Promise.all([page.waitForEvent("download", { timeout: 7000 }), control.click()]);
+  return { name: file.suggestedFilename(), bytes: await fs.readFile(await file.path()) };
+}
+
+test("register, sign in, upload XML/PDF/XLSX, and reload the same workbook from History", { timeout: 45000 }, async (t) => {
+  const page = await openPage(t);
+  const { username, password } = await register(page, "accountant");
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await page.getByLabel("Username:", { exact: true }).fill(username);
+  await page.getByLabel("Password:", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+
+  const sample = await download(page, page.getByRole("link", { name: "Download a PDF example", exact: true }));
+  assert.deepEqual(sample.bytes, await fs.readFile(samplePdf));
+  await upload(page, [sampleXml, samplePdf, path.join(testData, "example-invoice.xlsx")]);
+  await page.getByText("495000", { exact: true }).waitFor();
+  await page.getByRole("link", { name: "example-invoice.xml", exact: true }).click();
+  const original = await download(page, page.getByRole("link", { name: "Download original", exact: true }));
+  assert.deepEqual(original.bytes, await fs.readFile(sampleXml));
+  await page.getByRole("link", { name: "Batch results", exact: false }).click();
+  await page.getByRole("link", { name: "View calculations", exact: true }).click();
+  await page.getByRole("heading", { name: "Calculations and export", exact: true }).waitFor();
+
+  const workbook = await download(page, page.getByRole("button", { name: "Download Excel", exact: true }));
+  assert.match(workbook.name, /^invoice-batch-.+\.xlsx$/);
+  assert.equal(workbook.bytes.subarray(0, 2).toString("ascii"), "PK");
+  await page.getByRole("link", { name: "History", exact: true }).click();
+  const archived = await download(page, page.getByRole("link", { name: "Download Excel", exact: true }));
+  assert.deepEqual(archived.bytes, workbook.bytes);
+});
+
+test("show duplicate and invalid files, and require confirmation for a partial download", { timeout: 30000 }, async (t) => {
+  const page = await openPage(t);
+  await register(page, "partial");
+  const bytes = await fs.readFile(sampleXml);
+  await upload(page, [
+    { name: "accepted.xml", mimeType: "application/xml", buffer: bytes },
+    { name: "repeat.xml", mimeType: "application/xml", buffer: bytes },
+    { name: "broken.xml", mimeType: "application/xml", buffer: Buffer.from("<HDon>") },
+  ]);
+  await page.getByText("The same file appears earlier in this batch.", { exact: true }).waitFor();
+  await page.getByText("The file could not be read as a safe XML document.", { exact: true }).waitFor();
+  const confirm = page.getByRole("checkbox", { name: /Export only the 1 ready invoice/ });
+  assert.equal(await confirm.isChecked(), false);
+  assert.equal(await confirm.evaluate((input) => input.validity.valueMissing), true);
+  await confirm.check();
+  const workbook = await download(page, page.getByRole("button", { name: "Download partial Excel" }));
+  assert.equal(workbook.bytes.subarray(0, 2).toString("ascii"), "PK");
+});
+
+test("filter stored invoices, apply calculation settings, and reconcile a different register", { timeout: 35000 }, async (t) => {
+  const page = await openPage(t);
+  await register(page, "reconcile");
+  await page.getByRole("link", { name: "Settings", exact: true }).click();
+  await page.getByRole("checkbox", { name: "Break down totals by supplier within each currency" }).check();
+  await page.getByRole("checkbox", { name: "Include source subtotals and tax totals" }).check();
+  await page.getByRole("button", { name: "Save calculation settings", exact: true }).click();
+  await page.getByText("Calculation settings saved.", { exact: true }).waitFor();
+  await upload(page, [sampleXml]);
+  await page.getByText("Source subtotal 100000", { exact: true }).waitFor();
+  await page.getByText("Source tax 10000", { exact: true }).waitFor();
+
+  await page.getByRole("link", { name: "Documents", exact: true }).click();
+  await page.getByRole("searchbox", { name: "Search", exact: true }).fill("no-such-invoice");
+  await page.getByRole("button", { name: "Filter", exact: true }).click();
+  await page.getByText("No documents match these filters.", { exact: true }).waitFor();
+
+  await page.getByRole("link", { name: "Reconcile", exact: true }).click();
+  await page.getByLabel(/Invoice date from/).fill("2026-11-01");
+  await page.getByLabel(/Invoice date to/).fill("2026-11-30");
+  await page.locator('input[name="workbook"]').setInputFiles(path.join(testData, "example-invoice.xlsx"));
+  await page.getByRole("button", { name: "Compare registers", exact: true }).click();
+  await page.getByText("Missing from workspace invoices", { exact: true }).waitFor();
+  await page.getByText("Missing from workbook", { exact: true }).waitFor();
+});
+
+test("enforce invitations, viewer permissions, and separation between workspaces", { timeout: 45000 }, async (t) => {
+  const owner = await openPage(t);
+  await register(owner, "owner");
+  await upload(owner, [sampleXml]);
+  const ownerBatch = new URL(owner.url()).pathname;
+  await owner.getByRole("link", { name: "People", exact: true }).click();
+  await owner.getByLabel("Role:", { exact: true }).selectOption("viewer");
+  await owner.getByRole("button", { name: "Generate invitation", exact: true }).click();
+  const code = await owner.getByRole("status").locator("code").textContent();
+  assert.ok(code);
+
+  const viewer = await openPage(t);
+  const member = await register(viewer, "viewer", code);
+  assert.equal(await viewer.getByRole("button", { name: "Process files" }).count(), 0);
+  assert.equal((await viewer.goto(ownerBatch)).status(), 200);
+  assert.equal(await viewer.getByRole("button", { name: "Download Excel", exact: true }).count(), 0);
+  assert.equal((await viewer.goto("/people/")).status(), 403);
+
+  const outsider = await openPage(t);
+  await register(outsider, "outsider");
+  assert.equal((await outsider.goto(ownerBatch)).status(), 404);
+
+  await owner.goto("/people/");
+  const role = owner.getByRole("row").filter({ hasText: member.username });
+  await role.getByLabel(`Role for ${member.username}`).selectOption("processor");
+  await role.getByRole("button", { name: "Save role" }).click();
+  await owner.getByText("Role updated.", { exact: true }).waitFor();
+  await viewer.goto("/");
+  await viewer.getByRole("button", { name: "Process files", exact: true }).waitFor();
+});
+
+test("keep the main controls usable at a 390-pixel mobile viewport", { timeout: 25000 }, async (t) => {
+  const page = await openPage(t, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await register(page, "mobile");
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+  await page.getByRole("link", { name: "Documents", exact: true }).click();
+  await page.getByRole("heading", { name: "Invoice files", exact: true }).waitFor();
+  assert.equal(await page.getByRole("link", { name: "Documents", exact: true }).getAttribute("aria-current"), "page");
+  await page.getByRole("button", { name: "Process files", exact: true }).waitFor();
+});

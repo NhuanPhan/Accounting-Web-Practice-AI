@@ -1,23 +1,26 @@
+from datetime import timedelta
+from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase, override_settings
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 from openpyxl import Workbook, load_workbook
 from pypdf import PdfWriter
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
 from .invoices import HEADER_LABELS, LINE_LABELS
-from .models import Company, Document, Export, Membership, Review, UploadBatch
+from .models import Company, Document, Export, Invitation, Membership, Review, UploadBatch
 
 SAMPLE = (Path(__file__).resolve().parent.parent / "samples" / "example-invoice.xml").read_bytes()
 
 
-def sample_pdf():
-    text = [
+def sample_pdf(text=None):
+    text = text if text is not None else [
         "Invoice number: 0000456", "Invoice symbol: C26DEMO", "Invoice date: 2026-11-25",
         "Seller tax code: 0000000001", "Seller name: Demo Supplier", "Currency: VND",
         "Subtotal: 100000", "Tax amount: 10000", "Total: 110000",
@@ -266,6 +269,102 @@ class RegisterTests(TestCase):
         self.assertEqual(sheet.column_dimensions["B"].number_format, "@")
         response = self.client.generic("POST", reverse("import-batch"), b"", CONTENT_LENGTH=str(43 * 1024 * 1024))
         self.assertEqual(response.status_code, 413)
+
+    def test_password_change_validates_the_current_password_and_keeps_the_session(self):
+        new_password = "new-test-password-2026"
+        data = {"action": "password", "old_password": "incorrect",
+                "new_password1": new_password, "new_password2": new_password}
+        invalid = self.client.post(reverse("profile"), data)
+        self.assertIn("old_password", invalid.context["password"].errors)
+        data["old_password"] = "example-test-password"
+        changed = self.client.post(reverse("profile"), data, follow=True)
+        self.assertContains(changed, "Password updated.")
+        self.assertEqual(self.client.get(reverse("history")).status_code, 200)
+        self.client.logout()
+        self.assertFalse(self.client.login(username=self.user.username, password=data["old_password"]))
+        self.assertTrue(self.client.login(username=self.user.username, password=new_password))
+
+    def test_batch_upload_post_requires_csrf(self):
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.user)
+        rejected = client.post(reverse("import-batch"), {"files": [SimpleUploadedFile("example.xml", SAMPLE)]})
+        self.assertEqual(rejected.status_code, 403)
+        self.assertFalse(UploadBatch.objects.exists())
+        client.get(reverse("register"))
+        accepted = client.post(
+            reverse("import-batch"), {"files": [SimpleUploadedFile("example.xml", SAMPLE)]},
+            HTTP_X_CSRFTOKEN=client.cookies["csrftoken"].value,
+        )
+        self.assertEqual(accepted.status_code, 302)
+        self.assertEqual(UploadBatch.objects.count(), 1)
+
+    def test_document_filters_combine_search_status_and_inclusive_dates(self):
+        later = SAMPLE.replace(b"0000123", b"0000124").replace(b"2026-11-25", b"2026-11-26")
+        self.upload_batch(("vendor-first.xml", SAMPLE), ("vendor-later.xml", later), ("bad.xml", b"<HDon>"))
+        result = self.client.get(reverse("documents"), {
+            "q": "vendor", "status": "ready", "from": "2026-11-25", "to": "2026-11-25",
+        })
+        self.assertEqual([doc.filename for doc in result.context["page"]], ["vendor-first.xml"])
+        self.assertContains(self.client.get(reverse("documents"), {"from": "wrong-date"}), "Enter filter dates")
+
+    def test_expired_invitation_does_not_create_a_user(self):
+        invite = "synthetic-expired-invitation"
+        expired = Invitation.objects.create(
+            company=self.company, role=Membership.Role.VIEWER,
+            code_hash=sha256(invite.encode()).hexdigest(), expires_at=timezone.now() - timedelta(seconds=1),
+        )
+        self.client.logout()
+        response = self.client.post(reverse("sign-up"), {
+            "username": "expired-invite-user", "password1": "example-test-password",
+            "password2": "example-test-password", "invite": invite,
+        })
+        self.assertContains(response, "invitation is unavailable or has expired")
+        self.assertFalse(get_user_model().objects.filter(username="expired-invite-user").exists())
+        expired.refresh_from_db()
+        self.assertIsNone(expired.used_at)
+
+    def test_viewer_can_download_existing_export_but_cannot_create_or_edit(self):
+        _, batch = self.upload_batch(("invoice.xml", SAMPLE))
+        response = self.client.post(reverse("batch-export", args=[batch.pk]))
+        original_export = b"".join(response.streaming_content)
+        export = Export.objects.get(batch=batch)
+        invoice = Document.objects.get()
+        membership = self.reviewer.membership
+        membership.role = Membership.Role.VIEWER
+        membership.save(update_fields=["role"])
+        self.client.force_login(self.reviewer)
+        saved = self.client.get(reverse("download-export", args=[export.pk]))
+        self.assertEqual(b"".join(saved.streaming_content), original_export)
+        self.assertEqual(self.client.post(reverse("batch-export", args=[batch.pk])).status_code, 403)
+        self.assertEqual(self.client.post(reverse("batch-review", args=[batch.pk, invoice.pk])).status_code, 403)
+        self.assertEqual(self.client.post(reverse("calculation-settings")).status_code, 403)
+        self.assertEqual(Export.objects.count(), 1)
+
+    def test_quote_and_multi_invoice_workbook_report_clear_import_errors(self):
+        quote = sample_pdf(["Service quotation", "Scope: Delivery", "Price: 125000"])
+        workbook = load_workbook(BytesIO(sample_xlsx()))
+        sheet = workbook["Invoices"]
+        second = [cell.value for cell in sheet[2]]
+        second[0] = "0000790"
+        sheet.append(second)
+        output = BytesIO()
+        workbook.save(output)
+        response, batch = self.upload_batch(("quote.pdf", quote), ("multiple.xlsx", output.getvalue()))
+        self.assertEqual((response.context["included_count"], response.context["excluded_count"]), (0, 2))
+        self.assertContains(response, "Use a text-based invoice matching the PDF example")
+        self.assertContains(response, "Use one invoice per workbook")
+        rejected = self.client.post(reverse("batch-export", args=[batch.pk]), {"allow_partial": "yes"}, follow=True)
+        self.assertContains(rejected, "There are no exportable invoices in this batch.")
+        self.assertFalse(Export.objects.exists())
+
+    def test_missing_source_tax_stays_blank_in_grouped_export(self):
+        self.company.include_source_tax = True
+        self.company.save(update_fields=["include_source_tax"])
+        without_tax = SAMPLE.replace(b"0000123", b"0000124").replace(b"<TgTThue>10000</TgTThue>", b"")
+        _, batch = self.upload_batch(("normal.xml", SAMPLE), ("tax-blank.xml", without_tax))
+        response = self.client.post(reverse("batch-export", args=[batch.pk]))
+        output = load_workbook(BytesIO(b"".join(response.streaming_content)))
+        self.assertEqual(list(output["Summary"].values)[1], ("VND", 2, 220000, 200000, None))
 
     def test_import_review_and_export(self):
         self.upload(("original.xml", SAMPLE))

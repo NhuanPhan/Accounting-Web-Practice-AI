@@ -22,7 +22,7 @@ The script installs dependencies in `.venv`, applies database migrations and sta
 4. Open **History** to open a batch again or download the exact saved workbook.
 5. In **Settings**, the owner can group the summary by supplier and include source subtotal and tax amounts. **People** creates single-use invitations for processors or viewers and changes their roles.
 
-Run the tests with `.\.venv\Scripts\python.exe manage.py test` on Windows or `python manage.py test` in an activated virtual environment.
+Run the Django tests with `.\run-tests.ps1`. The [test automation guide](docs/TEST_AUTOMATION.md) covers the optional Playwright browser suite and its isolated setup.
 
 ## Supported invoice files
 
