@@ -1,5 +1,6 @@
 from datetime import date
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -11,7 +12,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.translation import gettext
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET, require_POST, require_http_methods
+from django.views.decorators.http import require_GET, require_POST, require_http_methods, require_safe
 
 from .forms import HeaderForm, LineFormSet, ReconciliationForm
 from .invoices import HEADER_LABELS, LINE_LABELS, MAX_BATCH_FILES, MAX_FILE_BYTES, batch_validation, invoice_warnings
@@ -35,6 +36,15 @@ def company_for(request, write=False, owner=False):
 @require_GET
 def utilities(request):
     return render(request, "register/utilities.html", {"company": company_for(request)})
+
+
+@require_safe
+def download_invoice_example(request):
+    sample = settings.BASE_DIR / "samples" / "example-invoice.xml"
+    try:
+        return FileResponse(sample.open("rb"), as_attachment=True, filename=sample.name, content_type="application/xml")
+    except FileNotFoundError as error:
+        raise Http404 from error
 
 
 @login_required

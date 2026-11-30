@@ -13,6 +13,7 @@ urlpatterns = [
     path("profile/", accounts.profile, name="profile"),
     path("utilities/", views.utilities, name="utilities"),
     path("language/", set_language, name="set_language"),
+    path("samples/example-invoice.xml", views.download_invoice_example, name="invoice-example"),
     path("settings/calculations/", accounts.calculation_settings, name="calculation-settings"),
     path("people/", accounts.people, name="people"),
     path("people/<int:member_id>/role/", accounts.change_role, name="change-role"),

@@ -204,14 +204,23 @@ msgstr "Tải PDF mẫu"
 msgid "Download a supported PDF example"
 msgstr "Tải PDF mẫu được hỗ trợ"
 
+msgid "Download an XML example"
+msgstr "Tải XML mẫu"
+
 msgid "Download original"
 msgstr "Tải tệp gốc"
 
 msgid "Download partial Excel"
 msgstr "Tải Excel một phần"
 
+msgid "Download the reconciliation template"
+msgstr "Tải mẫu đối chiếu"
+
 msgid "Duplicate workbook entries"
 msgstr "Trùng hóa đơn trong tệp Excel"
+
+msgid "Electronic invoice PDF"
+msgstr "PDF hóa đơn điện tử"
 
 msgid "Enter a company name or an invitation code."
 msgstr "Nhập tên công ty hoặc mã mời."
@@ -463,8 +472,8 @@ msgstr "Không trích xuất được dòng hàng hóa, dịch vụ."
 msgid "Note"
 msgstr "Ghi chú"
 
-msgid "On Overview, select or drop up to 20 invoice files, each up to 2 MB. Use the XML when available, a supported text-based PDF, or the SmartLedger XLSX template. Put one invoice in each file. Select Process files to read and check the batch."
-msgstr "Trong Tổng quan, chọn hoặc kéo thả tối đa 20 tệp hóa đơn, không quá 2 MB mỗi tệp. Ưu tiên XML nếu có, hoặc dùng PDF có văn bản với bố cục được hỗ trợ hay mẫu XLSX của SmartLedger. Mỗi tệp chứa một hóa đơn. Chọn Xử lý tệp để đọc và kiểm tra lô."
+msgid "On Overview, select or drop up to 20 files, each up to 2 MB. Select Process files to read and check the batch."
+msgstr "Trong Tổng quan, chọn hoặc kéo thả tối đa 20 tệp, không quá 2 MB mỗi tệp. Chọn Xử lý tệp để đọc và kiểm tra lô."
 
 msgid "One invoice per file · 20 files max · 2 MB each"
 msgstr "Một hóa đơn mỗi tệp · Tối đa 20 tệp · 2 MB mỗi tệp"
@@ -483,6 +492,9 @@ msgstr "Mở hóa đơn và lưu để kiểm tra lại."
 
 msgid "Original file unavailable."
 msgstr "Tệp gốc không khả dụng."
+
+msgid "Original invoice XML"
+msgstr "XML gốc của hóa đơn"
 
 msgid "Overview"
 msgstr "Tổng quan"
@@ -736,6 +748,9 @@ msgstr "Tải hóa đơn lên"
 msgid "Upload progress"
 msgstr "Tiến độ tải lên"
 
+msgid "Upload the original XML directly if its structure is supported. Each XML file should contain one invoice."
+msgstr "Tải trực tiếp XML gốc nếu cấu trúc được hỗ trợ. Mỗi tệp XML chứa một hóa đơn."
+
 msgid "Uploaded"
 msgstr "Đã tải lên"
 
@@ -754,6 +769,9 @@ msgstr "Đang tải tệp lên…"
 msgid "Use a PDF with one to five pages."
 msgstr "Dùng tệp PDF từ một đến năm trang."
 
+msgid "Use a text-based PDF with a layout like the example. Scanned PDFs are not supported yet."
+msgstr "Dùng PDF có văn bản và bố cục tương thích với mẫu. SmartLedger hiện chưa đọc được PDF scan."
+
 msgid "Use a text-based invoice matching the PDF example, or upload the original invoice XML."
 msgstr "Dùng hóa đơn PDF có văn bản, theo bố cục của PDF mẫu, hoặc tải tệp XML gốc."
 
@@ -771,6 +789,9 @@ msgstr "Dùng trang tính Invoices hoặc trang tính đầu tiên. Giữ mã s�
 
 msgid "Use the column names in the invoice template."
 msgstr "Dùng tên cột trong mẫu hóa đơn."
+
+msgid "Use the invoice template for one invoice per file. To compare a list with invoices already in SmartLedger, put the list into the reconciliation template."
+msgstr "Dùng mẫu nhập hóa đơn nếu mỗi tệp có một hóa đơn. Với bảng kê nhiều hóa đơn, đưa dữ liệu vào mẫu Đối chiếu để so sánh với các hóa đơn đã có trong SmartLedger."
 
 msgid "Use your company workspace account."
 msgstr "Đăng nhập bằng tài khoản của công ty bạn."
@@ -813,6 +834,9 @@ msgstr "Hóa đơn trong hệ thống"
 
 msgid "Workspace members"
 msgstr "Thành viên công ty"
+
+msgid "XLSX from a tax or public services portal"
+msgstr "XLSX từ cổng thuế hoặc dịch vụ công"
 
 msgid "XML version %(version)s"
 msgstr "Phiên bản XML %(version)s"

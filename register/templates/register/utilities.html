@@ -12,10 +12,27 @@
   <h2 id="guide-title">{% translate "User guide" %}</h2>
   <ol class="guide-steps">
     <li><h3>{% translate "Upload invoices" %}</h3>
-      <p>{% translate "On Overview, select or drop up to 20 invoice files, each up to 2 MB. Use the XML when available, a supported text-based PDF, or the SmartLedger XLSX template. Put one invoice in each file. Select Process files to read and check the batch." %}</p>
+      <p>{% translate "On Overview, select or drop up to 20 files, each up to 2 MB. Select Process files to read and check the batch." %}</p>
+      <dl class="field-grid">
+        <div>
+          <dt>{% translate "Original invoice XML" %}</dt>
+          <dd>{% translate "Upload the original XML directly if its structure is supported. Each XML file should contain one invoice." %}</dd>
+        </div>
+        <div>
+          <dt>{% translate "Electronic invoice PDF" %}</dt>
+          <dd>{% translate "Use a text-based PDF with a layout like the example. Scanned PDFs are not supported yet." %}</dd>
+        </div>
+        <div>
+          <dt>{% translate "XLSX from a tax or public services portal" %}</dt>
+          <dd>{% translate "Use the invoice template for one invoice per file. To compare a list with invoices already in SmartLedger, put the list into the reconciliation template." %}
+            {% if request.user.membership.can_process %}<a href="{% url 'reconcile-template' %}">{% translate "Download the reconciliation template" %}</a>{% endif %}
+          </dd>
+        </div>
+      </dl>
       {% if request.user.membership.can_process %}
       <div class="actions">
         <a href="{% url 'register' %}">{% translate "Go to Overview" %}</a>
+        <a href="{% url 'invoice-example' %}">{% translate "Download an XML example" %}</a>
         <a href="{% url 'invoice-template' %}">{% translate "Excel template" %}</a>
         <a href="{% static 'register/smartledger-invoice-example.pdf' %}" download>{% translate "Download a PDF example" %}</a>
       </div>

@@ -299,16 +299,21 @@ browserTest("open the user guide and switch SmartLedger between English and Viet
   await page.getByLabel("Interface language").selectOption("vi");
   await page.getByRole("button", { name: "Apply language", exact: true }).click();
   await page.getByRole("heading", { name: "Hướng dẫn sử dụng", exact: true }).waitFor();
+  await page.getByText("XLSX từ cổng thuế hoặc dịch vụ công", { exact: true }).waitFor();
   await page.getByRole("navigation").getByRole("link", { name: "Lịch sử", exact: true }).waitFor();
   assert.equal(await page.locator("html").getAttribute("lang"), "vi");
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
   await captureEvidence(page, "07-vietnamese-utilities");
 
+  const xml = await download(page, page.getByRole("link", { name: "Tải XML mẫu", exact: true }));
+  assert.equal(xml.name, "example-invoice.xml");
+  assert.deepEqual(xml.bytes, await fs.readFile(sampleXml));
   await page.getByRole("link", { name: "Mở Tổng quan", exact: true }).click();
-  await page.locator("#files").setInputFiles(sampleXml);
+  await page.locator("#files").setInputFiles({ name: xml.name, mimeType: "application/xml", buffer: xml.bytes });
   await page.getByText("1 tệp đã chọn", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Xử lý tệp", exact: true }).click();
   await page.getByRole("heading", { name: "Kết quả lô", exact: true }).waitFor();
+  await page.getByText("110000", { exact: true }).waitFor();
   await page.getByRole("link", { name: "Tiện ích", exact: true }).click();
   assert.equal(await page.getByLabel("Ngôn ngữ giao diện").inputValue(), "vi");
   await page.getByLabel("Ngôn ngữ giao diện").selectOption("en");

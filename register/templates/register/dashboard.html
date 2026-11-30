@@ -37,6 +37,7 @@
     <div class="upload-footer">
       <p>{% translate "XML, supported PDF invoice layouts, or XLSX" %}<br>
         <small>{% translate "One invoice per file · 20 files max · 2 MB each" %}</small><br>
+        <a class="utility-link" href="{% url 'invoice-example' %}">{% translate "Download an XML example" %} <span aria-hidden="true">↓</span></a><br>
         <a class="utility-link" href="{% static 'register/smartledger-invoice-example.pdf' %}" download>{% translate "Download a PDF example" %} <span aria-hidden="true">↓</span></a>
       </p>
       <button class="button primary" type="submit">{% translate "Process files" %} <span aria-hidden="true">→</span></button>
