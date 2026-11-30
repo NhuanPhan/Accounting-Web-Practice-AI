@@ -1,0 +1,65 @@
+{% extends 'register/base.html' %}
+{% block content %}
+<div class="page-heading">
+  <div><h1>Supplier invoices</h1><p>Import invoice XML, review the details, and export your approved register.</p></div>
+  <form method="post" action="{% url 'export' %}">{% csrf_token %}
+    <button class="button outline" type="submit" {% if not approved_count %}disabled{% endif %}>Export approved to Excel</button>
+  </form>
+</div>
+
+<div class="metrics" aria-label="Document counts">
+  <div><span>Needs review</span><strong>{{ review_count }}</strong></div>
+  <div><span>Approved</span><strong>{{ approved_count }}</strong></div>
+  <div><span>Import errors</span><strong>{{ failed_count }}</strong></div>
+</div>
+
+<section class="card upload" aria-labelledby="upload-title">
+  <div><h2 id="upload-title">Import XML invoices</h2><p>Upload up to 20 files. Each file can be up to 2 MB.</p></div>
+  <form action="{% url 'import' %}" method="post" enctype="multipart/form-data" class="upload-form">
+    {% csrf_token %}
+    <label class="dropzone" for="files">
+      <span class="drop-icon" aria-hidden="true">↑</span>
+      <span><strong>Choose XML files</strong><span class="drop-hint"> or drop them here</span></span>
+      <input id="files" type="file" name="files" accept=".xml,application/xml,text/xml" multiple required>
+      <span class="selection" aria-live="polite"></span>
+    </label>
+    <button class="button primary" type="submit">Import files</button>
+  </form>
+</section>
+
+<section class="card document-card" aria-labelledby="document-title">
+  <h2 id="document-title">Documents</h2>
+  <form method="get" class="filters">
+    <label>Search<input name="q" type="search" value="{{ query }}" placeholder="Supplier, invoice number, or file"></label>
+    <label>Status<select name="status"><option value="">All statuses</option>
+      {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></label>
+    <label>Invoice date from<input name="from" type="date" value="{{ date_from }}"></label>
+    <label>Invoice date to<input name="to" type="date" value="{{ date_to }}"></label>
+    <button type="submit" class="button outline">Filter</button>
+  </form>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th scope="col">File</th><th scope="col">Invoice</th><th scope="col">Supplier</th><th scope="col">Invoice date</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+      {% for item in page %}
+      <tr>
+        <td><a href="{% url 'review' item.id %}">{{ item.filename }}</a></td>
+        <td>{{ item.invoice_number|default:'—' }}{% if item.invoice_symbol %}<small>{{ item.invoice_symbol }}</small>{% endif %}</td>
+        <td>{{ item.seller_name|default:'—' }}</td>
+        <td>{{ item.invoice_date|date:'Y-m-d'|default:'—' }}</td>
+        <td><span class="status {{ item.status }}">{{ item.get_status_display }}</span></td>
+      </tr>
+      {% empty %}<tr><td colspan="5" class="empty">{% if filters %}No documents match these filters.{% else %}Uploaded invoices will appear here.{% endif %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page.has_other_pages %}
+  <nav class="pagination" aria-label="Document pages">
+    {% if page.has_previous %}<a href="?{{ filters }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}
+    <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a href="?{{ filters }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}

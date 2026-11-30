@@ -1,0 +1,6 @@
+{% if rows %}
+<div class="table-scroll"><table>
+  <thead><tr>{% for label in line_labels %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in rows %}<tr>{% for value in row %}<td>{{ value|default:'—' }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table></div>
+{% endif %}

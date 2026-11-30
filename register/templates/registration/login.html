@@ -1,0 +1,13 @@
+{% extends 'register/base.html' %}
+{% block title %}Sign in · Purchase register{% endblock %}
+{% block main_class %} login-main{% endblock %}
+{% block content %}
+<section class="card login-card">
+  <h1>Sign in</h1>
+  <p>Use your company workspace account.</p>
+  <form method="post">{% csrf_token %}{{ form.as_p }}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <button class="button primary" type="submit">Sign in</button>
+  </form>
+</section>
+{% endblock %}

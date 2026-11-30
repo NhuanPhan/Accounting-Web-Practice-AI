@@ -1,0 +1,7 @@
+.venv/
+.vendor/
+.local-data/
+.env
+__pycache__/
+*.py[cod]
+*.sqlite3
