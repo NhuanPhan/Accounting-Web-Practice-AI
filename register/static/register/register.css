@@ -80,6 +80,8 @@ td small { display: block; margin-top: .18rem; }
 .history li { padding-block: .5rem; border-top: 1px solid var(--line); }
 .history small { display: inline-block; margin-inline-start: .5rem; }
 .form-hint { font-size: .82rem; margin-top: .3rem; }
+.results-heading { font-size: 1.25rem; }
+.results-context { margin-bottom: .8rem; }
 .login-main { max-width: 435px; margin-top: 2.5rem; }
 .login-card { padding: 1.7rem; }
 .login-card form p { margin-block: 1rem; }

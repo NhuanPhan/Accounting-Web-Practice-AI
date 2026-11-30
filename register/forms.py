@@ -1,7 +1,8 @@
 from django import forms
 from django.forms import formset_factory
 
-from .invoices import HEADER_LABELS, HEADER_LIMITS, LINE_LABELS, MAX_LINES, REQUIRED_HEADER, decimal_text
+from .invoices import (HEADER_LABELS, HEADER_LIMITS, LINE_LABELS, MAX_FILE_BYTES, MAX_LINES,
+                       REQUIRED_HEADER, decimal_text)
 
 
 class ExactNumberField(forms.CharField):
@@ -63,3 +64,25 @@ class LineForm(forms.Form):
 
 
 LineFormSet = formset_factory(LineForm, extra=0, max_num=MAX_LINES, validate_max=True, absolute_max=MAX_LINES)
+
+
+class ReconciliationForm(forms.Form):
+    start = forms.DateField(label="Invoice date from", input_formats=["%Y-%m-%d"],
+                            widget=forms.DateInput(attrs={"type": "date"}))
+    end = forms.DateField(label="Invoice date to", input_formats=["%Y-%m-%d"],
+                          widget=forms.DateInput(attrs={"type": "date"}))
+    workbook = forms.FileField(label="External purchase register", widget=forms.ClearableFileInput(
+        attrs={"accept": ".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}))
+
+    def clean_workbook(self):
+        workbook = self.cleaned_data["workbook"]
+        if not workbook.name.lower().endswith(".xlsx") or workbook.size > MAX_FILE_BYTES:
+            raise forms.ValidationError("Choose an .xlsx workbook no larger than 2 MB.")
+        return workbook
+
+    def clean(self):
+        values = super().clean()
+        start, end = values.get("start"), values.get("end")
+        if start and end and start > end:
+            self.add_error("end", "Choose an end date on or after the start date.")
+        return values

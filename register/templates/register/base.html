@@ -14,6 +14,7 @@
       <a href="{% url 'register' %}" class="brand">Purchase register</a>
       {% if company %}
       <div class="account">
+        <a class="text-button" href="{% url 'reconcile' %}">Reconcile</a>
         <span>{{ company.name }}</span>
         <form method="post" action="{% url 'logout' %}">
           {% csrf_token %}<button class="text-button" type="submit">Sign out</button>

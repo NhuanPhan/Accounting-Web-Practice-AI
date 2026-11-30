@@ -13,4 +13,6 @@ urlpatterns = [
     path("documents/<uuid:document_id>/", views.review_document, name="review"),
     path("documents/<uuid:document_id>/original/", views.download_original, name="original"),
     path("export/", views.export_register, name="export"),
+    path("reconcile/", views.reconcile_register, name="reconcile"),
+    path("reconcile/template/", views.download_reconciliation_template, name="reconcile-template"),
 ]
