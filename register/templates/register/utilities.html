@@ -10,48 +10,60 @@
 </section>
 <section class="card review-card" aria-labelledby="guide-title">
   <h2 id="guide-title">{% translate "User guide" %}</h2>
-  <ol class="guide-steps">
-    <li><h3>{% translate "Upload invoices" %}</h3>
-      <p>{% translate "On Overview, select or drop up to 20 files, each up to 2 MB. Select Process files to read and check the batch." %}</p>
-      <dl class="field-grid">
-        <div>
-          <dt>{% translate "Original invoice XML" %}</dt>
-          <dd>{% translate "Upload the original XML directly if its structure is supported. Each XML file should contain one invoice." %}</dd>
+  <div class="guide-sections">
+    <details name="user-guide">
+      <summary>{% translate "Upload invoices" %}</summary>
+      <div class="guide-content">
+        <p>{% translate "On Overview, select or drop up to 20 files, each up to 2 MB. Select Process files to read and check the batch." %}</p>
+        <dl class="field-grid">
+          <div>
+            <dt>{% translate "Original invoice XML" %}</dt>
+            <dd>{% translate "Upload the original XML directly if its structure is supported. Each XML file should contain one invoice." %}</dd>
+          </div>
+          <div>
+            <dt>{% translate "Electronic invoice PDF" %}</dt>
+            <dd>{% translate "Use a text-based PDF with a layout like the example. Scanned PDFs are not supported yet." %}</dd>
+          </div>
+          <div>
+            <dt>{% translate "XLSX from a tax or public services portal" %}</dt>
+            <dd>{% translate "Use the invoice template for one invoice per file. To compare a list with invoices already in SmartLedger, put the list into the reconciliation template." %}
+              {% if request.user.membership.can_process %}<a href="{% url 'reconcile-template' %}">{% translate "Download the reconciliation template" %}</a>{% endif %}
+            </dd>
+          </div>
+        </dl>
+        {% if request.user.membership.can_process %}
+        <div class="actions">
+          <a href="{% url 'register' %}">{% translate "Go to Overview" %}</a>
+          <a href="{% url 'invoice-example' %}">{% translate "Download an XML example" %}</a>
+          <a href="{% url 'invoice-template' %}">{% translate "Excel template" %}</a>
+          <a href="{% static 'register/smartledger-invoice-example.pdf' %}" download>{% translate "Download a PDF example" %}</a>
         </div>
-        <div>
-          <dt>{% translate "Electronic invoice PDF" %}</dt>
-          <dd>{% translate "Use a text-based PDF with a layout like the example. Scanned PDFs are not supported yet." %}</dd>
-        </div>
-        <div>
-          <dt>{% translate "XLSX from a tax or public services portal" %}</dt>
-          <dd>{% translate "Use the invoice template for one invoice per file. To compare a list with invoices already in SmartLedger, put the list into the reconciliation template." %}
-            {% if request.user.membership.can_process %}<a href="{% url 'reconcile-template' %}">{% translate "Download the reconciliation template" %}</a>{% endif %}
-          </dd>
-        </div>
-      </dl>
-      {% if request.user.membership.can_process %}
-      <div class="actions">
-        <a href="{% url 'register' %}">{% translate "Go to Overview" %}</a>
-        <a href="{% url 'invoice-example' %}">{% translate "Download an XML example" %}</a>
-        <a href="{% url 'invoice-template' %}">{% translate "Excel template" %}</a>
-        <a href="{% static 'register/smartledger-invoice-example.pdf' %}" download>{% translate "Download a PDF example" %}</a>
+        {% endif %}
       </div>
-      {% endif %}
-    </li>
-    <li><h3>{% translate "Review and correct" %}</h3>
-      <p>{% translate "In Batch results, open flagged files and compare the extracted values with the original. Save corrections with a note. Resolve warnings and duplicate entries before including an invoice in the export." %}</p>
-    </li>
-    <li><h3>{% translate "Check totals and export Excel" %}</h3>
-      <p>{% translate "Open View calculations to check totals by currency. Select Download Excel to save the workbook. For a partial export, review the excluded files and confirm that only ready invoices should be exported." %}</p>
-    </li>
-    <li><h3>{% translate "Find results in History" %}</h3>
-      <p>{% translate "Open History to revisit uploaded batches and download saved Excel exports. Use Documents to search invoices or open the original files." %}</p>
-      <div class="actions">
-        <a href="{% url 'history' %}">{% translate "View history" %}</a>
-        <a href="{% url 'documents' %}">{% translate "Documents" %}</a>
+    </details>
+    <details name="user-guide">
+      <summary>{% translate "Review and correct" %}</summary>
+      <div class="guide-content">
+        <p>{% translate "In Batch results, open flagged files and compare the extracted values with the original. Save corrections with a note. Resolve warnings and duplicate entries before including an invoice in the export." %}</p>
       </div>
-    </li>
-  </ol>
+    </details>
+    <details name="user-guide">
+      <summary>{% translate "Check totals and export Excel" %}</summary>
+      <div class="guide-content">
+        <p>{% translate "Open View calculations to check totals by currency. Select Download Excel to save the workbook. For a partial export, review the excluded files and confirm that only ready invoices should be exported." %}</p>
+      </div>
+    </details>
+    <details name="user-guide">
+      <summary>{% translate "Find results in History" %}</summary>
+      <div class="guide-content">
+        <p>{% translate "Open History to revisit uploaded batches and download saved Excel exports. Use Documents to search invoices or open the original files." %}</p>
+        <div class="actions">
+          <a href="{% url 'history' %}">{% translate "View history" %}</a>
+          <a href="{% url 'documents' %}">{% translate "Documents" %}</a>
+        </div>
+      </div>
+    </details>
+  </div>
   {% if not request.user.membership.can_process %}
   <p class="notice">{% translate "Your viewer role lets you open records and download existing files. A processor or owner can upload, correct and export invoices." %}</p>
   {% endif %}

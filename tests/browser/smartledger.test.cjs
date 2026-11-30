@@ -299,13 +299,34 @@ browserTest("open the user guide and switch SmartLedger between English and Viet
   await page.getByLabel("Interface language").selectOption("vi");
   await page.getByRole("button", { name: "Apply language", exact: true }).click();
   await page.getByRole("heading", { name: "Hướng dẫn sử dụng", exact: true }).waitFor();
-  await page.getByText("XLSX từ cổng thuế hoặc dịch vụ công", { exact: true }).waitFor();
   await page.getByRole("navigation").getByRole("link", { name: "Lịch sử", exact: true }).waitFor();
   assert.equal(await page.locator("html").getAttribute("lang"), "vi");
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
-  await captureEvidence(page, "07-vietnamese-utilities");
 
-  const xml = await download(page, page.getByRole("link", { name: "Tải XML mẫu", exact: true }));
+  const guide = page.getByRole("region", { name: "Hướng dẫn sử dụng", exact: true });
+  const openSections = guide.locator("details[open]");
+  const uploadSection = guide.locator("summary").filter({ hasText: /^Tải hóa đơn lên$/ });
+  const historySection = guide.locator("summary").filter({ hasText: /^Tìm lại kết quả trong Lịch sử$/ });
+  const xmlLink = guide.getByRole("link", { name: "Tải XML mẫu", exact: true });
+  assert.equal(await guide.locator("summary").count(), 4);
+  assert.equal(await openSections.count(), 0);
+  await xmlLink.waitFor({ state: "hidden" });
+  await captureEvidence(page, "07-vietnamese-guide-collapsed");
+
+  await uploadSection.press("Enter");
+  await guide.getByText("XLSX từ cổng thuế hoặc dịch vụ công", { exact: true }).waitFor();
+  await historySection.click();
+  await guide.getByRole("link", { name: "Xem lịch sử", exact: true }).waitFor();
+  await xmlLink.waitFor({ state: "hidden" });
+  assert.equal(await openSections.count(), 1);
+  await historySection.click();
+  assert.equal(await openSections.count(), 0);
+
+  await uploadSection.click();
+  await xmlLink.waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+  await captureEvidence(page, "08-vietnamese-guide-open");
+  const xml = await download(page, xmlLink);
   assert.equal(xml.name, "example-invoice.xml");
   assert.deepEqual(xml.bytes, await fs.readFile(sampleXml));
   await page.getByRole("link", { name: "Mở Tổng quan", exact: true }).click();
