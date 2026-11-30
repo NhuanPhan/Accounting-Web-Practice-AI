@@ -182,13 +182,22 @@ browserTest("register, sign in, upload XML/PDF/XLSX, and reload the same workboo
   await page.getByRole("link", { name: "Batch results", exact: false }).click();
   await page.getByRole("link", { name: "View calculations", exact: true }).click();
   await page.getByRole("heading", { name: "Calculations and export", exact: true }).waitFor();
+  const reportNav = page.getByRole("navigation", { name: "Calculation report sections" });
+  await reportNav.getByRole("link", { name: "Batch totals", exact: true }).waitFor();
+  assert.equal(await reportNav.getByRole("link", { name: "Batch totals", exact: true }).getAttribute("aria-current"), "page");
+  assert.equal(await page.getByRole("heading", { name: "By supplier", exact: true }).count(), 0);
+  await captureEvidence(page, "09-accounting-summary");
+  await reportNav.getByRole("link", { name: "By supplier", exact: true }).click();
   await page.getByRole("heading", { name: "By supplier", exact: true }).waitFor();
+  assert.equal(await page.getByRole("heading", { name: "Batch totals", exact: true }).count(), 0);
+  await reportNav.getByRole("link", { name: "By tax rate", exact: true }).click();
   await page.getByRole("heading", { name: "VAT recorded by rate in XML", exact: true }).waitFor();
+  await reportNav.getByRole("link", { name: "Invoice checks", exact: true }).click();
   await page.getByRole("link", { name: "0000123", exact: true }).waitFor();
   assert.ok(await page.locator("#invoice-checks .table-scroll").evaluate(
     (table) => table.scrollWidth <= table.clientWidth
   ), "The invoice checks fit the desktop report width.");
-  await captureEvidence(page, "09-accounting-calculations");
+  await captureEvidence(page, "10-accounting-invoice-checks");
 
   const workbook = await download(page, page.getByRole("button", { name: "Download Excel", exact: true }));
   assert.match(workbook.name, /^invoice-batch-.+\.xlsx$/);
@@ -287,6 +296,12 @@ browserTest("keep the main controls usable at a 390-pixel mobile viewport", { ti
   assert.equal(await page.getByRole("link", { name: "Documents", exact: true }).getAttribute("aria-current"), "page");
   await page.getByRole("button", { name: "Process files", exact: true }).waitFor();
   await captureEvidence(page, "06-mobile-documents");
+  await upload(page, [sampleXml]);
+  await page.getByRole("link", { name: "View calculations", exact: true }).click();
+  await page.getByRole("navigation", { name: "Calculation report sections" }).getByRole("link", { name: "By supplier" }).click();
+  await page.getByRole("heading", { name: "By supplier", exact: true }).waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+  await captureEvidence(page, "11-accounting-suppliers-mobile");
 });
 
 browserTest("open the user guide and switch SmartLedger between English and Vietnamese", { timeout: 40000 }, async (t) => {

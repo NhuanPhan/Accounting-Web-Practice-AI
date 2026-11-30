@@ -292,8 +292,31 @@ td small { display: block; margin-top: .18rem; }
 .results-context { margin-bottom: .8rem; }
 .batch-list li:first-child { border-top: 0; }
 .batch-total { font-size: 1.3rem; font-weight: 650; font-variant-numeric: tabular-nums; }
-.report-nav { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
-.report-nav a { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: .45rem .7rem; font-size: .85rem; }
+.report-nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .3rem;
+  padding: .3rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.report-nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: .4rem .6rem;
+  border-radius: 8px;
+  color: var(--dim);
+  font-size: .85rem;
+  font-weight: 650;
+  text-align: center;
+  text-decoration: none;
+}
+.report-nav a:hover { background: #f0f5f2; color: var(--green); }
+.report-nav a[aria-current] { background: #e2f1e7; color: var(--green); }
 .report-card { margin-bottom: 1.25rem; scroll-margin-top: 1rem; }
 .report-context { margin: .55rem 1.3rem .8rem; font-size: .85rem; }
 h3.report-context { margin-top: 1rem; font-size: .95rem; }
@@ -438,6 +461,7 @@ h3.report-context { margin-top: 1rem; font-size: .95rem; }
   .metrics > div { padding: .65rem .55rem; }
   .metrics strong { font-size: 1.55rem; }
   .metrics span { font-size: .73rem; }
+  .report-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .metric span::before { margin-right: .27rem; width: 6px; height: 6px; }
   .upload, .recent-panel, .review-card { padding-inline: 1rem; }
   .upload-footer { align-items: stretch; flex-direction: column; }

@@ -1,4 +1,5 @@
 {% load i18n %}
+{% if section == 'suppliers' %}
 <section class="card document-card report-card" id="supplier-totals" aria-labelledby="supplier-title">
   <h2 id="supplier-title">{% translate "By supplier" %}</h2>
   <p class="report-context">{% translate "Figures are grouped by seller tax code and currency. A dash indicates incomplete amounts." %}</p>
@@ -16,6 +17,7 @@
   </table></div>
 </section>
 
+{% elif section == 'tax' %}
 <section class="card document-card report-card" id="tax-rates" aria-labelledby="rate-title">
   <h2 id="rate-title">{% translate "By tax rate" %}</h2>
   <h3 class="report-context" id="line-rate-title">{% translate "Line amounts by tax rate" %}</h3>
@@ -44,13 +46,14 @@
   {% endif %}
 </section>
 
+{% elif section == 'checks' %}
 <section class="card document-card report-card" id="invoice-checks" aria-labelledby="invoice-checks-title">
   <div class="report-heading">
     <h2 id="invoice-checks-title">{% translate "Invoice checks" %}</h2>
     {% if flagged_only %}
-    <a href="?checks=all#invoice-checks">{% translate "Show all invoices" %}</a>
+    <a href="?view=checks">{% translate "Show all invoices" %}</a>
     {% elif accounting.flagged_count %}
-    <a href="?checks=flagged#invoice-checks">{% translate "Show only flagged invoices" %} ({{ accounting.flagged_count }})</a>
+    <a href="?view=checks&amp;checks=flagged">{% translate "Show only flagged invoices" %} ({{ accounting.flagged_count }})</a>
     {% endif %}
   </div>
   <p class="report-context">{% translate "Compare the sum of line amounts with the invoice subtotal, and check the payment total against subtotal plus tax. Differences may reflect discounts, charges, or rounding." %}</p>
@@ -73,3 +76,4 @@
     </tr>{% empty %}<tr><td colspan="9" class="empty">{% translate "No flagged invoices in this batch." %}</td></tr>{% endfor %}</tbody>
   </table></div>
 </section>
+{% endif %}

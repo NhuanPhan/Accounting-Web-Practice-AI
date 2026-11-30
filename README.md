@@ -23,7 +23,7 @@ The script installs dependencies in `.venv`, applies database migrations and sta
 5. In **Settings**, the owner can group the summary by supplier and include source subtotal and tax amounts. **People** creates single-use invitations for processors or viewers and changes their roles.
 6. Open **Utilities** for the user guide or to switch the interface between English and Tiếng Việt. SmartLedger remembers the language in this browser.
 
-**View calculations** shows totals by supplier and currency, line amounts per recorded tax rate, VAT explicitly broken down in XML, and invoice-level difference checks. The workbook includes those tables and can trace an invoice check back to its source ID. Calculations only cover invoices included in the export. Missing values stay blank in Excel.
+**View calculations** has separate views for batch totals, suppliers, tax rates, and invoice checks. The tax view shows line amounts per recorded tax rate and VAT explicitly broken down in XML. The workbook includes those tables and can trace an invoice check back to its source ID. Calculations only cover invoices included in the export. Missing values stay blank in Excel.
 
 Run the Django tests with `.\run-tests.ps1`. The [test automation guide](docs/TEST_AUTOMATION.md) covers the optional Playwright browser suite and its isolated setup.
 

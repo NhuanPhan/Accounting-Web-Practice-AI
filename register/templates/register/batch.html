@@ -34,12 +34,13 @@
 </form>
 {% endif %}
 
-{% if accounting %}
+{% if calculation_only and included_count %}
 <nav class="report-nav" aria-label='{% translate "Calculation report sections" %}'>
-  <a href="#totals-title">{% translate "Batch totals" %}</a>
-  <a href="#supplier-totals">{% translate "By supplier" %}</a>
-  <a href="#tax-rates">{% translate "By tax rate" %}</a>
-  <a href="#invoice-checks">{% translate "Invoice checks" %}</a>
+  {% url 'batch-calculations' batch.id as calculation_url %}
+  <a href="{{ calculation_url }}" {% if section == 'overview' %}aria-current="page"{% endif %}>{% translate "Batch totals" %}</a>
+  <a href="{{ calculation_url }}?view=suppliers" {% if section == 'suppliers' %}aria-current="page"{% endif %}>{% translate "By supplier" %}</a>
+  <a href="{{ calculation_url }}?view=tax" {% if section == 'tax' %}aria-current="page"{% endif %}>{% translate "By tax rate" %}</a>
+  <a href="{{ calculation_url }}?view=checks" {% if section == 'checks' %}aria-current="page"{% endif %}>{% translate "Invoice checks" %}</a>
 </nav>
 {% endif %}
 
@@ -66,7 +67,7 @@
 
 {% if accounting %}
 {% include 'register/batch_accounting.html' %}
-{% elif calculation_only %}
+{% elif calculation_only and not included_count %}
 <p class="notice">{% translate "Open Batch results to review which files still need attention before calculations can run." %}</p>
 {% endif %}
 

@@ -138,16 +138,21 @@ def batch_result(request, batch_id, calculation_only=False):
     rows, documents = batch_results(batch) if batch.completed_at else ([], [])
     options = calculation_options(company)
     totals_options = {**options, "include_source_tax": True} if calculation_only else options
-    accounting = batch_accounting(documents) if calculation_only and documents else None
+    section = request.GET.get("view")
+    if section not in {"suppliers", "tax", "checks"}:
+        section = "overview"
+    show_totals = not calculation_only or section == "overview"
+    accounting = batch_accounting(documents) if calculation_only and documents and not show_totals else None
     flagged_only = request.GET.get("checks") == "flagged"
     check_rows = accounting["checks"] if accounting else []
     if flagged_only:
         check_rows = [row for row in check_rows if row["flags"]]
     return render(request, "register/batch.html", {
         "company": company, "batch": batch, "rows": rows, "included_count": len(documents),
-        "excluded_count": len(rows) - len(documents), "totals": batch_totals(documents, totals_options),
+        "excluded_count": len(rows) - len(documents),
+        "totals": batch_totals(documents, totals_options) if show_totals else [],
         "options": totals_options, "calculation_only": calculation_only, "accounting": accounting,
-        "check_rows": check_rows, "flagged_only": flagged_only,
+        "section": section, "check_rows": check_rows, "flagged_only": flagged_only,
     })
 
 
