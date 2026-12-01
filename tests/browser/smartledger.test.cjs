@@ -438,10 +438,21 @@ browserTest("system owner grants and revokes admin while admin locks and unlocks
   await admin.getByRole("link", { name: "User administration", exact: true }).click();
   await admin.getByRole("link", { name: "evidence-standard-user", exact: true }).click();
   assert.equal(await admin.getByRole("button", { name: "Grant admin access", exact: true }).count(), 0);
+  await admin.getByLabel("Reason", { exact: true }).fill("   ");
+  await admin.getByRole("button", { name: "Lock account", exact: true }).click();
+  const lockError = admin.getByRole("alert");
+  await lockError.waitFor();
+  assert.equal((await lockError.textContent()).trim(), "Enter a reason for changing the account status.");
+  await captureEvidence(admin, "24-account-lock-reason-error");
   await admin.getByLabel("Reason", { exact: true }).fill("Scheduled access review");
   await admin.getByRole("button", { name: "Lock account", exact: true }).click();
   await admin.getByRole("button", { name: "Unlock account", exact: true }).waitFor();
   await captureEvidence(admin, "18-locked-user-account");
+  const lockedLogin = await openPage(t);
+  await signIn(lockedLogin, "evidence-standard-user", testPassword);
+  await lockedLogin.getByText(/Please enter a correct username and password/).waitFor();
+  assert.equal(new URL(lockedLogin.url()).pathname, "/login/");
+  await captureEvidence(lockedLogin, "25-locked-account-login-error");
   await admin.getByLabel("Reason", { exact: true }).fill("Access review complete");
   await admin.getByRole("button", { name: "Unlock account", exact: true }).click();
   await admin.getByRole("button", { name: "Lock account", exact: true }).waitFor();
@@ -457,4 +468,62 @@ browserTest("system owner grants and revokes admin while admin locks and unlocks
     await founder.getByRole("cell", { name: activity, exact: true }).waitFor();
   }
   await captureEvidence(founder, "19-system-audit-log");
+});
+
+browserTest("show account roles on desktop and mobile and validate profile and password errors", { timeout: 45000 }, async (t) => {
+  const page = await openPage(t);
+  const mobile = await openPage(t, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const username = "evidence-system-owner";
+  const password = "Synthetic-browser-test-only-2026";
+  for (const settings of [page, mobile]) {
+    await signIn(settings, username, password);
+    await settings.goto("/profile/");
+    const account = settings.getByRole("region", { name: username, exact: true });
+    for (const text of ["Example Logistics", "Company role", "Owner", "System role", "System owner"]) {
+      await account.getByText(text, { exact: true }).waitFor();
+    }
+  }
+  assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth), 390);
+  await captureEvidence(page, "20-settings-desktop");
+  await captureEvidence(mobile, "21-settings-mobile");
+
+  const profile = page.getByRole("region", { name: "Profile", exact: true });
+  const email = profile.locator("#id_email");
+  await email.fill("invalid-email");
+  assert.equal(await email.evaluate((field) => field.validity.typeMismatch), true);
+  await profile.locator("form").evaluate((form) => { form.noValidate = true; });
+  await profile.getByRole("button", { name: "Save profile", exact: true }).click();
+  await profile.getByText("Enter a valid email address.", { exact: true }).waitFor();
+  assert.equal(await email.getAttribute("aria-invalid"), "true");
+  await captureEvidence(page, "27-settings-invalid-email");
+
+  const credentials = page.getByRole("region", { name: "Change password", exact: true });
+  await credentials.locator("#id_old_password").fill("Incorrect-password-2026");
+  await credentials.locator("#id_new_password1").fill("Synthetic-new-password-502");
+  await credentials.locator("#id_new_password2").fill("Synthetic-new-password-502");
+  await credentials.getByRole("button", { name: "Change password", exact: true }).click();
+  await credentials.getByText(/Your old password was entered incorrectly/).waitFor();
+  assert.equal(await credentials.locator("#id_old_password").getAttribute("aria-invalid"), "true");
+  await captureEvidence(page, "22-settings-incorrect-password");
+
+  await credentials.locator("#id_old_password").fill(password);
+  await credentials.locator("#id_new_password1").fill("Synthetic-new-password-502");
+  await credentials.locator("#id_new_password2").fill("Different-new-password-392");
+  await credentials.getByRole("button", { name: "Change password", exact: true }).click();
+  await credentials.getByText(/The two password fields didn.t match/).waitFor();
+  assert.equal(await credentials.locator("#id_new_password2").getAttribute("aria-invalid"), "true");
+  await captureEvidence(page, "26-settings-password-confirmation-error");
+  assert.equal(await email.inputValue(), "alex@example.com");
+});
+
+browserTest("explain denied access and return a standard user to Settings", { timeout: 25000 }, async (t) => {
+  const page = await openPage(t);
+  await signIn(page, "evidence-standard-user", "Synthetic-browser-test-only-2026");
+  assert.equal((await page.goto("/system/users/")).status(), 403);
+  await page.getByRole("heading", { name: "Access denied", exact: true }).waitFor();
+  await page.getByText("Only the system owner and system admins can open user administration.", { exact: true }).waitFor();
+  await captureEvidence(page, "23-user-administration-access-denied");
+  await page.getByRole("link", { name: "Back to settings", exact: true }).click();
+  await page.getByRole("heading", { name: "Settings", exact: true }).waitFor();
+  await page.getByRole("region", { name: "evidence-standard-user", exact: true }).getByText("User", { exact: true }).waitFor();
 });

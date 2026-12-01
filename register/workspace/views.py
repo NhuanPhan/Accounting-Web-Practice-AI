@@ -14,11 +14,22 @@ from django.utils.translation import gettext as _, gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
-from ..models import Company, Invitation, Membership
+from ..administration.access import platform_role
+from ..models import Company, Invitation, Membership, PlatformAccess
 from .access import company_for
 
 MEMBER_ROLES = [(Membership.Role.PROCESSOR, gettext_lazy("Processor")),
                 (Membership.Role.VIEWER, gettext_lazy("Viewer"))]
+
+
+@never_cache
+def permission_denied(request, exception):
+    membership = getattr(request.user, "membership", None)
+    return render(request, "register/permission_denied.html", {
+        "company": membership.company if membership else None,
+        "system_panel": not membership and platform_role(request.user) in {PlatformAccess.Role.OWNER, PlatformAccess.Role.ADMIN},
+        "reason": str(exception),
+    }, status=403)
 
 
 def hash_code(code):
@@ -106,6 +117,7 @@ def profile(request):
     password_post = posted and request.POST.get("action") == "password"
     details = ProfileForm(request.POST if posted and not password_post else None, instance=request.user)
     password = PasswordChangeForm(request.user, request.POST if password_post else None)
+    password.fields["old_password"].widget.attrs.pop("autofocus", None)
     settings = None
     if request.user.membership.can_manage:
         settings = CalculationSettingsForm(instance=company)

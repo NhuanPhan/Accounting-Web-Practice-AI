@@ -23,7 +23,10 @@ def main():
     from register.tests.fixtures import sample_xlsx
 
     user_model = get_user_model()
-    founder = user_model.objects.create_user(username="evidence-system-owner", password="Synthetic-browser-test-only-2026")
+    founder = user_model.objects.create_user(
+        username="evidence-system-owner", password="Synthetic-browser-test-only-2026",
+        first_name="Alex", last_name="Morgan", email="alex@example.com",
+    )
     member = user_model.objects.create_user(username="evidence-standard-user", password="Synthetic-browser-test-only-2026")
     call_command("platform_owner", founder.username, verbosity=0, stdout=StringIO())
 

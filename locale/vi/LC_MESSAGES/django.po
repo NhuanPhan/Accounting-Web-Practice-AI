@@ -41,6 +41,9 @@ msgstr "Cần ghi chú khi lưu chỉnh sửa hoặc duyệt hóa đơn còn c�
 msgid "A processor can upload, correct and export. A viewer can open records and download existing files."
 msgstr "Người xử lý có thể tải lên, chỉnh sửa và xuất dữ liệu. Người xem có thể mở hồ sơ và tải tệp có sẵn."
 
+msgid "Access denied"
+msgstr "Quyền truy cập bị từ chối"
+
 msgid "Account"
 msgstr "Tài khoản"
 
@@ -130,6 +133,9 @@ msgstr "Các trang nhật ký quản trị"
 
 msgid "Awaiting result"
 msgstr "Đang chờ kết quả"
+
+msgid "Back to settings"
+msgstr "Quay lại Cài đặt"
 
 msgid "Batch"
 msgstr "Lô"
@@ -684,6 +690,12 @@ msgstr "Một hóa đơn mỗi tệp · Tối đa 20 tệp · 2 MB mỗi tệp"
 msgid "One or more totals use an unsupported number format."
 msgstr "Một hoặc nhiều khoản tiền dùng định dạng số chưa được hỗ trợ."
 
+msgid "Only the system owner and system admins can open user administration."
+msgstr "Chỉ Chủ hệ thống và Quản trị viên hệ thống mới có quyền mở trang quản trị người dùng."
+
+msgid "Only the system owner can perform this action."
+msgstr "Chỉ Chủ hệ thống mới có quyền thực hiện thao tác này."
+
 msgid "Open Batch results to review which files still need attention before calculations can run."
 msgstr "Mở Kết quả lô để xem các tệp cần xử lý trước khi tính toán."
 
@@ -969,6 +981,9 @@ msgstr "Tệp Excel đã lưu không khả dụng."
 msgid "The summary uses the invoice subtotal. This table shows the allocation on individual lines."
 msgstr "Tổng chi phí mua dùng tiền trước thuế ở cấp hóa đơn. Bảng bên dưới ghi phần phân bổ cho từng dòng hàng."
 
+msgid "The system owner's role is protected."
+msgstr "Vai trò Chủ hệ thống được bảo vệ."
+
 msgid "The upload could not be completed. Check your files and try again."
 msgstr "Không thể hoàn tất tải lên. Hãy kiểm tra tệp và thử lại."
 
@@ -1172,6 +1187,12 @@ msgstr "Phiên bản XML %(version)s"
 
 msgid "XML, supported PDF invoice layouts, or XLSX"
 msgstr "XML, PDF có bố cục được hỗ trợ hoặc XLSX"
+
+msgid "You cannot lock or unlock this account."
+msgstr "Bạn không có quyền khóa hoặc mở khóa tài khoản này."
+
+msgid "You do not have permission to open this page or perform this action."
+msgstr "Bạn không có quyền mở trang này hoặc thực hiện thao tác này."
 
 msgid "Your viewer role lets you open records and download existing files. A processor or owner can upload, correct and export invoices."
 msgstr "Vai trò người xem cho phép mở hồ sơ và tải tệp có sẵn. Người xử lý hoặc chủ công ty có thể tải lên, chỉnh sửa và xuất hóa đơn."

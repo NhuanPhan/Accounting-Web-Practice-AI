@@ -51,7 +51,10 @@ class PlatformAdministrationTests(RegisterTestCase):
     def test_standard_and_new_accounts_cannot_open_system_administration(self):
         url = reverse("platform-users")
         self.assertRedirects(Client().get(url), reverse("login") + "?next=" + url)
-        self.assertEqual(self.client.get(url).status_code, 403)
+        self.assertContains(self.client.get(url), "Only the system owner and system admins can open user administration.",
+                            status_code=403)
+        vietnamese = self.client.get(url, headers={"Accept-Language": "vi"})
+        self.assertContains(vietnamese, "Quyền truy cập bị từ chối", status_code=403)
         self.assertEqual(self.client.get(reverse("platform-audit")).status_code, 403)
         self.assertEqual(self.update(self.client, self.reviewer, "grant").status_code, 403)
         stock_admin = User.objects.create_superuser(username="technical-operator", password="example-test-password")
@@ -80,13 +83,15 @@ class PlatformAdministrationTests(RegisterTestCase):
         csrf_client.force_login(self.owner)
         self.assertEqual(self.update(csrf_client, self.outsider, "grant").status_code, 403)
         self.assertEqual(self.update(founder, self.outsider, "grant").status_code, 302)
-        self.assertEqual(self.update(founder, self.owner, "revoke").status_code, 403)
+        self.assertContains(self.update(founder, self.owner, "revoke"), "The system owner&#x27;s role is protected.",
+                            status_code=403)
 
         admin = self.open_as(self.outsider)
         self.assertContains(admin.get(url), self.user.username)
         for target in (self.owner, self.outsider):
             self.assertEqual(self.update(admin, target, "lock", reason="Forbidden action").status_code, 403)
-        self.assertEqual(self.update(admin, self.reviewer, "grant").status_code, 403)
+        self.assertContains(self.update(admin, self.reviewer, "grant"), "Only the system owner can perform this action.",
+                            status_code=403)
         self.assertEqual(self.update(admin, self.outsider, "revoke").status_code, 403)
         self.assertEqual(admin.get(reverse("original", args=[document.pk])).status_code, 404)
         self.assertEqual(founder.get(reverse("original", args=[document.pk])).status_code, 403)
@@ -105,15 +110,29 @@ class PlatformAdministrationTests(RegisterTestCase):
         admin = self.open_as(self.outsider)
         old_session = self.open_as(self.reviewer)
         self.assertEqual(old_session.get(reverse("profile")).status_code, 200)
-        self.update(admin, self.reviewer, "lock")
+        missing_reason = admin.post(reverse("platform-user-update", args=[self.reviewer.pk]), {
+            "action": "lock", "reason": "   ",
+        }, follow=True)
+        self.assertContains(missing_reason, "Enter a reason for changing the account status.")
         self.reviewer.refresh_from_db()
         self.assertTrue(self.reviewer.is_active)
+        self.assertFalse(PlatformAuditEvent.objects.filter(target=self.reviewer).exists())
 
         self.assertEqual(self.update(admin, self.reviewer, "lock", reason="Access review").status_code, 302)
         self.reviewer.refresh_from_db()
         self.assertFalse(self.reviewer.is_active)
         login_data = {"username": self.reviewer.username, "password": "example-test-password"}
-        self.assertFalse(Client().login(**login_data))
+        locked = Client().post(reverse("login"), login_data)
+        incorrect_password = Client().post(reverse("login"), {**login_data, "password": "incorrect"})
+        self.assertFormError(locked.context["form"], None,
+                             "Please enter a correct username and password. Note that both fields may be case-sensitive.")
+        self.assertEqual(locked.context["form"].non_field_errors(), incorrect_password.context["form"].non_field_errors())
+
+        denied_grant = founder.post(reverse("platform-user-update", args=[self.reviewer.pk]), {
+            "action": "grant",
+        }, follow=True)
+        self.assertContains(denied_grant, "Unlock this account before granting admin access.")
+        self.assertFalse(PlatformAuditEvent.objects.filter(target=self.reviewer, action=Action.GRANT_ADMIN).exists())
         self.assertEqual(self.update(admin, self.reviewer, "unlock", reason="Review complete").status_code, 302)
         profile = reverse("profile")
         self.assertRedirects(old_session.get(profile), reverse("login") + "?next=" + profile)
@@ -129,11 +148,17 @@ class PlatformAdministrationTests(RegisterTestCase):
         founder = self.open_as(self.owner)
         self.update(founder, self.outsider, "grant")
         admin = self.open_as(self.outsider)
-        self.update(admin, self.user, "lock", reason="Account departure")
+        protected = admin.post(reverse("platform-user-update", args=[self.user.pk]), {
+            "action": "lock", "reason": "Account departure",
+        }, follow=True)
+        self.assertContains(protected, "Transfer company ownership before locking its last active owner.")
         self.user.refresh_from_db()
         self.assertTrue(self.user.is_active)
         self.assertEqual(self.update(admin, self.user, "transfer", successor=self.reviewer.pk).status_code, 403)
-        self.update(founder, self.user, "transfer", successor=self.outsider.pk)
+        invalid_successor = founder.post(reverse("platform-user-update", args=[self.user.pk]), {
+            "action": "transfer", "successor": self.outsider.pk,
+        }, follow=True)
+        self.assertContains(invalid_successor, "Choose an active member of the same company.")
         self.assertEqual(self.user.membership.role, Membership.Role.OWNER)
 
         self.update(founder, self.user, "transfer", successor=self.reviewer.pk)

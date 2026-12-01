@@ -81,6 +81,7 @@ class WorkspaceTests(RegisterTestCase):
                 "new_password1": new_password, "new_password2": new_password}
         invalid = self.client.post(reverse("profile"), data)
         self.assertIn("old_password", invalid.context["password"].errors)
+        self.assertContains(invalid, "Your old password was entered incorrectly. Please enter it again.")
         data["old_password"] = "example-test-password"
         changed = self.client.post(reverse("profile"), data, follow=True)
         self.assertContains(changed, "Password updated.")
@@ -88,6 +89,25 @@ class WorkspaceTests(RegisterTestCase):
         self.client.logout()
         self.assertFalse(self.client.login(username=self.user.username, password=data["old_password"]))
         self.assertTrue(self.client.login(username=self.user.username, password=new_password))
+
+    def test_invalid_profile_details_and_password_confirmation_leave_account_unchanged(self):
+        invalid_email = self.client.post(reverse("profile"), {
+            "action": "details", "email": "invalid-email", "first_name": "Unsaved",
+        })
+        self.assertContains(invalid_email, "Enter a valid email address.")
+        self.assertContains(invalid_email, 'aria-invalid="true"')
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.email, "")
+        self.assertEqual(self.user.first_name, "")
+
+        mismatch = self.client.post(reverse("profile"), {
+            "action": "password", "old_password": "example-test-password",
+            "new_password1": "another-example-password-2026", "new_password2": "different-example-password-2026",
+        })
+        self.assertContains(mismatch, "The two password fields didn’t match.")
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("example-test-password"))
+        self.assertEqual(self.client.get(reverse("profile")).status_code, 200)
 
     def test_expired_invitation_does_not_create_a_user(self):
         invite = "synthetic-expired-invitation"

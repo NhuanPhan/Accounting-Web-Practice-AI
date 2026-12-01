@@ -1,7 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.utils.translation import gettext_noop
+from django.utils.translation import gettext, gettext_noop
 
 from ..models import Company, Membership, PlatformAccess, PlatformAuditEvent
 from .access import platform_role, require_platform_role
@@ -47,7 +47,9 @@ def change_role(actor_id, target_id, new_role):
     require_platform_role(actor, owner_only=True)
     access, _ = PlatformAccess.objects.get_or_create(user=target)
     previous = access.role
-    if previous == Role.OWNER or new_role not in {Role.USER, Role.ADMIN}:
+    if previous == Role.OWNER:
+        raise PermissionDenied(gettext("The system owner's role is protected."))
+    if new_role not in {Role.USER, Role.ADMIN}:
         raise PermissionDenied
     if new_role == Role.ADMIN and not target.is_active:
         raise AccountChangeError(gettext_noop("Unlock this account before granting admin access."))
@@ -65,7 +67,7 @@ def change_status(actor_id, target_id, active, reason):
     actor, target = users[actor_id], users[target_id]
     require_platform_role(actor)
     if not can_manage_status(actor, target):
-        raise PermissionDenied
+        raise PermissionDenied(gettext("You cannot lock or unlock this account."))
     if target.is_active == active:
         return
     membership = getattr(target, "membership", None)

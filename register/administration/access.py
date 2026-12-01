@@ -2,6 +2,7 @@ from django.contrib.auth import logout
 from django.contrib.auth.signals import user_logged_in
 from django.core.exceptions import PermissionDenied
 from django.dispatch import receiver
+from django.utils.translation import gettext as _
 
 from ..models import PlatformAccess
 
@@ -17,8 +18,10 @@ def platform_role(user):
 
 def require_platform_role(user, *, owner_only=False):
     role = platform_role(user)
-    if not user.is_active or (role != PlatformAccess.Role.OWNER and (owner_only or role != PlatformAccess.Role.ADMIN)):
-        raise PermissionDenied
+    if not user.is_active or role not in {PlatformAccess.Role.OWNER, PlatformAccess.Role.ADMIN}:
+        raise PermissionDenied(_("Only the system owner and system admins can open user administration."))
+    if owner_only and role != PlatformAccess.Role.OWNER:
+        raise PermissionDenied(_("Only the system owner can perform this action."))
     return role
 
 
