@@ -12,6 +12,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.translation import gettext as _, gettext_lazy
 from django.views.decorators.cache import never_cache
+from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
 from ..administration.access import platform_role
@@ -108,31 +109,41 @@ def sign_up(request):
     return render(request, "registration/sign_up.html", {"form": form})
 
 
+@sensitive_post_parameters()
 @login_required
 @require_http_methods(["GET", "POST"])
 @never_cache
 def profile(request):
+    if request.method == "POST" and request.POST.get("action") == "password":
+        return change_password(request)
     company = company_for(request)
-    posted = request.method == "POST"
-    password_post = posted and request.POST.get("action") == "password"
-    details = ProfileForm(request.POST if posted and not password_post else None, instance=request.user)
-    password = PasswordChangeForm(request.user, request.POST if password_post else None)
-    password.fields["old_password"].widget.attrs.pop("autofocus", None)
-    settings = None
-    if request.user.membership.can_manage:
-        settings = CalculationSettingsForm(instance=company)
-    if password_post and password.is_valid():
-        password.save()
-        update_session_auth_hash(request, request.user)
-        messages.success(request, _("Password updated."))
-        return redirect("profile")
-    if posted and not password_post and details.is_valid():
+    details = ProfileForm(request.POST if request.method == "POST" else None, instance=request.user)
+    if details.is_valid():
         details.save()
         messages.success(request, _("Profile updated."))
         return redirect("profile")
     return render(request, "register/profile.html", {
-        "company": company, "details": details, "password": password, "settings_form": settings,
+        "company": company, "details": details,
+        "settings_form": CalculationSettingsForm(instance=company) if request.user.membership.can_manage else None,
     })
+
+
+@sensitive_post_parameters()
+@login_required
+@require_http_methods(["GET", "POST"])
+@never_cache
+def change_password(request):
+    company = company_for(request)
+    form = PasswordChangeForm(request.user, request.POST if request.method == "POST" else None, label_suffix="")
+    form.fields["old_password"].label = _("Current password")
+    form.fields["old_password"].widget.attrs.pop("autofocus", None)
+    form.fields["new_password2"].label = _("Confirm new password")
+    if form.is_valid():
+        form.save()
+        update_session_auth_hash(request, request.user)
+        messages.success(request, _("Password updated."))
+        return redirect("profile")
+    return render(request, "register/change_password.html", {"company": company, "password": form})
 
 
 @login_required

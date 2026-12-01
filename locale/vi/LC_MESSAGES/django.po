@@ -185,6 +185,9 @@ msgstr "Đã lưu cài đặt tính toán."
 msgid "Calculations and export"
 msgstr "Tính toán và xuất Excel"
 
+msgid "Cancel"
+msgstr "Hủy"
+
 msgid "Change password"
 msgstr "Đổi mật khẩu"
 
@@ -254,6 +257,9 @@ msgstr "Điền đủ thành tiền từng dòng hàng trước khi phân bổ c
 msgid "Confirm for export"
 msgstr "Xác nhận để xuất"
 
+msgid "Confirm new password"
+msgstr "Xác nhận mật khẩu mới"
+
 msgid "Confirm the invoice currency before saving the allocation."
 msgstr "Kiểm tra loại tiền trên hóa đơn rồi lưu lại phần phân bổ."
 
@@ -289,6 +295,9 @@ msgstr "Loại tiền tệ phải là mã ba chữ cái, chẳng hạn VND."
 
 msgid "Currency must be a three-letter code."
 msgstr "Loại tiền tệ phải là mã gồm ba chữ cái."
+
+msgid "Current password"
+msgstr "Mật khẩu hiện tại"
 
 msgid "Date"
 msgstr "Ngày"
@@ -863,6 +872,9 @@ msgstr "Đã lưu chỉnh sửa"
 
 msgid "Search"
 msgstr "Tìm kiếm"
+
+msgid "Security"
+msgstr "Bảo mật"
 
 msgid "Select 1 to %(count)s files."
 msgstr "Chọn từ 1 đến %(count)s tệp."

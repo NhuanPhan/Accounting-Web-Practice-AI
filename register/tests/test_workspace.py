@@ -76,14 +76,25 @@ class WorkspaceTests(RegisterTestCase):
         self.assertEqual(member.role, Membership.Role.PROCESSOR)
 
     def test_password_change_validates_the_current_password_and_keeps_the_session(self):
+        password_url = reverse("change-password")
         new_password = "new-test-password-2026"
-        data = {"action": "password", "old_password": "incorrect",
+        data = {"old_password": "incorrect",
                 "new_password1": new_password, "new_password2": new_password}
-        invalid = self.client.post(reverse("profile"), data)
+        self.assertRedirects(Client().get(password_url), reverse("login") + "?next=" + password_url)
+        settings = self.client.get(reverse("profile"))
+        self.assertContains(settings, f'href="{password_url}"')
+        self.assertNotContains(settings, 'type="password"')
+        self.assertContains(self.client.get(password_url), "Current password")
+        invalid = self.client.post(password_url, data)
         self.assertIn("old_password", invalid.context["password"].errors)
+        self.assertTemplateUsed(invalid, "register/change_password.html")
         self.assertContains(invalid, "Your old password was entered incorrectly. Please enter it again.")
+        legacy_invalid = self.client.post(reverse("profile"), {"action": "password", **data})
+        self.assertTemplateUsed(legacy_invalid, "register/change_password.html")
+        self.assertContains(legacy_invalid, "Your old password was entered incorrectly. Please enter it again.")
         data["old_password"] = "example-test-password"
-        changed = self.client.post(reverse("profile"), data, follow=True)
+        changed = self.client.post(password_url, data, follow=True)
+        self.assertRedirects(changed, reverse("profile"))
         self.assertContains(changed, "Password updated.")
         self.assertEqual(self.client.get(reverse("history")).status_code, 200)
         self.client.logout()
@@ -100,8 +111,8 @@ class WorkspaceTests(RegisterTestCase):
         self.assertEqual(self.user.email, "")
         self.assertEqual(self.user.first_name, "")
 
-        mismatch = self.client.post(reverse("profile"), {
-            "action": "password", "old_password": "example-test-password",
+        mismatch = self.client.post(reverse("change-password"), {
+            "old_password": "example-test-password",
             "new_password1": "another-example-password-2026", "new_password2": "different-example-password-2026",
         })
         self.assertContains(mismatch, "The two password fields didn’t match.")

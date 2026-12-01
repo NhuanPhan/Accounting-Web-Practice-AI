@@ -35,24 +35,21 @@
       <div class="actions"><button class="button primary" name="action" value="details" type="submit">{% translate "Save profile" %}</button></div>
     </form>
   </section>
-  <section class="card settings-panel" aria-labelledby="password-heading">
-    <h2 id="password-heading">{% translate "Change password" %}</h2>
-    <form method="post">{% csrf_token %}{{ password.non_field_errors }}
-      <div class="settings-fields">
-        {% for field in password %}<div{% if field.name == 'old_password' %} class="settings-field-wide"{% endif %}>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
-      </div>
-      <div class="actions"><button class="button outline" name="action" value="password" type="submit">{% translate "Change password" %}</button></div>
-    </form>
-  </section>
-  {% if settings_form %}
-  <section class="card settings-panel settings-field-wide" aria-labelledby="calculation-settings-heading">
-    <h2 id="calculation-settings-heading">{% translate "Calculation settings" %}</h2>
-    <p>{% translate "Choose how batch sheets summarize amounts recorded on the original invoices." %}</p>
-    <form method="post" action="{% url 'calculation-settings' %}">{% csrf_token %}
-      {% for field in settings_form %}<label class="check-option">{{ field }} {{ field.label }}</label>{% endfor %}
-      <div class="actions"><button class="button outline" type="submit">{% translate "Save calculation settings" %}</button></div>
-    </form>
-  </section>
-  {% endif %}
+  <div class="settings-secondary">
+    <section class="card settings-panel settings-security" aria-labelledby="security-heading">
+      <h2 id="security-heading">{% translate "Security" %}</h2>
+      <a class="button outline" href="{% url 'change-password' %}">{% translate "Change password" %}</a>
+    </section>
+    {% if settings_form %}
+    <section class="card settings-panel" aria-labelledby="calculation-settings-heading">
+      <h2 id="calculation-settings-heading">{% translate "Calculation settings" %}</h2>
+      <p>{% translate "Choose how batch sheets summarize amounts recorded on the original invoices." %}</p>
+      <form method="post" action="{% url 'calculation-settings' %}">{% csrf_token %}
+        {% for field in settings_form %}<label class="check-option">{{ field }} {{ field.label }}</label>{% endfor %}
+        <div class="actions"><button class="button outline" type="submit">{% translate "Save calculation settings" %}</button></div>
+      </form>
+    </section>
+    {% endif %}
+  </div>
 </div>
 {% endblock %}

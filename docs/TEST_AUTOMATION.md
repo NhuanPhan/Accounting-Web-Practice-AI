@@ -46,7 +46,7 @@ In GitHub, open **Actions → Deployment evidence**, select a run, and download 
 
 | Feature | Automated checks |
 |---|---|
-| Registration, login and profile | Registration and sign-in, Settings on desktop and mobile, profile updates and session continuity. Negative checks cover invalid email, wrong current password, mismatched passwords and expired invitations. |
+| Registration, login and profile | Registration and sign-in, Settings on desktop and mobile, profile updates, the dedicated password change screen and session continuity. Negative checks cover invalid email, wrong current password, mismatched passwords and expired invitations. |
 | System user administration | Browser grant, revoke, lock and unlock flow. Negative checks cover unauthorized access, missing lock reason, locked-account sign-in, granting a locked account admin access and invalid company ownership transfers. The deployment evidence includes screenshots of the visible errors. |
 | Workspace permissions | Owner inviting and changing roles, viewer restrictions, download of a workspace's saved file, cross-company access returning 404, CSRF on upload. |
 | Documents and imports | Browser upload of a mixed XML, PDF and XLSX batch, original file downloads, search and date/status filters, unsupported inputs, duplicates and partial-export confirmation. |

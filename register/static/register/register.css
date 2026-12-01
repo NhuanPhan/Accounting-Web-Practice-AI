@@ -315,11 +315,16 @@ td small { display: block; margin-top: .18rem; }
 }
 .settings-role.privileged { color: #195039; background: #d9efe1; }
 .settings-grid, .settings-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem; }
+.settings-grid { align-items: start; }
+.settings-secondary { display: grid; gap: 1.15rem; min-width: 0; }
 .settings-panel { padding: 1.25rem 1.4rem; }
 .settings-panel h2 { font-size: 1.17rem; }
+.settings-security { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .7rem; }
 .settings-fields { margin-top: .9rem; gap: .8rem; }
 .settings-field-wide { grid-column: 1 / -1; }
 .settings-panel .actions { margin-top: 1.1rem; }
+.password-settings { max-width: 540px; }
+.password-settings .settings-fields { grid-template-columns: minmax(0, 1fr); margin-top: 0; }
 .settings-fields input[aria-invalid="true"] { border-color: #ae5347; background: #fff8f6; }
 .settings-fields .errorlist { margin: .35rem 0 0; font-size: .82rem; padding-inline-start: 1rem; }
 .source summary { font-weight: 650; cursor: pointer; }

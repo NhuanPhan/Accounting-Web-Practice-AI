@@ -482,10 +482,18 @@ browserTest("show account roles on desktop and mobile and validate profile and p
     for (const text of ["Example Logistics", "Company role", "Owner", "System role", "System owner"]) {
       await account.getByText(text, { exact: true }).waitFor();
     }
+    assert.equal(await settings.locator('input[type="password"]').count(), 0);
   }
   assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth), 390);
   await captureEvidence(page, "20-settings-desktop");
   await captureEvidence(mobile, "21-settings-mobile");
+
+  await mobile.getByRole("link", { name: "Change password", exact: true }).click();
+  await mobile.getByRole("heading", { name: "Change password", exact: true }).waitFor();
+  assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth), 390);
+  await captureEvidence(mobile, "29-change-password-mobile");
+  await mobile.getByRole("link", { name: "Cancel", exact: true }).click();
+  await mobile.getByRole("heading", { name: "Settings", exact: true }).waitFor();
 
   const profile = page.getByRole("region", { name: "Profile", exact: true });
   const email = profile.locator("#id_email");
@@ -497,6 +505,10 @@ browserTest("show account roles on desktop and mobile and validate profile and p
   assert.equal(await email.getAttribute("aria-invalid"), "true");
   await captureEvidence(page, "27-settings-invalid-email");
 
+  await page.getByRole("region", { name: "Security", exact: true }).getByRole("link", { name: "Change password" }).click();
+  await page.getByRole("heading", { name: "Change password", exact: true }).waitFor();
+  assert.equal(new URL(page.url()).pathname, "/settings/password/");
+  await captureEvidence(page, "28-change-password-desktop");
   const credentials = page.getByRole("region", { name: "Change password", exact: true });
   await credentials.locator("#id_old_password").fill("Incorrect-password-2026");
   await credentials.locator("#id_new_password1").fill("Synthetic-new-password-502");
@@ -513,6 +525,14 @@ browserTest("show account roles on desktop and mobile and validate profile and p
   await credentials.getByText(/The two password fields didn.t match/).waitFor();
   assert.equal(await credentials.locator("#id_new_password2").getAttribute("aria-invalid"), "true");
   await captureEvidence(page, "26-settings-password-confirmation-error");
+
+  await credentials.locator("#id_old_password").fill(password);
+  await credentials.locator("#id_new_password1").fill("Synthetic-new-password-502");
+  await credentials.locator("#id_new_password2").fill("Synthetic-new-password-502");
+  await credentials.getByRole("button", { name: "Change password", exact: true }).click();
+  await page.getByText("Password updated.", { exact: true }).waitFor();
+  assert.equal(new URL(page.url()).pathname, "/profile/");
+  assert.equal(await page.locator('input[type="password"]').count(), 0);
   assert.equal(await email.inputValue(), "alex@example.com");
 });
 

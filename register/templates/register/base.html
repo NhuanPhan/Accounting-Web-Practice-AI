@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% translate "Overview" %}{% endblock %} · SmartLedger</title>
-  <link rel="stylesheet" href="{% static 'register/register.css' %}?v=10">
+  <link rel="stylesheet" href="{% static 'register/register.css' %}?v=11">
   {% block scripts %}{% endblock %}
 </head>
 <body class="{% if company or system_panel %}app-page{% else %}auth-page{% endif %}">
@@ -20,7 +20,7 @@
         <a href="{% url 'documents' %}" {% if view == 'documents' or view == 'review' or view == 'batch-review' or view == 'batch' or view == 'batch-calculations' %}aria-current="page"{% endif %}><span class="nav-icon documents-icon" aria-hidden="true"></span>{% translate "Documents" %}</a>
         <a href="{% url 'history' %}" {% if view == 'history' %}aria-current="page"{% endif %}><span class="nav-icon history-icon" aria-hidden="true"></span>{% translate "History" %}</a>
         {% if request.user.membership.can_process %}<a href="{% url 'reconcile' %}" {% if view == 'reconcile' %}aria-current="page"{% endif %}><span class="nav-icon reconcile-icon" aria-hidden="true"></span>{% translate "Reconcile" %}</a>{% endif %}
-        <a href="{% url 'profile' %}" {% if view == 'profile' %}aria-current="page"{% endif %}><span class="nav-icon settings-icon" aria-hidden="true"></span>{% translate "Settings" %}</a>
+        <a href="{% url 'profile' %}" {% if view == 'profile' or view == 'change-password' %}aria-current="page"{% endif %}><span class="nav-icon settings-icon" aria-hidden="true"></span>{% translate "Settings" %}</a>
         <a href="{% url 'utilities' %}" {% if view == 'utilities' %}aria-current="page"{% endif %}><span class="nav-icon utilities-icon" aria-hidden="true"></span>{% translate "Utilities" %}</a>
         {% if request.user.membership.can_manage %}<a href="{% url 'people' %}" {% if view == 'people' %}aria-current="page"{% endif %}><span class="nav-icon people-icon" aria-hidden="true"></span>{% translate "People" %}</a>{% endif %}
         {% elif request.user.membership %}
