@@ -2,6 +2,7 @@ import uuid
 
 from django.conf import settings
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
 class Company(models.Model):
@@ -33,6 +34,46 @@ class Membership(models.Model):
 
     def __str__(self):
         return f"{self.user} · {self.company}"
+
+
+class PlatformAccess(models.Model):
+    class Role(models.TextChoices):
+        USER = "user", _("User")
+        ADMIN = "admin", _("System admin")
+        OWNER = "owner", _("System owner")
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    role = models.CharField(max_length=8, choices=Role.choices, default=Role.USER)
+    session_version = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["role"], condition=models.Q(role="owner"),
+                                    name="register_single_platform_owner"),
+        ]
+
+
+class PlatformAuditEvent(models.Model):
+    class Action(models.TextChoices):
+        BOOTSTRAP = "bootstrap", _("Designated system owner")
+        GRANT_ADMIN = "grant_admin", _("Granted admin")
+        REVOKE_ADMIN = "revoke_admin", _("Revoked admin")
+        LOCK = "lock", _("Locked account")
+        UNLOCK = "unlock", _("Unlocked account")
+        TRANSFER = "transfer", _("Transferred company ownership")
+
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    target = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    actor_name = models.CharField(max_length=150, blank=True)
+    target_name = models.CharField(max_length=150)
+    action = models.CharField(max_length=16, choices=Action.choices)
+    before = models.CharField(max_length=150, blank=True)
+    after = models.CharField(max_length=150, blank=True)
+    reason = models.CharField(max_length=500, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
 
 
 class Invitation(models.Model):

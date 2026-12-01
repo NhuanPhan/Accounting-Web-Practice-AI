@@ -1,0 +1,103 @@
+from django.contrib.auth import get_user_model
+from django.core.exceptions import PermissionDenied
+from django.db import transaction
+from django.utils.translation import gettext_noop
+
+from ..models import Company, Membership, PlatformAccess, PlatformAuditEvent
+from .access import platform_role, require_platform_role
+
+User = get_user_model()
+Role = PlatformAccess.Role
+Action = PlatformAuditEvent.Action
+
+
+class AccountChangeError(ValueError):
+    pass
+
+
+def audit_account_change(actor, target, action, *, before="", after="", reason=""):
+    PlatformAuditEvent.objects.create(actor=actor, target=target, action=action,
+                                      actor_name=actor.username if actor else "", target_name=target.username,
+                                      before=before, after=after, reason=reason)
+
+
+def locked_users(*user_ids):
+    users = User.objects.select_for_update().filter(pk__in=user_ids).order_by("pk")
+    locked = {user.pk: user for user in users}
+    if len(locked) != len(set(user_ids)):
+        raise User.DoesNotExist
+    return locked
+
+
+def can_manage_status(actor, target):
+    return (actor.pk != target.pk and platform_role(target) == Role.USER
+            and not target.is_superuser and not target.is_staff)
+
+
+def has_other_active_owner(membership):
+    return Membership.objects.filter(
+        company_id=membership.company_id, role=Membership.Role.OWNER, user__is_active=True,
+    ).exclude(pk=membership.pk).exists()
+
+
+@transaction.atomic
+def change_role(actor_id, target_id, new_role):
+    users = locked_users(actor_id, target_id)
+    actor, target = users[actor_id], users[target_id]
+    require_platform_role(actor, owner_only=True)
+    access, _ = PlatformAccess.objects.get_or_create(user=target)
+    previous = access.role
+    if previous == Role.OWNER or new_role not in {Role.USER, Role.ADMIN}:
+        raise PermissionDenied
+    if new_role == Role.ADMIN and not target.is_active:
+        raise AccountChangeError(gettext_noop("Unlock this account before granting admin access."))
+    if previous == new_role:
+        return
+    access.role = new_role
+    access.save(update_fields=["role"])
+    action = Action.GRANT_ADMIN if new_role == Role.ADMIN else Action.REVOKE_ADMIN
+    audit_account_change(actor, target, action, before=previous, after=new_role)
+
+
+@transaction.atomic
+def change_status(actor_id, target_id, active, reason):
+    users = locked_users(actor_id, target_id)
+    actor, target = users[actor_id], users[target_id]
+    require_platform_role(actor)
+    if not can_manage_status(actor, target):
+        raise PermissionDenied
+    if target.is_active == active:
+        return
+    membership = getattr(target, "membership", None)
+    if not active and membership and membership.role == Membership.Role.OWNER:
+        Company.objects.select_for_update().get(pk=membership.company_id)
+        if not has_other_active_owner(membership):
+            raise AccountChangeError(gettext_noop("Transfer company ownership before locking its last active owner."))
+    target.is_active = active
+    target.save(update_fields=["is_active"])
+    if not active:
+        access, _ = PlatformAccess.objects.get_or_create(user=target)
+        access.session_version += 1
+        access.save(update_fields=["session_version"])
+    action = Action.UNLOCK if active else Action.LOCK
+    audit_account_change(actor, target, action, before="locked" if active else "active",
+                         after="active" if active else "locked", reason=reason)
+
+
+@transaction.atomic
+def transfer_company_owner(actor_id, target_id, successor_id):
+    users = locked_users(actor_id, target_id, successor_id)
+    actor, target, successor = users[actor_id], users[target_id], users[successor_id]
+    require_platform_role(actor, owner_only=True)
+    current = getattr(target, "membership", None)
+    replacement = getattr(successor, "membership", None)
+    if (not current or current.role != Membership.Role.OWNER or not replacement
+            or replacement.company_id != current.company_id or replacement.pk == current.pk
+            or not successor.is_active):
+        raise AccountChangeError(gettext_noop("Choose an active member of the same company."))
+    Company.objects.select_for_update().get(pk=current.company_id)
+    replacement.role = Membership.Role.OWNER
+    replacement.save(update_fields=["role"])
+    current.role = Membership.Role.PROCESSOR
+    current.save(update_fields=["role"])
+    audit_account_change(actor, target, Action.TRANSFER, before=target.username, after=successor.username)

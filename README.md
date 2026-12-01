@@ -66,6 +66,21 @@ The summary adds source amounts by currency. Supplier grouping and source subtot
 
 Owners manage people and calculation settings. Processors upload, correct and create exports. Viewers can open their workspace records and download existing files. New standalone registrations create separate workspaces. Invitation codes assign the selected role in an existing workspace.
 
+## System user administration
+
+On the machine hosting SmartLedger, run the following from the repository using the same environment and database configuration as the running app. Use the exact username of your existing active account.
+
+```powershell
+if (-not $env:ACCOUNTING_DATA_DIR) {
+    $env:ACCOUNTING_DATA_DIR = Join-Path $env:LOCALAPPDATA 'AccountingWebPracticeAI/data'
+}
+.\.venv\Scripts\python.exe manage.py platform_owner "your-username"
+```
+
+This designates the first system owner. New registrations default to **User** at the system level. The system owner alone can grant and revoke **System admin** access from **User administration**. System admins can search accounts and lock or unlock standard users with a reason. The audit log records who performed each change and when. Locking an account ends its sessions. Before locking a company's last active owner, the system owner must transfer company ownership to another active member. Access to invoices and exports continues to follow workspace membership.
+
+Run `manage.py platform_owner` with no username to look up the system owner, then `manage.py changepassword <username>` if the owner forgot their password. Run both commands on the host using the same Python and database settings. A password reset invalidates the old sessions.
+
 ## Reconcile an external register
 
 Select **Reconcile** after signing in. Download the template and fill it from a separate register, or use an existing workbook with the same column labels in row 1. The app uses the `Invoices` sheet when present and otherwise reads the first sheet. Keep invoice identifiers as text and enter dates as Excel dates or ISO dates (`YYYY-MM-DD`). Use values in the six required columns because formula cells are flagged for review.

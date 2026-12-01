@@ -7,6 +7,7 @@
 </div>
 <section class="card review-card">
   <h2>{% translate "Profile" %}</h2>
+  <p>{% translate "System role" %} · {% if request.user.platformaccess %}{{ request.user.platformaccess.get_role_display }}{% else %}{% translate "User" %}{% endif %}</p>
   <form method="post">{% csrf_token %}
     <div class="field-grid">{% for field in details %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}</div>
     <div class="actions"><button class="button primary" name="action" value="details" type="submit">{% translate "Save profile" %}</button></div>

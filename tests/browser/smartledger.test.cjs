@@ -113,6 +113,13 @@ async function register(page, prefix, invite = "") {
   return { username, password };
 }
 
+async function signIn(page, username, password) {
+  await page.goto("/login/");
+  await page.getByLabel("Username:", { exact: true }).fill(username);
+  await page.getByLabel("Password:", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+}
+
 async function upload(page, files) {
   await page.getByRole("link", { name: "Overview", exact: true }).click();
   await page.locator('input[type="file"][name="files"]').setInputFiles(files);
@@ -405,4 +412,49 @@ browserTest("open the user guide and switch SmartLedger between English and Viet
   await page.getByRole("button", { name: "Áp dụng", exact: true }).click();
   await page.getByRole("heading", { name: "User guide", exact: true }).waitFor();
   assert.equal(await page.locator("html").getAttribute("lang"), "en");
+});
+
+browserTest("system owner grants and revokes admin while admin locks and unlocks a standard user", { timeout: 45000 }, async (t) => {
+  const founder = await openPage(t);
+  const admin = await openPage(t);
+  const participant = await openPage(t);
+  const colleague = await register(admin, "system-admin");
+  const testPassword = "Synthetic-browser-test-only-2026";
+  await signIn(participant, "evidence-standard-user", testPassword);
+  await participant.getByRole("heading", { name: "Supplier invoices", exact: true }).waitFor();
+  await signIn(founder, "evidence-system-owner", testPassword);
+  await founder.getByRole("heading", { name: "User administration", exact: true }).waitFor();
+  await founder.getByPlaceholder("Username or email").fill(colleague.username);
+  await founder.getByRole("button", { name: "Filter", exact: true }).click();
+  assert.equal(await founder.getByRole("link", { name: "evidence-standard-user", exact: true }).count(), 0);
+  await founder.getByRole("link", { name: colleague.username, exact: true }).click();
+  await founder.getByRole("button", { name: "Grant admin access", exact: true }).click();
+  await founder.getByRole("button", { name: "Revoke admin access", exact: true }).waitFor();
+  await founder.getByRole("link", { name: "User administration", exact: true }).first().click();
+  await founder.getByRole("row").filter({ hasText: colleague.username }).getByText("System admin", { exact: true }).waitFor();
+  await captureEvidence(founder, "17-system-user-administration");
+
+  await admin.reload();
+  await admin.getByRole("link", { name: "User administration", exact: true }).click();
+  await admin.getByRole("link", { name: "evidence-standard-user", exact: true }).click();
+  assert.equal(await admin.getByRole("button", { name: "Grant admin access", exact: true }).count(), 0);
+  await admin.getByLabel("Reason", { exact: true }).fill("Scheduled access review");
+  await admin.getByRole("button", { name: "Lock account", exact: true }).click();
+  await admin.getByRole("button", { name: "Unlock account", exact: true }).waitFor();
+  await captureEvidence(admin, "18-locked-user-account");
+  await admin.getByLabel("Reason", { exact: true }).fill("Access review complete");
+  await admin.getByRole("button", { name: "Unlock account", exact: true }).click();
+  await admin.getByRole("button", { name: "Lock account", exact: true }).waitFor();
+  await participant.reload();
+  await participant.getByRole("button", { name: "Sign in", exact: true }).waitFor();
+
+  await founder.getByRole("link", { name: colleague.username, exact: true }).click();
+  await founder.getByRole("button", { name: "Revoke admin access", exact: true }).click();
+  await founder.getByRole("button", { name: "Grant admin access", exact: true }).waitFor();
+  assert.equal((await admin.goto("/system/users/")).status(), 403);
+  await founder.getByRole("link", { name: "Audit log", exact: true }).click();
+  for (const activity of ["Granted admin", "Revoked admin", "Locked account", "Unlocked account"]) {
+    await founder.getByRole("cell", { name: activity, exact: true }).waitFor();
+  }
+  await captureEvidence(founder, "19-system-audit-log");
 });

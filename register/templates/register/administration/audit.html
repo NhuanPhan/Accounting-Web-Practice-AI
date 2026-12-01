@@ -1,0 +1,32 @@
+{% extends 'register/base.html' %}
+{% load i18n %}
+{% block title %}{% translate "Audit log" %}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>{% translate "Audit log" %}</h1></div></div>
+<section class="card document-card" aria-label='{% translate "Account activity" %}'>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th scope="col">{% translate "Date" %}</th><th scope="col">{% translate "By" %}</th>
+        <th scope="col">{% translate "Account" %}</th><th scope="col">{% translate "Action" %}</th>
+        <th scope="col">{% translate "Reason" %}</th></tr></thead>
+      <tbody>
+        {% for event in page %}<tr>
+          <td>{{ event.created_at|date:"Y-m-d H:i" }}</td>
+          <td>{% if event.actor_name %}{{ event.actor_name }}{% else %}{% translate "Server operator" %}{% endif %}</td>
+          <td>{{ event.target_name }}</td>
+          <td>{{ event.get_action_display }}
+            {% if event.action == 'transfer' %}<small>{{ event.before }} → {{ event.after }}</small>{% endif %}</td>
+          <td>{{ event.reason|default:"—" }}</td>
+        </tr>{% empty %}<tr><td colspan="5" class="empty">{% translate "No account activity yet." %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page.has_other_pages %}
+  <nav class="pagination" aria-label='{% translate "Audit log pages" %}'>
+    {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">{% translate "Previous" %}</a>{% endif %}
+    <span>{% blocktranslate with page_number=page.number pages=page.paginator.num_pages %}Page {{ page_number }} of {{ pages }}{% endblocktranslate %}</span>
+    {% if page.has_next %}<a href="?page={{ page.next_page_number }}">{% translate "Next" %}</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}

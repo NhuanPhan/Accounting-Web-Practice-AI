@@ -1,0 +1,53 @@
+{% extends 'register/base.html' %}
+{% load i18n %}
+{% block title %}{% translate "User administration" %}{% endblock %}
+{% block content %}
+<div class="page-heading"><div>
+  <h1>{% translate "User administration" %}</h1>
+  <p>{% translate "Find accounts registered on this SmartLedger instance." %}</p>
+</div></div>
+
+<section class="card document-card" aria-label='{% translate "Accounts" %}'>
+  <form method="get" class="filters">
+    <label>{% translate "Search" %}<input name="q" type="search" value="{{ query }}" placeholder='{% translate "Username or email" %}'></label>
+    <label>{% translate "Company" %}<select name="company">
+      <option value="">{% translate "All companies" %}</option>
+      {% for company in companies %}<option value="{{ company.pk }}" {% if company.pk|stringformat:"s" == company_id %}selected{% endif %}>{{ company.name }}</option>{% endfor %}
+    </select></label>
+    <label>{% translate "System role" %}<select name="role">
+      <option value="">{% translate "All roles" %}</option>
+      {% for value, label in roles %}<option value="{{ value }}" {% if value == role %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></label>
+    <label>{% translate "Status" %}<select name="status">
+      <option value="">{% translate "All statuses" %}</option>
+      <option value="active" {% if status == 'active' %}selected{% endif %}>{% translate "Active" %}</option>
+      <option value="locked" {% if status == 'locked' %}selected{% endif %}>{% translate "Locked" %}</option>
+    </select></label>
+    <button type="submit" class="button outline">{% translate "Filter" %}</button>
+  </form>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th scope="col">{% translate "Username" %}</th><th scope="col">{% translate "Company" %}</th>
+        <th scope="col">{% translate "System role" %}</th><th scope="col">{% translate "Status" %}</th>
+        <th scope="col">{% translate "Last login" %}</th></tr></thead>
+      <tbody>
+        {% for account in page %}<tr>
+          <th scope="row"><a class="file-link" href="{% url 'platform-user' account.pk %}">{{ account.username }}</a>
+            {% if account.email %}<small>{{ account.email }}</small>{% endif %}</th>
+          <td>{{ account.membership.company.name|default:"—" }}</td>
+          <td>{% if account.platformaccess %}{{ account.platformaccess.get_role_display }}{% else %}{% translate "User" %}{% endif %}</td>
+          <td>{% if account.is_active %}<span class="status ready">{% translate "Active" %}</span>{% else %}<span class="status invalid">{% translate "Locked" %}</span>{% endif %}</td>
+          <td>{{ account.last_login|date:"Y-m-d H:i"|default:"—" }}</td>
+        </tr>{% empty %}<tr><td colspan="5" class="empty">{% translate "No accounts match these filters." %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page.has_other_pages %}
+  <nav class="pagination" aria-label='{% translate "Account pages" %}'>
+    {% if page.has_previous %}<a href="?{% if filters %}{{ filters }}&amp;{% endif %}page={{ page.previous_page_number }}">{% translate "Previous" %}</a>{% endif %}
+    <span>{% blocktranslate with page_number=page.number pages=page.paginator.num_pages %}Page {{ page_number }} of {{ pages }}{% endblocktranslate %}</span>
+    {% if page.has_next %}<a href="?{% if filters %}{{ filters }}&amp;{% endif %}page={{ page.next_page_number }}">{% translate "Next" %}</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}

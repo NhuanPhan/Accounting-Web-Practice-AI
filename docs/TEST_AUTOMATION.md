@@ -47,6 +47,7 @@ In GitHub, open **Actions → Deployment evidence**, select a run, and download 
 | Feature | Automated checks |
 |---|---|
 | Registration, login and profile | Browser registration and sign-in round trip, profile updates, password change and session continuity, invitation expiry and single-use redemption. |
+| System user administration | Browser grant, revoke, lock and unlock flow with screenshots. Django checks direct-request authorization, session revocation, workspace isolation, ownership transfer and system-owner lookup. |
 | Workspace permissions | Owner inviting and changing roles, viewer restrictions, download of a workspace's saved file, cross-company access returning 404, CSRF on upload. |
 | Documents and imports | Browser upload of a mixed XML, PDF and XLSX batch, original file downloads, search and date/status filters, unsupported inputs, duplicates and partial-export confirmation. |
 | Review and calculations | Corrections and stale revisions, validation warnings, decimal and identifier preservation, source totals by currency and supplier, blank source tax handling. |

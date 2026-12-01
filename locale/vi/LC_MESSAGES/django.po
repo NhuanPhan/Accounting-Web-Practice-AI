@@ -41,14 +41,53 @@ msgstr "Cần ghi chú khi lưu chỉnh sửa hoặc duyệt hóa đơn còn c�
 msgid "A processor can upload, correct and export. A viewer can open records and download existing files."
 msgstr "Người xử lý có thể tải lên, chỉnh sửa và xuất dữ liệu. Người xem có thể mở hồ sơ và tải tệp có sẵn."
 
+msgid "Account"
+msgstr "Tài khoản"
+
+msgid "Account activity"
+msgstr "Hoạt động tài khoản"
+
+msgid "Account details"
+msgstr "Thông tin tài khoản"
+
+msgid "Account pages"
+msgstr "Các trang tài khoản"
+
+msgid "Account status"
+msgstr "Trạng thái tài khoản"
+
+msgid "Account updated."
+msgstr "Đã cập nhật tài khoản."
+
+msgid "Accounts"
+msgstr "Danh sách tài khoản"
+
+msgid "Action"
+msgstr "Thao tác"
+
+msgid "Active"
+msgstr "Đang hoạt động"
+
 msgid "Add a note when correcting values or confirming an exception."
 msgstr "Thêm ghi chú khi sửa dữ liệu hoặc xác nhận ngoại lệ."
+
+msgid "Add an active company member before transferring ownership."
+msgstr "Thêm một thành viên đang hoạt động vào công ty trước khi chuyển quyền sở hữu."
 
 msgid "Added %(count)s document(s). See each result in the register."
 msgstr "Đã thêm %(count)s tài liệu. Xem từng kết quả trong sổ hóa đơn."
 
 msgid "Additional cost before tax"
 msgstr "Chi phí bổ sung chưa thuế"
+
+msgid "Admin access"
+msgstr "Quyền quản trị"
+
+msgid "All companies"
+msgstr "Tất cả công ty"
+
+msgid "All roles"
+msgstr "Tất cả vai trò"
 
 msgid "All statuses"
 msgstr "Tất cả trạng thái"
@@ -82,6 +121,12 @@ msgstr "Đã duyệt"
 
 msgid "Ask your administrator to add you to a company workspace."
 msgstr "Hãy nhờ quản trị viên thêm bạn vào không gian làm việc của công ty."
+
+msgid "Audit log"
+msgstr "Nhật ký quản trị"
+
+msgid "Audit log pages"
+msgstr "Các trang nhật ký quản trị"
 
 msgid "Awaiting result"
 msgstr "Đang chờ kết quả"
@@ -167,6 +212,12 @@ msgstr "Chọn tệp .xlsx không quá 2 MB."
 msgid "Choose an XML, PDF, or XLSX file."
 msgstr "Chọn tệp XML, PDF hoặc XLSX."
 
+msgid "Choose an active member of the same company."
+msgstr "Chọn một thành viên đang hoạt động trong cùng công ty."
+
+msgid "Choose an active member of this company. The current owner becomes a processor."
+msgstr "Chọn một thành viên đang hoạt động trong công ty. Chủ công ty hiện tại sẽ chuyển sang vai trò xử lý."
+
 msgid "Choose an end date on or after the start date."
 msgstr "Chọn ngày kết thúc từ ngày bắt đầu trở đi."
 
@@ -175,6 +226,12 @@ msgstr "Chọn cách tổng hợp số tiền từ hóa đơn gốc trong bảng
 
 msgid "Choose invoice files"
 msgstr "Chọn tệp hóa đơn"
+
+msgid "Company"
+msgstr "Công ty"
+
+msgid "Company role"
+msgstr "Vai trò trong công ty"
 
 msgid "Compare exportable invoices and an external Excel register for the same invoice dates."
 msgstr "So sánh hóa đơn đủ điều kiện xuất với sổ Excel bên ngoài trong cùng kỳ hóa đơn."
@@ -227,11 +284,17 @@ msgstr "Loại tiền tệ phải là mã ba chữ cái, chẳng hạn VND."
 msgid "Currency must be a three-letter code."
 msgstr "Loại tiền tệ phải là mã gồm ba chữ cái."
 
+msgid "Date"
+msgstr "Ngày"
+
 msgid "Describe your correction or how you resolved the exception."
 msgstr "Ghi rõ nội dung chỉnh sửa hoặc cách xử lý ngoại lệ."
 
 msgid "Description"
 msgstr "Mô tả"
+
+msgid "Designated system owner"
+msgstr "Chỉ định Chủ hệ thống"
 
 msgid "Details"
 msgstr "Chi tiết"
@@ -283,6 +346,9 @@ msgstr "Nhập tên công ty hoặc mã mời."
 
 msgid "Enter a decimal using a period, up to 18 whole and 8 fractional digits."
 msgstr "Nhập số thập phân dùng dấu chấm, tối đa 18 chữ số phần nguyên và 8 chữ số phần thập phân."
+
+msgid "Enter a reason for changing the account status."
+msgstr "Nhập lý do thay đổi trạng thái tài khoản."
 
 msgid "Enter at most %(limit)s characters after normalization."
 msgstr "Nhập tối đa %(limit)s ký tự sau khi chuẩn hóa."
@@ -363,6 +429,9 @@ msgstr "Tệp đã nhận"
 msgid "Filter"
 msgstr "Lọc"
 
+msgid "Find accounts registered on this SmartLedger instance."
+msgstr "Tìm các tài khoản đã đăng ký trên bản SmartLedger này."
+
 msgid "Find an invoice, review its details, or download the original."
 msgstr "Tìm hóa đơn, kiểm tra chi tiết hoặc tải tệp gốc."
 
@@ -377,6 +446,12 @@ msgstr "Tạo mã mời"
 
 msgid "Go to Overview"
 msgstr "Mở Tổng quan"
+
+msgid "Grant admin access"
+msgstr "Cấp quyền quản trị"
+
+msgid "Granted admin"
+msgstr "Cấp quyền quản trị"
 
 msgid "History"
 msgstr "Lịch sử"
@@ -471,6 +546,9 @@ msgstr "Các mục cần kiểm tra"
 msgid "Language"
 msgstr "Ngôn ngữ"
 
+msgid "Last login"
+msgstr "Đăng nhập gần nhất"
+
 msgid "Line"
 msgstr "Dòng"
 
@@ -494,6 +572,18 @@ msgstr "Dòng hàng hóa, dịch vụ"
 
 msgid "Line sum minus subtotal"
 msgstr "Tổng dòng trừ tiền trước thuế"
+
+msgid "Lock account"
+msgstr "Khóa tài khoản"
+
+msgid "Locked"
+msgstr "Đã khóa"
+
+msgid "Locked account"
+msgstr "Khóa tài khoản"
+
+msgid "Locking this account ends its active sessions."
+msgstr "Khóa tài khoản sẽ kết thúc các phiên đăng nhập hiện tại."
 
 msgid "Manage access to %(company_name)s."
 msgstr "Quản lý quyền truy cập vào %(company_name)s."
@@ -540,8 +630,17 @@ msgstr "Cần kiểm tra"
 msgid "New company name"
 msgstr "Tên công ty mới"
 
+msgid "New company owner"
+msgstr "Chủ công ty mới"
+
 msgid "Next"
 msgstr "Trang sau"
+
+msgid "No account activity yet."
+msgstr "Chưa có hoạt động quản trị."
+
+msgid "No accounts match these filters."
+msgstr "Không có tài khoản phù hợp với bộ lọc."
 
 msgid "No batches yet."
 msgstr "Chưa có lô nào."
@@ -687,6 +786,9 @@ msgstr "Sẵn sàng xuất Excel"
 msgid "Ready to export"
 msgstr "Sẵn sàng xuất"
 
+msgid "Reason"
+msgstr "Lý do"
+
 msgid "Recent uploads"
 msgstr "Tải lên gần đây"
 
@@ -707,6 +809,12 @@ msgstr "Kiểm tra các tệp bị loại và xác nhận tải bản xuất m�
 
 msgid "Review the purchase costs saved on invoices in this batch, grouped by project or trip, expense category, and currency."
 msgstr "Xem chi phí mua đã lưu trong lô, gộp theo mã công trình hoặc chuyến xe, khoản mục và loại tiền."
+
+msgid "Revoke admin access"
+msgstr "Thu hồi quyền quản trị"
+
+msgid "Revoked admin"
+msgstr "Thu hồi quyền quản trị"
 
 msgid "Role"
 msgstr "Vai trò"
@@ -759,6 +867,9 @@ msgstr "Mã số thuế bên bán"
 msgid "Separate the six fields on each PDF item line with |."
 msgstr "Dùng dấu gạch đứng để phân cách sáu trường trên mỗi dòng hàng hóa, dịch vụ trong PDF."
 
+msgid "Server operator"
+msgstr "Người vận hành máy chủ"
+
 msgid "Settings"
 msgstr "Cài đặt"
 
@@ -809,6 +920,21 @@ msgstr "Hóa đơn nhà cung cấp"
 
 msgid "Supplier, invoice number, or file"
 msgstr "Nhà cung cấp, số hóa đơn hoặc tên tệp"
+
+msgid "System admin"
+msgstr "Quản trị viên hệ thống"
+
+msgid "System administration"
+msgstr "Quản trị hệ thống"
+
+msgid "System admins can manage standard accounts across companies."
+msgstr "Quản trị viên hệ thống có thể quản lý tài khoản thông thường ở các công ty."
+
+msgid "System owner"
+msgstr "Chủ hệ thống"
+
+msgid "System role"
+msgstr "Vai trò hệ thống"
 
 msgid "Tax amount"
 msgstr "Tiền thuế"
@@ -891,6 +1017,18 @@ msgstr "Theo dõi chi phí theo công trình hoặc chuyến xe. Chỉ nhập kh
 msgid "Track your imports and get each batch ready for Excel."
 msgstr "Theo dõi các đợt tải lên và chuẩn bị dữ liệu để xuất Excel."
 
+msgid "Transfer company ownership"
+msgstr "Chuyển quyền Chủ công ty"
+
+msgid "Transfer company ownership before locking its last active owner."
+msgstr "Chuyển quyền Chủ công ty trước khi khóa tài khoản chủ sở hữu đang hoạt động cuối cùng."
+
+msgid "Transfer ownership"
+msgstr "Chuyển quyền sở hữu"
+
+msgid "Transferred company ownership"
+msgstr "Chuyển quyền Chủ công ty"
+
 msgid "Unavailable"
 msgstr "Không có dữ liệu"
 
@@ -899,6 +1037,15 @@ msgstr "Đơn vị tính"
 
 msgid "Unit price"
 msgstr "Đơn giá"
+
+msgid "Unlock account"
+msgstr "Mở khóa tài khoản"
+
+msgid "Unlock this account before granting admin access."
+msgstr "Mở khóa tài khoản trước khi cấp quyền quản trị."
+
+msgid "Unlocked account"
+msgstr "Mở khóa tài khoản"
 
 msgid "Unspecified rate"
 msgstr "Thiếu thuế suất"
@@ -963,11 +1110,20 @@ msgstr "Dùng mẫu nhập hóa đơn nếu mỗi tệp có một hóa đơn. V�
 msgid "Use your company workspace account."
 msgstr "Đăng nhập bằng tài khoản của công ty bạn."
 
+msgid "User"
+msgstr "Người dùng"
+
+msgid "User administration"
+msgstr "Quản trị người dùng"
+
 msgid "User guide"
 msgstr "Hướng dẫn sử dụng"
 
 msgid "Username"
 msgstr "Tên đăng nhập"
+
+msgid "Username or email"
+msgstr "Tên đăng nhập hoặc email"
 
 msgid "Utilities"
 msgstr "Tiện ích"

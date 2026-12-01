@@ -1,7 +1,9 @@
 import os
+from io import StringIO
 from pathlib import Path
 from wsgiref.simple_server import WSGIRequestHandler, make_server
 
+from django.contrib.auth import get_user_model
 from django.contrib.staticfiles.handlers import StaticFilesHandler
 from django.core.management import call_command
 from django.core.wsgi import get_wsgi_application
@@ -17,7 +19,17 @@ def main():
     application = StaticFilesHandler(get_wsgi_application())
     call_command("migrate", interactive=False, verbosity=0)
 
+    from register.models import Company, Membership
     from register.tests.fixtures import sample_xlsx
+
+    user_model = get_user_model()
+    founder = user_model.objects.create_user(username="evidence-system-owner", password="Synthetic-browser-test-only-2026")
+    member = user_model.objects.create_user(username="evidence-standard-user", password="Synthetic-browser-test-only-2026")
+    call_command("platform_owner", founder.username, verbosity=0, stdout=StringIO())
+
+    company = Company.objects.create(name="Example Logistics")
+    Membership.objects.create(user=founder, company=company, role=Membership.Role.OWNER)
+    Membership.objects.create(user=member, company=company, role=Membership.Role.PROCESSOR)
 
     data_dir = Path(os.environ["ACCOUNTING_DATA_DIR"])
     (data_dir / "example-invoice.xlsx").write_bytes(sample_xlsx())

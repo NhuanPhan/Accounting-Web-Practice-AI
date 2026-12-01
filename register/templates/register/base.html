@@ -8,13 +8,14 @@
   <link rel="stylesheet" href="{% static 'register/register.css' %}?v=9">
   {% block scripts %}{% endblock %}
 </head>
-<body class="{% if company %}app-page{% else %}auth-page{% endif %}">
+<body class="{% if company or system_panel %}app-page{% else %}auth-page{% endif %}">
   <div class="app-frame">
-    {% if company %}
+    {% if company or system_panel %}
     <aside class="sidebar">
       {% include 'register/brand.html' %}
       <nav class="side-nav" aria-label='{% translate "Workspace" %}'>
         {% with view=request.resolver_match.url_name %}
+        {% if company %}
         <a href="{% url 'register' %}" {% if view == 'register' %}aria-current="page"{% endif %}><span class="nav-icon overview-icon" aria-hidden="true"></span>{% translate "Overview" %}</a>
         <a href="{% url 'documents' %}" {% if view == 'documents' or view == 'review' or view == 'batch-review' or view == 'batch' or view == 'batch-calculations' %}aria-current="page"{% endif %}><span class="nav-icon documents-icon" aria-hidden="true"></span>{% translate "Documents" %}</a>
         <a href="{% url 'history' %}" {% if view == 'history' %}aria-current="page"{% endif %}><span class="nav-icon history-icon" aria-hidden="true"></span>{% translate "History" %}</a>
@@ -22,6 +23,13 @@
         <a href="{% url 'profile' %}" {% if view == 'profile' %}aria-current="page"{% endif %}><span class="nav-icon settings-icon" aria-hidden="true"></span>{% translate "Settings" %}</a>
         <a href="{% url 'utilities' %}" {% if view == 'utilities' %}aria-current="page"{% endif %}><span class="nav-icon utilities-icon" aria-hidden="true"></span>{% translate "Utilities" %}</a>
         {% if request.user.membership.can_manage %}<a href="{% url 'people' %}" {% if view == 'people' %}aria-current="page"{% endif %}><span class="nav-icon people-icon" aria-hidden="true"></span>{% translate "People" %}</a>{% endif %}
+        {% elif request.user.membership %}
+        <a href="{% url 'register' %}"><span class="nav-icon overview-icon" aria-hidden="true"></span>{% translate "Workspace" %}</a>
+        {% endif %}
+        {% if request.user.platformaccess.role == 'owner' or request.user.platformaccess.role == 'admin' %}
+        <a href="{% url 'platform-users' %}" {% if view == 'platform-users' or view == 'platform-user' %}aria-current="page"{% endif %}><span class="nav-icon people-icon" aria-hidden="true"></span>{% translate "User administration" %}</a>
+        {% if system_panel %}<a href="{% url 'platform-audit' %}" {% if view == 'platform-audit' %}aria-current="page"{% endif %}><span class="nav-icon history-icon" aria-hidden="true"></span>{% translate "Audit log" %}</a>{% endif %}
+        {% endif %}
         {% endwith %}
       </nav>
       <form class="sidebar-end" method="post" action="{% url 'logout' %}">
@@ -43,16 +51,20 @@
     </aside>
     {% endif %}
     <div class="workspace">
-      {% if company %}
+      {% if company or system_panel %}
       <header class="workspace-bar">
         <div class="workspace-identity">
-          <span class="workspace-mark" aria-hidden="true">{{ company.name|first|upper }}</span>
-          <span>{{ company.name }}</span>
+          <span class="workspace-mark" aria-hidden="true">{% if system_panel %}S{% else %}{{ company.name|first|upper }}{% endif %}</span>
+          <span>{% if system_panel %}{% translate "System administration" %}{% else %}{{ company.name }}{% endif %}</span>
         </div>
+        {% if request.user.membership %}
         <a class="profile-link" href="{% url 'profile' %}">
           <span class="profile-name">{{ request.user.get_short_name|default:request.user.username }}</span>
           <span class="avatar" aria-hidden="true">{{ request.user.username|first|upper }}</span>
         </a>
+        {% else %}
+        <span class="profile-name">{{ request.user.username }}</span>
+        {% endif %}
       </header>
       {% endif %}
       <main class="shell main{% block main_class %}{% endblock %}">
