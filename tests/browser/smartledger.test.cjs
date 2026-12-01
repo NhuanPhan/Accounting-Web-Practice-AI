@@ -367,6 +367,53 @@ browserTest("keep the main controls usable at a 390-pixel mobile viewport", { ti
   await recentBatches.waitFor({ state: "hidden" });
 });
 
+browserTest("persist dark mode across pages and keep recent uploads below the full-width upload form", { timeout: 35000 }, async (t) => {
+  const page = await openPage(t);
+  await register(page, "appearance");
+  const lightBackground = await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
+  await page.getByRole("link", { name: "Utilities", exact: true }).click();
+  await page.getByRole("button", { name: "Dark", exact: true }).click();
+  assert.equal(await page.getByRole("button", { name: "Dark", exact: true }).getAttribute("aria-pressed"), "true");
+  await page.reload();
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), "dark");
+  assert.notEqual(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor), lightBackground);
+  await captureEvidence(page, "47-dark-mode-utilities");
+
+  await upload(page, [sampleXml]);
+  await page.getByRole("link", { name: "Overview", exact: true }).click();
+  const uploadPanel = page.getByRole("region", { name: "Upload invoices", exact: true });
+  const recent = page.getByRole("region", { name: "Recent uploads", exact: true });
+  const documents = page.getByRole("region", { name: "Documents", exact: true });
+  const uploadBounds = await uploadPanel.boundingBox();
+  const recentBounds = await recent.boundingBox();
+  const collapsedDocuments = await documents.boundingBox();
+  assert.equal(recentBounds.x, uploadBounds.x);
+  assert.equal(recentBounds.width, uploadBounds.width);
+  assert.ok(recentBounds.y >= uploadBounds.y + uploadBounds.height);
+  const collapsedGap = collapsedDocuments.y - recentBounds.y - recentBounds.height;
+  assert.ok(collapsedGap >= 0 && collapsedGap < 28);
+  await captureEvidence(page, "48-dark-mode-overview-collapsed");
+  await recent.locator("summary").click();
+  await recent.locator(".batch-link").waitFor();
+  assert.ok((await documents.boundingBox()).y > collapsedDocuments.y);
+  await captureEvidence(page, "49-dark-mode-overview-expanded");
+  await recent.locator("summary").click();
+  assert.equal((await documents.boundingBox()).y, collapsedDocuments.y);
+
+  await page.getByRole("link", { name: "History", exact: true }).click();
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
+  await page.getByRole("button", { name: "More actions", exact: true }).click();
+  await page.getByRole("link", { name: "View calculations", exact: true }).waitFor();
+  await captureEvidence(page, "50-dark-mode-history");
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("link", { name: "Utilities", exact: true }).click();
+  await page.getByRole("button", { name: "Light", exact: true }).click();
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor), lightBackground);
+});
+
 browserTest("open the user guide and switch SmartLedger between English and Vietnamese", { timeout: 40000 }, async (t) => {
   const page = await openPage(t, { viewport: { width: 390, height: 844 } });
   await page.goto("/login/?next=/utilities/");

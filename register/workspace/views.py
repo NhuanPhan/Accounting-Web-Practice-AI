@@ -3,6 +3,7 @@ from hashlib import sha256
 from secrets import token_urlsafe
 
 from django import forms
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model, login, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
@@ -200,3 +201,17 @@ def change_role(request, member_id):
 @require_GET
 def utilities(request):
     return render(request, "register/utilities.html", {"company": company_for(request)})
+
+
+@login_required
+@require_POST
+def set_theme(request):
+    company_for(request)
+    theme = request.POST.get("theme")
+    response = redirect("utilities")
+    if theme in {"light", "dark"}:
+        response.set_cookie("smartledger_theme", theme, max_age=timedelta(days=365), httponly=True,
+                            secure=settings.SESSION_COOKIE_SECURE, samesite="Lax")
+    else:
+        messages.error(request, _("Choose a valid color theme."))
+    return response

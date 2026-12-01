@@ -12,6 +12,7 @@ urlpatterns = [
     path("profile/", views.profile, name="profile"),
     path("settings/password/", views.change_password, name="change-password"),
     path("utilities/", views.utilities, name="utilities"),
+    path("utilities/theme/", views.set_theme, name="set-theme"),
     path("language/", set_language, name="set_language"),
     path("settings/calculations/", views.calculation_settings, name="calculation-settings"),
     path("people/", views.people, name="people"),

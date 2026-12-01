@@ -14,6 +14,26 @@ from .fixtures import SAMPLE
 
 
 class WorkspaceTests(RegisterTestCase):
+    def test_theme_preference_requires_a_valid_post_and_applies_across_pages(self):
+        url = reverse("set-theme")
+        self.assertContains(self.client.get(reverse("utilities")), 'data-theme="light"')
+        self.assertEqual(self.client.get(url).status_code, 405)
+        self.assertEqual(Client().post(url, {"theme": "dark"}).status_code, 302)
+        guarded = Client(enforce_csrf_checks=True)
+        guarded.force_login(self.user)
+        self.assertEqual(guarded.post(url, {"theme": "dark"}).status_code, 403)
+
+        applied = self.client.post(url, {"theme": "dark"}, follow=True)
+        self.assertContains(applied, 'data-theme="dark"')
+        self.assertEqual(self.client.cookies["smartledger_theme"].value, "dark")
+        self.assertTrue(self.client.cookies["smartledger_theme"]["httponly"])
+        self.assertContains(self.client.get(reverse("history")), 'data-theme="dark"')
+        invalid = self.client.post(url, {"theme": "invalid"}, follow=True)
+        self.assertContains(invalid, "Choose a valid color theme.")
+        self.assertContains(invalid, 'data-theme="dark"')
+        changed = self.client.post(url, {"theme": "light"}, follow=True)
+        self.assertContains(changed, 'data-theme="light"')
+
     def test_utilities_respects_access_and_updates_the_browser_language(self):
         url = reverse("utilities")
         self.assertRedirects(Client().get(url), reverse("login") + "?next=" + url)

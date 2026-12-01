@@ -55,7 +55,7 @@ In GitHub, open **Actions → Deployment evidence**, select a run, and download 
 | Excel export and History | Expected workbook data and worksheets, export only from the selected batch, saved download byte-for-byte identical to the browser's original export. |
 | Import cleanup | Owner-only document, batch and workbook deletion, confirmation and cancellation, CSRF and cross-company isolation, shared document protection, re-import, retained Excel snapshots and stale batch-impact confirmation. Browser evidence shows affected batches and desktop or mobile action menus. |
 | Reconciliation | Browser display of missing records in either register, plus Django checks for mismatches, ambiguous keys, dates and invalid cells. |
-| Responsive layout | Browser navigation and upload controls at a 390-pixel viewport. |
-| Utilities and language | Bilingual user guide, keyboard and single-section expansion, language selection before and after sign-in, Vietnamese upload controls and unchanged Excel headers. |
+| Responsive layout | Browser navigation and upload controls at a 390-pixel viewport, with a full-width Recent uploads strip that collapses without reserving extra space. |
+| Utilities and appearance | Bilingual user guide, keyboard and single-section expansion, language selection, persistent Light and Dark themes, Vietnamese uploads and unchanged Excel headers. |
 
 These suites exercise currently supported input layouts. Tests for OCR, additional invoice layouts and a deployed environment will use separate fixtures when those capabilities are introduced.

@@ -1,11 +1,11 @@
 {% load static i18n %}
 <!doctype html>
-<html lang="{{ request.LANGUAGE_CODE }}">
+<html lang="{{ request.LANGUAGE_CODE }}" data-theme="{% if request.COOKIES.smartledger_theme == 'dark' %}dark{% else %}light{% endif %}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% translate "Overview" %}{% endblock %} · SmartLedger</title>
-  <link rel="stylesheet" href="{% static 'register/register.css' %}?v=15">
+  <link rel="stylesheet" href="{% static 'register/register.css' %}?v=16">
   <script src="{% static 'register/record-actions.js' %}" defer></script>
   {% block scripts %}{% endblock %}
 </head>

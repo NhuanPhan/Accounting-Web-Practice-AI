@@ -128,6 +128,9 @@ msgstr "Một tệp XML khác có cùng mã số thuế bên bán, ký hiệu v�
 msgid "Another file has the same seller tax code, invoice symbol and invoice number."
 msgstr "Một tệp khác có cùng mã số thuế bên bán, ký hiệu và số hóa đơn."
 
+msgid "Appearance"
+msgstr "Giao diện"
+
 msgid "Apply language"
 msgstr "Áp dụng"
 
@@ -239,6 +242,9 @@ msgstr "Kiểm tra tổng tiền và xuất Excel"
 msgid "Choose Excel file"
 msgstr "Chọn tệp Excel"
 
+msgid "Choose a color theme for this browser."
+msgstr "Chọn chế độ màu cho trình duyệt này."
+
 msgid "Choose a different company name or use an invitation."
 msgstr "Chọn tên công ty khác hoặc dùng mã mời."
 
@@ -250,6 +256,9 @@ msgstr "Chọn một người xử lý hoặc người xem trong công ty này."
 
 msgid "Choose a shorter period with up to %(count)s workspace invoices."
 msgstr "Chọn kỳ ngắn hơn, có tối đa %(count)s hóa đơn trên hệ thống."
+
+msgid "Choose a valid color theme."
+msgstr "Chọn chế độ màu hợp lệ."
 
 msgid "Choose a valid role."
 msgstr "Hãy chọn vai trò hợp lệ."
@@ -274,6 +283,9 @@ msgstr "Chọn cách tổng hợp số tiền từ hóa đơn gốc trong bảng
 
 msgid "Choose invoice files"
 msgstr "Chọn tệp hóa đơn"
+
+msgid "Color theme"
+msgstr "Chế độ màu"
 
 msgid "Company"
 msgstr "Công ty"
@@ -355,6 +367,9 @@ msgstr "Loại tiền tệ phải là mã gồm ba chữ cái."
 
 msgid "Current password"
 msgstr "Mật khẩu hiện tại"
+
+msgid "Dark"
+msgstr "Tối"
 
 msgid "Date"
 msgstr "Ngày"
@@ -671,6 +686,9 @@ msgstr "Ngôn ngữ"
 
 msgid "Last login"
 msgstr "Đăng nhập gần nhất"
+
+msgid "Light"
+msgstr "Sáng"
 
 msgid "Line"
 msgstr "Dòng"

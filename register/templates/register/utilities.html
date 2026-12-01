@@ -3,11 +3,24 @@
 {% block title %}{% translate "Utilities" %}{% endblock %}
 {% block content %}
 <div class="page-heading"><div><h1>{% translate "Utilities" %}</h1></div></div>
-<section class="card review-card utility-language">
-  <h2>{% translate "Language" %}</h2>
-  <p>{% translate "Change the interface language on this browser." %}</p>
-  {% include 'register/language_picker.html' %}
-</section>
+<div class="utility-preferences">
+  <section class="card review-card" aria-labelledby="language-title">
+    <h2 id="language-title">{% translate "Language" %}</h2>
+    <p>{% translate "Change the interface language on this browser." %}</p>
+    {% include 'register/language_picker.html' %}
+  </section>
+  <section class="card review-card" aria-labelledby="appearance-title">
+    <h2 id="appearance-title">{% translate "Appearance" %}</h2>
+    <p>{% translate "Choose a color theme for this browser." %}</p>
+    <form class="theme-picker" method="post" action="{% url 'set-theme' %}" aria-label="{% translate 'Color theme' %}">
+      {% csrf_token %}
+      <button class="button outline" type="submit" name="theme" value="light"
+              aria-pressed="{% if request.COOKIES.smartledger_theme == 'dark' %}false{% else %}true{% endif %}">{% translate "Light" %}</button>
+      <button class="button outline" type="submit" name="theme" value="dark"
+              aria-pressed="{% if request.COOKIES.smartledger_theme == 'dark' %}true{% else %}false{% endif %}">{% translate "Dark" %}</button>
+    </form>
+  </section>
+</div>
 <section class="card review-card" aria-labelledby="guide-title">
   <h2 id="guide-title">{% translate "User guide" %}</h2>
   <div class="guide-sections">
