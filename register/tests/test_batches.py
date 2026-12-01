@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
 from io import BytesIO
 
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -13,7 +13,7 @@ from .fixtures import SAMPLE, SAMPLE_PDF_PATH, sample_pdf, sample_xlsx
 
 
 class BatchesTests(RegisterTestCase):
-    def test_overview_lists_only_the_three_latest_batches_and_links_to_history(self):
+    def test_overview_lists_only_the_four_latest_batches_and_links_to_history(self):
         batches = [UploadBatch.objects.create(company=self.company, uploaded_by=self.user) for _ in range(5)]
         start = timezone.now() - timedelta(minutes=5)
         for offset, batch in enumerate(batches):
@@ -21,12 +21,51 @@ class BatchesTests(RegisterTestCase):
         UploadBatch.objects.create(company=self.outsider.membership.company, uploaded_by=self.outsider)
 
         overview = self.client.get(reverse("register"))
-        self.assertEqual(list(overview.context["recent_batches"]), list(reversed(batches[-3:])))
+        self.assertEqual(list(overview.context["recent_batches"]), list(reversed(batches[-4:])))
         self.assertContains(overview, '<details class="recent-uploads">')
         self.assertContains(overview, reverse("history"))
         self.assertNotContains(overview, reverse("batch", args=[batches[0].pk]))
         history = self.client.get(reverse("history"))
         self.assertEqual(history.context["batches"].paginator.count, 5)
+
+    def test_history_filters_batches_and_exports_without_changing_file_counts(self):
+        second_xml = SAMPLE.replace(b"0000123", b"0000124")
+        _, batch = self.upload_batch(("service-transport.xml", SAMPLE), ("parts.xml", second_xml))
+        self.client.post(reverse("batch-export", args=[batch.pk])).close()
+        export = Export.objects.get(batch=batch)
+        in_period = timezone.make_aware(datetime(2026, 12, 1, 0, 15))
+        UploadBatch.objects.filter(pk=batch.pk).update(created_at=in_period)
+        Export.objects.filter(pk=export.pk).update(created_at=in_period)
+        awaiting = UploadBatch.objects.create(company=self.company, uploaded_by=self.user)
+        UploadBatch.objects.filter(pk=awaiting.pk).update(created_at=in_period)
+        UploadBatch.objects.create(company=self.outsider.membership.company, uploaded_by=self.outsider)
+        history = reverse("history")
+
+        for query in ("transport", str(batch.pk), str(batch.pk)[:8], self.user.username):
+            result = self.client.get(history, {"q": query, "start": "2026-12-01", "end": "2026-12-01",
+                                               "status": "processed"})
+            self.assertEqual(list(result.context["batches"]), [batch])
+            self.assertEqual(result.context["batches"][0].file_count, 2)
+            self.assertEqual(list(result.context["exports"]), [export])
+
+        waiting = self.client.get(history, {"status": "awaiting"})
+        self.assertEqual(list(waiting.context["batches"]), [awaiting])
+        self.assertEqual(list(waiting.context["exports"]), [export])
+        outside = self.client.get(history, {"end": "2026-11-30"})
+        self.assertFalse(list(outside.context["batches"]))
+        self.assertFalse(list(outside.context["exports"]))
+        invalid = self.client.get(history, {"start": "2026-12-02", "end": "2026-12-01"})
+        self.assertContains(invalid, "Choose an end date on or after the start date.")
+
+    def test_history_pagination_preserves_filters(self):
+        UploadBatch.objects.bulk_create([UploadBatch(company=self.company, uploaded_by=self.user) for _ in range(21)])
+        history = reverse("history")
+        params = {"q": self.user.username, "status": "awaiting"}
+        first = self.client.get(history, params)
+        self.assertContains(first, f"q={self.user.username}&amp;status=awaiting&amp;batches=2")
+        second = self.client.get(history, {**params, "batches": 2})
+        self.assertEqual(second.context["batches"].paginator.count, 21)
+        self.assertEqual(len(second.context["batches"]), 1)
 
     def test_one_user_can_sign_in_process_and_download_batch_totals(self):
         self.client.logout()

@@ -45,7 +45,8 @@ class ReconciliationTests(RegisterTestCase):
             (110000, "2026-11-25", 1, "VND", "C26DEMO", "0000124"),
         )
         self.assertContains(response, "Workbook row needs correction")
-        self.assertNotContains(response, "Missing from workbook")
+        self.assertEqual([entry["reasons"] for entry in response.context["result"]["exceptions"]],
+                         [["Workbook row needs correction"]])
         self.assertContains(response, "Seller tax code must be filled in as text")
         self.assertContains(response, "Total must be a decimal value")
         self.assertIn("no-store", response["Cache-Control"])

@@ -1,3 +1,5 @@
+from urllib.parse import urlencode
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
@@ -11,6 +13,7 @@ from django.views.decorators.http import require_GET, require_POST
 from ..models import Document, Export, UploadBatch
 from ..workspace.access import company_for
 from .exports import archive_export, excel_download
+from .history_filters import HistoryFilters
 from .workbooks import TEMPLATE_VERSION, workbook_for
 
 
@@ -38,11 +41,15 @@ def export_register(request):
 @never_cache
 def processing_history(request):
     company = company_for(request)
-    batches = UploadBatch.objects.filter(company=company).annotate(file_count=Count("items")).order_by("-created_at", "id")
+    batches = UploadBatch.objects.filter(company=company).order_by("-created_at", "id")
     exports = Export.objects.filter(company=company).select_related("actor", "batch").order_by("-created_at", "-id")
+    filter_params = {name: value for name in HistoryFilters.base_fields
+                     if (value := request.GET.get(name, "").strip())}
+    filters = HistoryFilters(filter_params if filter_params else None)
+    batches, exports = filters.filter(batches, exports)
     return render(request, "register/history.html", {
-        "company": company,
-        "batches": Paginator(batches, 20).get_page(request.GET.get("batches")),
+        "company": company, "filters": filters, "filter_query": urlencode(filter_params),
+        "batches": Paginator(batches.annotate(file_count=Count("items")), 20).get_page(request.GET.get("batches")),
         "exports": Paginator(exports, 20).get_page(request.GET.get("exports")),
     })
 

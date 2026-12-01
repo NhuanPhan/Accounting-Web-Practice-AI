@@ -3,6 +3,19 @@
 {% block title %}{% translate "Processing history" %}{% endblock %}
 {% block content %}
 <div class="page-heading"><h1>{% translate "Processing history" %}</h1></div>
+<form class="card history-filters" method="get" action="{% url 'history' %}" aria-label="{% translate 'History filters' %}">
+  {{ filters.non_field_errors }}
+  <div class="history-filter-fields">
+    <div class="history-search">{{ filters.q.label_tag }}{{ filters.q }}{{ filters.q.errors }}</div>
+    <div>{{ filters.start.label_tag }}{{ filters.start }}{{ filters.start.errors }}</div>
+    <div>{{ filters.end.label_tag }}{{ filters.end }}{{ filters.end.errors }}</div>
+    <div>{{ filters.status.label_tag }}{{ filters.status }}{{ filters.status.errors }}</div>
+    <div class="record-controls">
+      <button class="button outline" type="submit">{% translate "Filter" %}</button>
+      {% if filter_query %}<a class="utility-link" href="{% url 'history' %}">{% translate "Clear filters" %}</a>{% endif %}
+    </div>
+  </div>
+</form>
 <nav class="history-jump" aria-label="{% translate 'History sections' %}">
   <a href="#uploaded-batches">{% translate "Uploaded batches" %} <span>{{ batches.paginator.count }}</span></a>
   <a href="#excel-exports">{% translate "Excel exports" %} <span>{{ exports.paginator.count }}</span></a>
@@ -23,12 +36,12 @@
           {% include 'register/record_actions.html' with kind='batch' record=batch %}
         {% endif %}
       </div></td>
-    </tr>{% empty %}<tr><td colspan="5" class="empty">{% translate "No batches yet." %}</td></tr>{% endfor %}</tbody>
+    </tr>{% empty %}<tr><td colspan="5" class="empty">{% if filter_query %}{% translate "No batches match these filters." %}{% else %}{% translate "No batches yet." %}{% endif %}</td></tr>{% endfor %}</tbody>
   </table></div>
   {% if batches.has_other_pages %}<nav class="pagination" aria-label='{% translate "Batch history pages" %}'>
-    {% if batches.has_previous %}<a href="?batches={{ batches.previous_page_number }}&amp;exports={{ exports.number }}">{% translate "Previous" %}</a>{% endif %}
+    {% if batches.has_previous %}<a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}batches={{ batches.previous_page_number }}&amp;exports={{ exports.number }}#uploaded-batches">{% translate "Previous" %}</a>{% endif %}
     <span>{% blocktranslate with page_number=batches.number pages=batches.paginator.num_pages %}Page {{ page_number }} of {{ pages }}{% endblocktranslate %}</span>
-    {% if batches.has_next %}<a href="?batches={{ batches.next_page_number }}&amp;exports={{ exports.number }}">{% translate "Next" %}</a>{% endif %}
+    {% if batches.has_next %}<a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}batches={{ batches.next_page_number }}&amp;exports={{ exports.number }}#uploaded-batches">{% translate "Next" %}</a>{% endif %}
   </nav>{% endif %}
 </section>
 <section class="card document-card history-card" id="excel-exports" aria-labelledby="excel-exports-title">
@@ -50,12 +63,12 @@
           {% include 'register/record_actions.html' with kind='export' record=entry %}
         {% endif %}
       </div></td>
-    </tr>{% empty %}<tr><td colspan="5" class="empty">{% translate "Excel downloads will appear here." %}</td></tr>{% endfor %}</tbody>
+    </tr>{% empty %}<tr><td colspan="5" class="empty">{% if filter_query %}{% translate "No Excel exports match these filters." %}{% else %}{% translate "Excel downloads will appear here." %}{% endif %}</td></tr>{% endfor %}</tbody>
   </table></div>
   {% if exports.has_other_pages %}<nav class="pagination" aria-label='{% translate "Excel history pages" %}'>
-    {% if exports.has_previous %}<a href="?batches={{ batches.number }}&amp;exports={{ exports.previous_page_number }}">{% translate "Previous" %}</a>{% endif %}
+    {% if exports.has_previous %}<a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}batches={{ batches.number }}&amp;exports={{ exports.previous_page_number }}#excel-exports">{% translate "Previous" %}</a>{% endif %}
     <span>{% blocktranslate with page_number=exports.number pages=exports.paginator.num_pages %}Page {{ page_number }} of {{ pages }}{% endblocktranslate %}</span>
-    {% if exports.has_next %}<a href="?batches={{ batches.number }}&amp;exports={{ exports.next_page_number }}">{% translate "Next" %}</a>{% endif %}
+    {% if exports.has_next %}<a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}batches={{ batches.number }}&amp;exports={{ exports.next_page_number }}#excel-exports">{% translate "Next" %}</a>{% endif %}
   </nav>{% endif %}
 </section>
 {% endblock %}

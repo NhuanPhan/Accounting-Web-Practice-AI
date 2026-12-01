@@ -384,6 +384,7 @@ p, small { color: var(--dim); }
   margin: 0;
   padding: .75rem;
 }
+.batch-list:has(> li:nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .batch-link { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: .65rem; padding: .65rem .75rem; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-muted); text-decoration: none; }
 .batch-link:hover { background: var(--surface-hover); }
 .batch-link:hover strong { text-decoration: underline; }
@@ -512,6 +513,13 @@ td small { display: block; margin-top: .18rem; }
 .currency-breakdown dd { font-size: .95rem; font-weight: 620; }
 
 .reconcile-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.reconcile-help { margin-bottom: 1.15rem; }
+.reconcile-help summary { padding: .85rem 1.15rem; font-weight: 700; cursor: pointer; }
+.reconcile-help[open] summary { border-bottom: 1px solid var(--line); }
+.reconcile-help .guide-content { padding: .9rem 1.15rem 1.05rem; }
+.reconcile-steps { margin: 0 0 .8rem; padding-inline-start: 1.3rem; color: var(--dim); }
+.reconcile-results-guide { margin-block: .85rem; padding: .7rem .85rem; border-radius: 9px; background: var(--surface-muted); }
+.reconcile-results-guide dd { color: var(--dim); font-size: .86rem; }
 .reconcile-workbook { grid-column: 1 / -1; }
 .workbook-picker { position: relative; margin-top: .3rem; }
 .workbook-picker.is-enhanced {
@@ -588,6 +596,11 @@ h3.report-context { margin-top: 1rem; font-size: .95rem; }
 .upload-progress p { margin-top: .35rem; }
 .history-card { margin-bottom: 1rem; }
 .history-card h2 { padding-bottom: 1rem; }
+.history-filters { margin-bottom: 1.05rem; padding: 1rem; }
+.history-filter-fields { display: grid; grid-template-columns: minmax(11rem, 1.55fr) repeat(3, minmax(0, 1fr)) auto; align-items: start; gap: .65rem; }
+.history-filter-fields > div { min-width: 0; }
+.history-filter-fields .record-controls { flex-wrap: wrap; margin-top: 1.45rem; }
+.history-filter-fields .errorlist { margin: .35rem 0 0; font-size: .82rem; }
 .history-jump { display: flex; flex-wrap: wrap; gap: .65rem; margin-bottom: 1.15rem; }
 .history-jump a { display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .7rem; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--green); font-size: .86rem; font-weight: 650; text-decoration: none; }
 .history-jump a:hover { background: var(--surface-hover); }
@@ -698,6 +711,9 @@ h3.report-context { margin-top: 1rem; font-size: .95rem; }
   .shell { width: calc(100% - 2.5rem); }
   .workspace-bar { padding-inline: 1.25rem; }
   .settings-grid { grid-template-columns: minmax(0, 1fr); }
+  .batch-list:has(> li:nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .history-filter-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .history-search { grid-column: 1 / -1; }
 }
 @media (max-width: 850px) {
   .app-page .app-frame, .auth-page .app-frame { grid-template-columns: minmax(0, 1fr); }
@@ -731,6 +747,7 @@ h3.report-context { margin-top: 1rem; font-size: .95rem; }
   .upload, .review-card { padding-inline: 1rem; }
   .recent-uploads summary { padding-inline-start: 1rem; }
   .recent-history { inset-inline-end: 1rem; }
+  .batch-list:has(> li:nth-child(4)) { grid-template-columns: minmax(0, 1fr); }
   .upload-footer { align-items: stretch; flex-direction: column; }
   .field-grid { grid-template-columns: 1fr; }
   .settings-account, .settings-fields { grid-template-columns: minmax(0, 1fr); }

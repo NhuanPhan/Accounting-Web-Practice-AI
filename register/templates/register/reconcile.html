@@ -7,10 +7,28 @@
 <div class="page-heading">
   <div>
     <h1>{% translate "Reconcile invoices" %}</h1>
-    <p>{% translate "Compare exportable invoices and an external Excel register for the same invoice dates." %}</p>
+    <p>{% translate "Compare invoices already in SmartLedger with a separate Excel register." %}</p>
   </div>
   <a class="button outline" href="{% url 'reconcile-template' %}">{% translate "Download Excel template" %}</a>
 </div>
+
+<details class="card reconcile-help">
+  <summary>{% translate "How reconciliation works" %}</summary>
+  <div class="guide-content">
+    <ol class="reconcile-steps">
+      <li>{% translate "Import your invoices into SmartLedger. The comparison uses invoices marked Ready to export or Approved." %}</li>
+      <li>{% translate "Download the template and fill it with the separate Excel register you want to check. Enter values in the six columns and keep identifiers as text." %}</li>
+      <li>{% translate "Choose the invoice date range and select Compare registers. The dates apply to both sources." %}</li>
+    </ol>
+    <p>{% translate "The comparison pairs invoices by seller tax code, invoice symbol, and invoice number, then checks invoice date, currency, and total." %}</p>
+    <dl class="field-grid reconcile-results-guide">
+      <div><dt>{% translate "Matched" %}</dt><dd>{% translate "The invoice is present in both sources and the checked values agree." %}</dd></div>
+      <div><dt>{% translate "Missing from workbook" %}</dt><dd>{% translate "The invoice is in SmartLedger only." %}</dd></div>
+      <div><dt>{% translate "Missing from workspace invoices" %}</dt><dd>{% translate "The invoice is in the Excel register only." %}</dd></div>
+    </dl>
+    <p>{% translate "For example, if both sources have the same invoice but SmartLedger shows 110,000 VND and Excel shows 115,000 VND, the result is Total differs." %}</p>
+  </div>
+</details>
 
 <section class="card review-card" aria-labelledby="workbook-title">
   <h2 id="workbook-title">{% translate "Choose a period and workbook" %}</h2>

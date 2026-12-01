@@ -275,6 +275,10 @@ browserTest("filter stored invoices, apply calculation settings, and reconcile a
   await page.getByText("No documents match these filters.", { exact: true }).waitFor();
 
   await page.getByRole("link", { name: "Reconcile", exact: true }).click();
+  await page.locator("summary").filter({ hasText: "How reconciliation works" }).click();
+  await page.getByText(/The comparison pairs invoices by seller tax code/).waitFor();
+  await captureEvidence(page, "51-reconcile-how-it-works");
+  await page.locator("summary").filter({ hasText: "How reconciliation works" }).click();
   await page.getByLabel(/Invoice date from/).fill("2026-11-01");
   await page.getByLabel(/Invoice date to/).fill("2026-11-30");
   await page.getByText("No workbook selected", { exact: true }).waitFor();
@@ -285,9 +289,22 @@ browserTest("filter stored invoices, apply calculation settings, and reconcile a
   await page.getByText("example-invoice.xlsx", { exact: true }).waitFor();
   await captureEvidence(page, "15-reconcile-workbook-picker");
   await page.getByRole("button", { name: "Compare registers", exact: true }).click();
-  await page.getByText("Missing from workspace invoices", { exact: true }).waitFor();
-  await page.getByText("Missing from workbook", { exact: true }).waitFor();
+  const results = page.getByRole("region", { name: "Reconciliation results", exact: true });
+  await results.getByText("Missing from workspace invoices", { exact: true }).waitFor();
+  await results.getByText("Missing from workbook", { exact: true }).waitFor();
   await captureEvidence(page, "04-reconciliation-exceptions");
+
+  await page.getByRole("link", { name: "History", exact: true }).click();
+  await page.getByRole("searchbox", { name: /Search history/ }).fill("not-a-match");
+  await page.getByRole("button", { name: "Filter", exact: true }).click();
+  await page.getByText("No batches match these filters.", { exact: true }).waitFor();
+  await page.getByRole("searchbox", { name: /Search history/ }).fill("example-invoice.xml");
+  await page.getByLabel(/Batch status/).selectOption("processed");
+  await page.getByRole("button", { name: "Filter", exact: true }).click();
+  await page.getByRole("link", { name: "View results", exact: true }).waitFor();
+  await captureEvidence(page, "52-processing-history-filters");
+  await page.getByRole("link", { name: "Clear filters", exact: true }).click();
+  assert.equal(await page.getByRole("searchbox", { name: /Search history/ }).inputValue(), "");
 });
 
 browserTest("enforce invitations, viewer permissions, and separation between workspaces", { timeout: 45000 }, async (t) => {
@@ -380,7 +397,9 @@ browserTest("persist dark mode across pages and keep recent uploads below the fu
   assert.notEqual(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor), lightBackground);
   await captureEvidence(page, "47-dark-mode-utilities");
 
-  await upload(page, [sampleXml]);
+  for (let batch = 0; batch < 4; batch++) {
+    await upload(page, [sampleXml]);
+  }
   await page.getByRole("link", { name: "Overview", exact: true }).click();
   const uploadPanel = page.getByRole("region", { name: "Upload invoices", exact: true });
   const recent = page.getByRole("region", { name: "Recent uploads", exact: true });
@@ -395,7 +414,11 @@ browserTest("persist dark mode across pages and keep recent uploads below the fu
   assert.ok(collapsedGap >= 0 && collapsedGap < 28);
   await captureEvidence(page, "48-dark-mode-overview-collapsed");
   await recent.locator("summary").click();
-  await recent.locator(".batch-link").waitFor();
+  const recentLinks = recent.locator(".batch-link");
+  await recentLinks.first().waitFor();
+  assert.equal(await recentLinks.count(), 4);
+  const positions = await recentLinks.evaluateAll((links) => links.map((link) => link.getBoundingClientRect().top));
+  assert.ok(positions.every((top) => top === positions[0]));
   assert.ok((await documents.boundingBox()).y > collapsedDocuments.y);
   await captureEvidence(page, "49-dark-mode-overview-expanded");
   await recent.locator("summary").click();
@@ -403,7 +426,7 @@ browserTest("persist dark mode across pages and keep recent uploads below the fu
 
   await page.getByRole("link", { name: "History", exact: true }).click();
   assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
-  await page.getByRole("button", { name: "More actions", exact: true }).click();
+  await page.getByRole("button", { name: "More actions", exact: true }).first().click();
   await page.getByRole("link", { name: "View calculations", exact: true }).waitFor();
   await captureEvidence(page, "50-dark-mode-history");
   await page.keyboard.press("Escape");
@@ -450,7 +473,7 @@ browserTest("open the user guide and switch SmartLedger between English and Viet
   await guide.getByText("XLSX từ cổng thuế hoặc dịch vụ công", { exact: true }).waitFor();
   await historySection.click();
   await guide.getByRole("link", { name: "Xem lịch sử", exact: true }).waitFor();
-  await guide.getByText(/ba lô mới nhất/).waitFor();
+  await guide.getByText(/bốn lô mới nhất/).waitFor();
   await xmlLink.waitFor({ state: "hidden" });
   assert.equal(await openSections.count(), 1);
   await historySection.click();
