@@ -277,6 +277,7 @@ browserTest("filter stored invoices, apply calculation settings, and reconcile a
   await page.getByRole("link", { name: "Reconcile", exact: true }).click();
   await page.locator("summary").filter({ hasText: "How reconciliation works" }).click();
   await page.getByText(/The comparison pairs invoices by seller tax code/).waitFor();
+  await page.getByText("Required headers in row 1", { exact: true }).waitFor();
   await captureEvidence(page, "51-reconcile-how-it-works");
   await page.locator("summary").filter({ hasText: "How reconciliation works" }).click();
   await page.getByLabel(/Invoice date from/).fill("2026-11-01");
@@ -292,6 +293,10 @@ browserTest("filter stored invoices, apply calculation settings, and reconcile a
   const results = page.getByRole("region", { name: "Reconciliation results", exact: true });
   await results.getByText("Missing from workspace invoices", { exact: true }).waitFor();
   await results.getByText("Missing from workbook", { exact: true }).waitFor();
+  await results.getByText("example-invoice.xlsx", { exact: true }).waitFor();
+  await results.getByText("Worksheet Invoices", { exact: true }).waitFor();
+  await results.getByText("2026-11-01 – 2026-11-30", { exact: true }).waitFor();
+  await captureEvidence(page, "53-reconcile-compared-sources");
   await captureEvidence(page, "04-reconciliation-exceptions");
 
   await page.getByRole("link", { name: "History", exact: true }).click();

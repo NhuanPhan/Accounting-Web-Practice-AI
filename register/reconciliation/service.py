@@ -3,6 +3,8 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from io import BytesIO
+
+from django.utils.translation import gettext
 from openpyxl import Workbook
 
 from ..documents.invoice import HEADER_LABELS, HEADER_LIMITS, decimal_text
@@ -36,11 +38,13 @@ def header_columns(header):
         key = labels.get(name.strip().casefold()) if isinstance(name, str) else None
         if key is not None:
             if key in columns:
-                raise InvalidRegister(f"Workbook repeats the {HEADER_LABELS[key]} column.")
+                raise InvalidRegister(gettext("Row 1 repeats the %(column)s column. Keep one column with that header.")
+                                      % {"column": HEADER_LABELS[key]})
             columns[key] = index
     missing = [HEADER_LABELS[key] for key in FIELDS if key not in columns]
     if missing:
-        raise InvalidRegister("Required columns missing in row 1: " + ", ".join(missing) + ".")
+        raise InvalidRegister(gettext("Row 1 is missing required columns %(columns)s. Use the reconciliation template or rename the matching headers.")
+                              % {"columns": ", ".join(missing)})
     return columns
 
 
@@ -125,7 +129,7 @@ def read_rows(workbook, start, end):
                 except ValueError:
                     continue
             unresolved_keys.add(key)
-    return result, issues, unresolved_keys, outside_period
+    return result, issues, unresolved_keys, outside_period, sheet.title
 
 
 def read_register(raw, start, end):

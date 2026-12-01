@@ -21,6 +21,9 @@
       <li>{% translate "Choose the invoice date range and select Compare registers. The dates apply to both sources." %}</li>
     </ol>
     <p>{% translate "The comparison pairs invoices by seller tax code, invoice symbol, and invoice number, then checks invoice date, currency, and total." %}</p>
+    <p><strong>{% translate "Required headers in row 1" %}</strong></p>
+    <p class="reconcile-headers">{{ column_names|join:" · " }}</p>
+    <p>{% translate "If your sheet uses other headers, copy the six matching columns into the template. A missing required header stops the comparison. Invalid data in individual rows is reported by row number, while valid rows are still compared." %}</p>
     <dl class="field-grid reconcile-results-guide">
       <div><dt>{% translate "Matched" %}</dt><dd>{% translate "The invoice is present in both sources and the checked values agree." %}</dd></div>
       <div><dt>{% translate "Missing from workbook" %}</dt><dd>{% translate "The invoice is in SmartLedger only." %}</dd></div>
@@ -32,6 +35,7 @@
 
 <section class="card review-card" aria-labelledby="workbook-title">
   <h2 id="workbook-title">{% translate "Choose a period and workbook" %}</h2>
+  <p>{% blocktranslate with workspace=company.name %}The date range filters eligible invoices in {{ workspace }} and rows in the Excel file you select.{% endblocktranslate %}</p>
   <p>{% translate "Use the Invoices sheet or the first sheet. Keep the tax code, invoice symbol, and invoice number as text. Upload up to 1,000 rows in one .xlsx file of up to 2 MB." %}</p>
   <form method="post" enctype="multipart/form-data">
     {% csrf_token %}
@@ -62,6 +66,11 @@
 {% if result %}
 <section aria-labelledby="results-title">
   <h2 class="results-heading" id="results-title">{% translate "Reconciliation results" %}</h2>
+  <dl class="card field-grid reconcile-results-guide" aria-label="{% translate 'Sources compared' %}">
+    <div><dt>{% translate "SmartLedger workspace" %}</dt><dd>{{ company.name }}</dd></div>
+    <div><dt>{% translate "Excel register" %}</dt><dd><span>{{ result.workbook_name }}</span><small>{% translate "Worksheet" %} {{ result.worksheet }}</small></dd></div>
+    <div><dt>{% translate "Invoice date range" %}</dt><dd>{{ result.start|date:"Y-m-d" }} – {{ result.end|date:"Y-m-d" }}</dd></div>
+  </dl>
   <p class="results-context">{% blocktranslate with invoices=result.workspace_count rows=result.usable %}{{ invoices }} workspace invoices · {{ rows }} usable workbook rows{% endblocktranslate %}{% if result.outside_period %} · {% blocktranslate with rows=result.outside_period %}{{ rows }} workbook rows outside the period{% endblocktranslate %}{% endif %}</p>
   <div class="metrics">
     <div><span>{% translate "Matched" %}</span><strong>{{ result.matched }}</strong></div>

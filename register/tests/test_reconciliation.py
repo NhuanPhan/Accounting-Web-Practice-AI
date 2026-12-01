@@ -2,7 +2,7 @@ from io import BytesIO
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
-from openpyxl import load_workbook
+from openpyxl import Workbook, load_workbook
 
 from ..models import Document
 from .base import RegisterTestCase
@@ -36,17 +36,23 @@ class ReconciliationTests(RegisterTestCase):
         self.assertContains(response, "Missing from workspace invoices")
         self.assertContains(response, "Duplicate workbook entries")
         self.assertNotContains(response, "0000127")
+        self.assertContains(response, "external.xlsx")
+        self.assertContains(response, "Worksheet Sheet")
+        self.assertContains(response, "2026-11-01 – 2026-11-30")
 
     def test_reconciliation_flags_invalid_cells_instead_of_comparing_their_values(self):
-        self.upload(("private.xml", SAMPLE))
-        self.review(Document.objects.get())
+        self.upload(("private.xml", SAMPLE), ("valid.xml", SAMPLE.replace(b"0000123", b"0000128")))
+        for document in Document.objects.all():
+            self.review(document)
         response = self.compare(
             ("=110000", "2026-11-25", "0000000001", "VND", "C26DEMO", "0000123"),
             (110000, "2026-11-25", 1, "VND", "C26DEMO", "0000124"),
+            (110000, "2026-11-25", "0000000001", "VND", "C26DEMO", "0000128"),
         )
         self.assertContains(response, "Workbook row needs correction")
         self.assertEqual([entry["reasons"] for entry in response.context["result"]["exceptions"]],
                          [["Workbook row needs correction"]])
+        self.assertEqual(response.context["result"]["matched"], 1)
         self.assertContains(response, "Seller tax code must be filled in as text")
         self.assertContains(response, "Total must be a decimal value")
         self.assertIn("no-store", response["Cache-Control"])
@@ -71,3 +77,15 @@ class ReconciliationTests(RegisterTestCase):
             "workbook": SimpleUploadedFile("corrupt.xlsx", b"not a workbook"),
         })
         self.assertContains(response, "Excel could not read this workbook.")
+
+        wrong_headers = Workbook()
+        wrong_headers.active.append(["MST", "Invoice", "Amount"])
+        output = BytesIO()
+        wrong_headers.save(output)
+        response = self.client.post(reverse("reconcile"), {
+            "start": "2026-11-01", "end": "2026-11-30",
+            "workbook": SimpleUploadedFile("different-headers.xlsx", output.getvalue()),
+        })
+        self.assertIsNone(response.context["result"])
+        self.assertContains(response, "Row 1 is missing required columns")
+        self.assertContains(response, "Use the reconciliation template or rename the matching headers.")

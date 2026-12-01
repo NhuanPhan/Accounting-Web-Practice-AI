@@ -512,6 +512,9 @@ msgstr "Tệp Excel đã xuất"
 msgid "Excel history pages"
 msgstr "Phân trang lịch sử Excel"
 
+msgid "Excel register"
+msgstr "Sổ Excel"
+
 msgid "Excel template"
 msgstr "Mẫu Excel"
 
@@ -618,6 +621,9 @@ msgstr "Tôi xác nhận mọi thành viên sẽ mất quyền truy cập không
 msgid "I confirm this deletion."
 msgstr "Tôi xác nhận thao tác xóa."
 
+msgid "If your sheet uses other headers, copy the six matching columns into the template. A missing required header stops the comparison. Invalid data in individual rows is reported by row number, while valid rows are still compared."
+msgstr "Nếu file dùng tên cột khác, sao chép sáu cột tương ứng vào mẫu. Thiếu tên cột bắt buộc sẽ dừng đối chiếu. Nếu chỉ một số dòng sai dữ liệu, SmartLedger báo số dòng cần sửa và vẫn so sánh các dòng hợp lệ."
+
 msgid "Import errors"
 msgstr "Lỗi nhập liệu"
 
@@ -683,6 +689,9 @@ msgstr "Từ ngày hóa đơn"
 
 msgid "Invoice date must be an Excel date or use YYYY-MM-DD."
 msgstr "Ngày hóa đơn phải là ngày Excel hoặc theo định dạng YYYY-MM-DD."
+
+msgid "Invoice date range"
+msgstr "Khoảng ngày hóa đơn"
 
 msgid "Invoice date to"
 msgstr "Đến ngày hóa đơn"
@@ -1029,6 +1038,9 @@ msgstr "Đăng ký bằng mã mời để tham gia công ty hiện có. Đăng k
 msgid "Related batches"
 msgstr "Các lô liên quan"
 
+msgid "Required headers in row 1"
+msgstr "Tên cột bắt buộc ở dòng 1"
+
 msgid "Restore company"
 msgstr "Khôi phục công ty"
 
@@ -1070,6 +1082,12 @@ msgstr "Đã cập nhật vai trò."
 
 msgid "Row %(row)s"
 msgstr "Dòng %(row)s"
+
+msgid "Row 1 is missing required columns %(columns)s. Use the reconciliation template or rename the matching headers."
+msgstr "Dòng 1 thiếu các cột bắt buộc %(columns)s. Dùng mẫu đối chiếu hoặc đổi tên các cột tương ứng."
+
+msgid "Row 1 repeats the %(column)s column. Keep one column with that header."
+msgstr "Cột %(column)s xuất hiện nhiều lần ở dòng 1. Chỉ giữ một cột mang tên đó."
 
 msgid "Rows %(rows)s"
 msgstr "Các dòng %(rows)s"
@@ -1146,6 +1164,9 @@ msgstr "Đăng xuất"
 msgid "Skipped %(count)s file(s) already in this workspace."
 msgstr "Đã bỏ qua %(count)s tệp đã có trong công ty."
 
+msgid "SmartLedger workspace"
+msgstr "Không gian làm việc SmartLedger"
+
 msgid "Source batch"
 msgstr "Lô nguồn"
 
@@ -1154,6 +1175,9 @@ msgstr "Tiền trước thuế theo hóa đơn"
 
 msgid "Source tax"
 msgstr "Tiền thuế theo hóa đơn"
+
+msgid "Sources compared"
+msgstr "Hai nguồn đã đối chiếu"
 
 msgid "Status"
 msgstr "Trạng thái"
@@ -1211,6 +1235,9 @@ msgstr "Danh sách lô sử dụng chứng từ này đã thay đổi. Hãy ki�
 
 msgid "The comparison pairs invoices by seller tax code, invoice symbol, and invoice number, then checks invoice date, currency, and total."
 msgstr "SmartLedger ghép hóa đơn theo mã số thuế người bán, ký hiệu và số hóa đơn, sau đó so sánh ngày hóa đơn, loại tiền và tổng tiền."
+
+msgid "The date range filters eligible invoices in %(workspace)s and rows in the Excel file you select."
+msgstr "Khoảng ngày dùng để lọc hóa đơn đủ điều kiện trong %(workspace)s và các dòng trong file Excel bạn chọn."
 
 msgid "The documents linked to this batch changed. Review the list and confirm again."
 msgstr "Danh sách chứng từ của lô đã thay đổi. Kiểm tra lại danh sách và xác nhận lại."
@@ -1475,6 +1502,9 @@ msgstr "Dòng Excel cần sửa"
 
 msgid "Workbook rows to correct"
 msgstr "Dòng Excel cần sửa"
+
+msgid "Worksheet"
+msgstr "Trang tính"
 
 msgid "Workspace"
 msgstr "Không gian làm việc"

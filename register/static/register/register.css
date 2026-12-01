@@ -520,6 +520,9 @@ td small { display: block; margin-top: .18rem; }
 .reconcile-steps { margin: 0 0 .8rem; padding-inline-start: 1.3rem; color: var(--dim); }
 .reconcile-results-guide { margin-block: .85rem; padding: .7rem .85rem; border-radius: 9px; background: var(--surface-muted); }
 .reconcile-results-guide dd { color: var(--dim); font-size: .86rem; }
+.reconcile-results-guide small { display: block; margin-top: .2rem; }
+.reconcile-headers { font-size: .88rem; overflow-wrap: anywhere; }
+.reconcile-help + .review-card > p + p { margin-top: .55rem; }
 .reconcile-workbook { grid-column: 1 / -1; }
 .workbook-picker { position: relative; margin-top: .3rem; }
 .workbook-picker.is-enhanced {
