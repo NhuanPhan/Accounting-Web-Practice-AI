@@ -7,13 +7,13 @@
   <div class="table-scroll">
     <table>
       <thead><tr><th scope="col">{% translate "Date" %}</th><th scope="col">{% translate "By" %}</th>
-        <th scope="col">{% translate "Account" %}</th><th scope="col">{% translate "Action" %}</th>
+        <th scope="col">{% translate "Account or company" %}</th><th scope="col">{% translate "Action" %}</th>
         <th scope="col">{% translate "Reason" %}</th></tr></thead>
       <tbody>
         {% for event in page %}<tr>
           <td>{{ event.created_at|date:"Y-m-d H:i" }}</td>
           <td>{% if event.actor_name %}{{ event.actor_name }}{% else %}{% translate "Server operator" %}{% endif %}</td>
-          <td>{{ event.target_name }}</td>
+          <td>{% if event.company_id %}<a href="{% url 'platform-company' event.company_id %}">{{ event.target_name }}</a>{% else %}{{ event.target_name }}{% endif %}</td>
           <td>{{ event.get_action_display }}
             {% if event.action == 'transfer' %}<small>{{ event.before }} → {{ event.after }}</small>{% endif %}</td>
           <td>{{ event.reason|default:"—" }}</td>

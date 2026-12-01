@@ -1,3 +1,4 @@
+from datetime import timedelta
 from io import StringIO
 
 from django.contrib.auth import get_user_model
@@ -5,9 +6,11 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import Client
 from django.urls import reverse
+from django.utils import timezone
 
 from ..administration.access import platform_role
-from ..models import Membership, PlatformAccess, PlatformAuditEvent
+from ..models import Document, Export, Invitation, Membership, PlatformAccess, PlatformAuditEvent
+from ..workspace.views import hash_code
 from .base import RegisterTestCase
 from .fixtures import SAMPLE
 
@@ -172,3 +175,94 @@ class PlatformAdministrationTests(RegisterTestCase):
         transfer = PlatformAuditEvent.objects.get(action=Action.TRANSFER)
         self.assertEqual((transfer.actor, transfer.before, transfer.after),
                          (self.owner, self.user.username, self.reviewer.username))
+
+    def test_archive_and_restore_protect_workspace_routes_and_preserve_files(self):
+        _, batch = self.upload_batch(("retained.xml", SAMPLE))
+        document = batch.items.get().document
+        exported = self.client.post(reverse("batch-export", args=[batch.pk]))
+        expected_workbook = b"".join(exported.streaming_content)
+        export = Export.objects.get(batch=batch)
+        invitation_code = "example-archive-invitation"
+        invitation = Invitation.objects.create(
+            company=self.company, role=Membership.Role.VIEWER, code_hash=hash_code(invitation_code),
+            expires_at=timezone.now() + timedelta(hours=1),
+        )
+        Membership.objects.create(user=self.owner, company=self.company, role=Membership.Role.VIEWER)
+        founder = self.open_as(self.owner)
+        review_client = self.open_as(self.reviewer)
+        detail = reverse("platform-company", args=[self.company.pk])
+        update = reverse("platform-company-update", args=[self.company.pk])
+        self.assertContains(founder.get(detail), self.reviewer.username)
+        archived = founder.post(update, {"action": "archive", "reason": "Contract ended", "confirm": "on"}, follow=True)
+        self.assertContains(archived, "Company archived.")
+        self.company.refresh_from_db()
+        self.assertIsNotNone(self.company.archived_at)
+        self.assertTrue(Document.objects.filter(pk=document.pk, company=self.company).exists())
+
+        urls = [
+            reverse("register"), reverse("history"), reverse("profile"), reverse("people"),
+            reverse("batch", args=[batch.pk]), reverse("original", args=[document.pk]),
+            reverse("download-export", args=[export.pk]),
+        ]
+        for url in urls:
+            self.assertContains(self.client.get(url), "This company workspace is archived.", status_code=403)
+        self.assertContains(review_client.get(reverse("register")), "This company workspace is archived.", status_code=403)
+        self.assertContains(founder.get(reverse("register")), "This company workspace is archived.", status_code=403)
+        self.assertContains(founder.get(detail), "Restore company")
+        self.assertEqual(self.client.post(reverse("import-batch")).status_code, 403)
+        self.assertEqual(self.open_as(self.outsider).get(reverse("register")).status_code, 200)
+        signup = Client().post(reverse("sign-up"), {
+            "username": "blocked-invite-user", "password1": "example-ignored-password-2026",
+            "password2": "example-ignored-password-2026", "invite": invitation_code,
+        })
+        self.assertContains(signup, "This invitation is unavailable or has expired.")
+        invitation.refresh_from_db()
+        self.assertIsNone(invitation.used_at)
+
+        restored = founder.post(update, {"action": "restore", "reason": "Contract renewed"}, follow=True)
+        self.assertContains(restored, "Company restored.")
+        self.assertEqual(review_client.get(reverse("register")).status_code, 200)
+        original = self.client.get(reverse("original", args=[document.pk]))
+        self.assertEqual(b"".join(original.streaming_content), SAMPLE)
+        downloaded = self.client.get(reverse("download-export", args=[export.pk]))
+        self.assertEqual(b"".join(downloaded.streaming_content), expected_workbook)
+        self.assertEqual(list(PlatformAuditEvent.objects.filter(company=self.company).values_list(
+            "action", "actor_id", "target_name", "reason",
+        )), [
+            (Action.RESTORE_COMPANY, self.owner.pk, self.company.name, "Contract renewed"),
+            (Action.ARCHIVE_COMPANY, self.owner.pk, self.company.name, "Contract ended"),
+        ])
+
+    def test_archive_requires_owner_confirmation_and_restore_requires_active_company_owner(self):
+        founder = self.open_as(self.owner)
+        self.update(founder, self.outsider, "grant")
+        admin = self.open_as(self.outsider)
+        detail = reverse("platform-company", args=[self.company.pk])
+        update = reverse("platform-company-update", args=[self.company.pk])
+        self.assertNotContains(admin.get(detail), "Archive company")
+        payload = {"action": "archive", "reason": "Contract ended", "confirm": "on"}
+        csrf_client = Client(enforce_csrf_checks=True)
+        csrf_client.force_login(self.owner)
+        self.assertEqual(csrf_client.post(update, payload).status_code, 403)
+        self.assertContains(admin.post(update, payload), "Only the system owner can perform this action.", status_code=403)
+        self.assertEqual(self.client.post(update, payload).status_code, 403)
+        unconfirmed = founder.post(update, {**payload, "confirm": ""}, follow=True)
+        self.assertContains(unconfirmed, "Confirm that all members will lose access to this workspace.")
+        missing_reason = founder.post(update, {**payload, "reason": "   "}, follow=True)
+        self.assertContains(missing_reason, "This field is required.")
+        self.company.refresh_from_db()
+        self.assertIsNone(self.company.archived_at)
+        self.assertFalse(PlatformAuditEvent.objects.filter(company=self.company).exists())
+
+        founder.post(update, payload)
+        founder.post(update, payload)
+        self.assertEqual(PlatformAuditEvent.objects.filter(company=self.company, action=Action.ARCHIVE_COMPANY).count(), 1)
+        self.assertContains(founder.get(reverse("platform-user", args=[self.user.pk])), "Lock account")
+        self.update(founder, self.user, "lock", reason="Company closed")
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.is_active)
+        denied = founder.post(update, {"action": "restore", "reason": "Contract returned"}, follow=True)
+        self.assertContains(denied, "Unlock or appoint a company owner before restoring this workspace.")
+        self.company.refresh_from_db()
+        self.assertIsNotNone(self.company.archived_at)
+        self.assertFalse(PlatformAuditEvent.objects.filter(company=self.company, action=Action.RESTORE_COMPANY).exists())

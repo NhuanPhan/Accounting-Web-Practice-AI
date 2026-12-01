@@ -1,6 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
+from django.utils import timezone
 from django.utils.translation import gettext, gettext_noop
 
 from ..models import Company, Membership, PlatformAccess, PlatformAuditEvent
@@ -72,8 +73,8 @@ def change_status(actor_id, target_id, active, reason):
         return
     membership = getattr(target, "membership", None)
     if not active and membership and membership.role == Membership.Role.OWNER:
-        Company.objects.select_for_update().get(pk=membership.company_id)
-        if not has_other_active_owner(membership):
+        company = Company.objects.select_for_update().get(pk=membership.company_id)
+        if not company.archived_at and not has_other_active_owner(membership):
             raise AccountChangeError(gettext_noop("Transfer company ownership before locking its last active owner."))
     target.is_active = active
     target.save(update_fields=["is_active"])
@@ -103,3 +104,24 @@ def transfer_company_owner(actor_id, target_id, successor_id):
     current.role = Membership.Role.PROCESSOR
     current.save(update_fields=["role"])
     audit_account_change(actor, target, Action.TRANSFER, before=target.username, after=successor.username)
+
+
+@transaction.atomic
+def change_company_status(actor_id, company_id, *, archive, reason):
+    actor = User.objects.select_for_update().get(pk=actor_id)
+    require_platform_role(actor, owner_only=True)
+    company = Company.objects.select_for_update().get(pk=company_id)
+    if bool(company.archived_at) == archive:
+        return
+    if not archive and not Membership.objects.filter(
+        company=company, role=Membership.Role.OWNER, user__is_active=True,
+    ).exists():
+        raise AccountChangeError(gettext_noop("Unlock or appoint a company owner before restoring this workspace."))
+
+    company.archived_at = timezone.now() if archive else None
+    company.save(update_fields=["archived_at"])
+    PlatformAuditEvent.objects.create(
+        actor=actor, actor_name=actor.username, company=company, target_name=company.name,
+        action=Action.ARCHIVE_COMPANY if archive else Action.RESTORE_COMPANY,
+        before="active" if archive else "archived", after="archived" if archive else "active", reason=reason,
+    )

@@ -33,3 +33,15 @@ class OwnerTransferForm(forms.Form):
     def __init__(self, target, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["successor"].queryset = available_successors(target)
+
+
+class CompanyStatusForm(forms.Form):
+    action = forms.ChoiceField(choices=[("archive", "archive"), ("restore", "restore")])
+    reason = forms.CharField(label=_("Reason"), max_length=500)
+    confirm = forms.BooleanField(required=False)
+
+    def clean(self):
+        fields = super().clean()
+        if fields.get("action") == "archive" and not fields.get("confirm"):
+            self.add_error("confirm", _("Confirm that all members will lose access to this workspace."))
+        return fields

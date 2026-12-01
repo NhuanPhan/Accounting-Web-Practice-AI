@@ -26,10 +26,13 @@ MEMBER_ROLES = [(Membership.Role.PROCESSOR, gettext_lazy("Processor")),
 @never_cache
 def permission_denied(request, exception):
     membership = getattr(request.user, "membership", None)
+    company = membership.company if membership else None
+    archived = company is not None and company.archived_at is not None
+    workspace = company if not archived else None
     return render(request, "register/permission_denied.html", {
-        "company": membership.company if membership else None,
-        "system_panel": not membership and platform_role(request.user) in {PlatformAccess.Role.OWNER, PlatformAccess.Role.ADMIN},
-        "reason": str(exception),
+        "company": workspace,
+        "system_panel": not workspace and platform_role(request.user) in {PlatformAccess.Role.OWNER, PlatformAccess.Role.ADMIN},
+        "archived_workspace": archived, "reason": str(exception),
     }, status=403)
 
 
@@ -46,7 +49,7 @@ class RegistrationForm(UserCreationForm):
         invite, workspace = cleaned.get("invite"), cleaned.get("workspace")
         if invite:
             if not Invitation.objects.filter(code_hash=hash_code(invite), used_at__isnull=True,
-                                             expires_at__gt=timezone.now()).exists():
+                                             expires_at__gt=timezone.now(), company__archived_at__isnull=True).exists():
                 self.add_error("invite", _("This invitation is unavailable or has expired."))
         elif not workspace:
             self.add_error("workspace", _("Enter a company name or an invitation code."))
@@ -90,12 +93,14 @@ def sign_up(request):
                     invitation = Invitation.objects.select_for_update().filter(
                         code_hash=hash_code(code), used_at__isnull=True, expires_at__gt=now,
                     ).first()
-                    if invitation is None or not Invitation.objects.filter(
+                    company = (Company.objects.select_for_update().get(pk=invitation.company_id)
+                               if invitation else None)
+                    if company is None or company.archived_at or not Invitation.objects.filter(
                         pk=invitation.pk, used_at__isnull=True, expires_at__gt=now,
                     ).update(used_at=now):
                         form.add_error("invite", _("This invitation is no longer available."))
                         return render(request, "registration/sign_up.html", {"form": form})
-                    company, role = invitation.company, invitation.role
+                    role = invitation.role
                 else:
                     company = Company.objects.create(name=form.cleaned_data["workspace"])
                     role = Membership.Role.OWNER

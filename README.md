@@ -81,6 +81,8 @@ This designates the first system owner. New registrations default to **User** at
 
 Run `manage.py platform_owner` with no username to look up the system owner, then `manage.py changepassword <username>` if the owner forgot their password. Run both commands on the host using the same Python and database settings. A password reset invalidates the old sessions.
 
+When a company stops using SmartLedger, open its name from **User administration**. The system owner can archive the company with a reason and confirmation. Archiving blocks members from opening the workspace, joining through an invitation, and downloading its files. Company records and account statuses are retained. Restoring the company requires an active company owner and reopens it to members whose accounts are active. Both actions appear in the audit log.
+
 ## Reconcile an external register
 
 Select **Reconcile** after signing in. Download the template and fill it from a separate register, or use an existing workbook with the same column labels in row 1. The app uses the `Invoices` sheet when present and otherwise reads the first sheet. Keep invoice identifiers as text and enter dates as Excel dates or ISO dates (`YYYY-MM-DD`). Use values in the six required columns because formula cells are flagged for review.

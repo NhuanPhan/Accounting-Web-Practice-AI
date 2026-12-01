@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% translate "Overview" %}{% endblock %} · SmartLedger</title>
-  <link rel="stylesheet" href="{% static 'register/register.css' %}?v=11">
+  <link rel="stylesheet" href="{% static 'register/register.css' %}?v=12">
   {% block scripts %}{% endblock %}
 </head>
 <body class="{% if company or system_panel %}app-page{% else %}auth-page{% endif %}">
@@ -23,11 +23,11 @@
         <a href="{% url 'profile' %}" {% if view == 'profile' or view == 'change-password' %}aria-current="page"{% endif %}><span class="nav-icon settings-icon" aria-hidden="true"></span>{% translate "Settings" %}</a>
         <a href="{% url 'utilities' %}" {% if view == 'utilities' %}aria-current="page"{% endif %}><span class="nav-icon utilities-icon" aria-hidden="true"></span>{% translate "Utilities" %}</a>
         {% if request.user.membership.can_manage %}<a href="{% url 'people' %}" {% if view == 'people' %}aria-current="page"{% endif %}><span class="nav-icon people-icon" aria-hidden="true"></span>{% translate "People" %}</a>{% endif %}
-        {% elif request.user.membership %}
+        {% elif request.user.membership and not request.user.membership.company.archived_at %}
         <a href="{% url 'register' %}"><span class="nav-icon overview-icon" aria-hidden="true"></span>{% translate "Workspace" %}</a>
         {% endif %}
         {% if request.user.platformaccess.role == 'owner' or request.user.platformaccess.role == 'admin' %}
-        <a href="{% url 'platform-users' %}" {% if view == 'platform-users' or view == 'platform-user' %}aria-current="page"{% endif %}><span class="nav-icon people-icon" aria-hidden="true"></span>{% translate "User administration" %}</a>
+        <a href="{% url 'platform-users' %}" {% if view == 'platform-users' or view == 'platform-user' or view == 'platform-company' %}aria-current="page"{% endif %}><span class="nav-icon people-icon" aria-hidden="true"></span>{% translate "User administration" %}</a>
         {% if system_panel %}<a href="{% url 'platform-audit' %}" {% if view == 'platform-audit' %}aria-current="page"{% endif %}><span class="nav-icon history-icon" aria-hidden="true"></span>{% translate "Audit log" %}</a>{% endif %}
         {% endif %}
         {% endwith %}

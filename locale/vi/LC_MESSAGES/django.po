@@ -53,6 +53,9 @@ msgstr "Hoạt động tài khoản"
 msgid "Account details"
 msgstr "Thông tin tài khoản"
 
+msgid "Account or company"
+msgstr "Tài khoản hoặc công ty"
+
 msgid "Account pages"
 msgstr "Các trang tài khoản"
 
@@ -121,6 +124,18 @@ msgstr "Duyệt hóa đơn"
 
 msgid "Approved"
 msgstr "Đã duyệt"
+
+msgid "Archive company"
+msgstr "Lưu trữ công ty"
+
+msgid "Archived"
+msgstr "Đã lưu trữ"
+
+msgid "Archived company"
+msgstr "Đã lưu trữ công ty"
+
+msgid "Archiving blocks workspace access for all members. Invoices, files and processing history are retained."
+msgstr "Lưu trữ sẽ chặn quyền truy cập của mọi thành viên. Hóa đơn, tệp và lịch sử xử lý được giữ lại."
 
 msgid "Ask your administrator to add you to a company workspace."
 msgstr "Hãy nhờ quản trị viên thêm bạn vào không gian làm việc của công ty."
@@ -239,6 +254,15 @@ msgstr "Chọn tệp hóa đơn"
 msgid "Company"
 msgstr "Công ty"
 
+msgid "Company archived."
+msgstr "Đã lưu trữ công ty."
+
+msgid "Company members"
+msgstr "Thành viên công ty"
+
+msgid "Company restored."
+msgstr "Đã khôi phục công ty."
+
 msgid "Company role"
 msgstr "Vai trò trong công ty"
 
@@ -259,6 +283,9 @@ msgstr "Xác nhận để xuất"
 
 msgid "Confirm new password"
 msgstr "Xác nhận mật khẩu mới"
+
+msgid "Confirm that all members will lose access to this workspace."
+msgstr "Xác nhận mọi thành viên sẽ mất quyền truy cập không gian làm việc này."
 
 msgid "Confirm the invoice currency before saving the allocation."
 msgstr "Kiểm tra loại tiền trên hóa đơn rồi lưu lại phần phân bổ."
@@ -474,6 +501,9 @@ msgstr "Lịch sử"
 msgid "History entry"
 msgstr "Mục lịch sử"
 
+msgid "I confirm all members will lose access to this workspace."
+msgstr "Tôi xác nhận mọi thành viên sẽ mất quyền truy cập không gian làm việc này."
+
 msgid "Import errors"
 msgstr "Lỗi nhập liệu"
 
@@ -603,6 +633,9 @@ msgstr "Khóa tài khoản sẽ kết thúc các phiên đăng nhập hiện t�
 msgid "Manage access to %(company_name)s."
 msgstr "Quản lý quyền truy cập vào %(company_name)s."
 
+msgid "Manage company"
+msgstr "Quản lý công ty"
+
 msgid "Matched"
 msgstr "Đã khớp"
 
@@ -659,6 +692,9 @@ msgstr "Không có tài khoản phù hợp với bộ lọc."
 
 msgid "No batches yet."
 msgstr "Chưa có lô nào."
+
+msgid "No company members."
+msgstr "Công ty chưa có thành viên."
 
 msgid "No comparable invoices in this period."
 msgstr "Không có hóa đơn đủ thông tin để đối chiếu trong kỳ này."
@@ -821,6 +857,15 @@ msgstr "Đối chiếu hóa đơn"
 
 msgid "Reconciliation results"
 msgstr "Kết quả đối chiếu"
+
+msgid "Restore company"
+msgstr "Khôi phục công ty"
+
+msgid "Restored company"
+msgstr "Đã khôi phục công ty"
+
+msgid "Restoring this company returns workspace access to members with active accounts."
+msgstr "Khôi phục công ty sẽ mở lại quyền truy cập cho các thành viên có tài khoản đang hoạt động."
 
 msgid "Review and correct"
 msgstr "Kiểm tra và chỉnh sửa"
@@ -1017,6 +1062,9 @@ msgstr "Tệp PDF này không có văn bản đọc được. Hãy tải XML ho�
 msgid "This batch is still processing or was interrupted. Refresh this page or upload the files again."
 msgstr "Lô này đang xử lý hoặc đã bị gián đoạn. Hãy tải lại trang hoặc tải các tệp lên lại."
 
+msgid "This company workspace is archived. Contact your system administrator."
+msgstr "Không gian làm việc của công ty đã được lưu trữ. Hãy liên hệ quản trị viên hệ thống."
+
 msgid "This invitation is no longer available."
 msgstr "Mã mời này không còn khả dụng."
 
@@ -1067,6 +1115,9 @@ msgstr "Đơn giá"
 
 msgid "Unlock account"
 msgstr "Mở khóa tài khoản"
+
+msgid "Unlock or appoint a company owner before restoring this workspace."
+msgstr "Mở khóa hoặc chỉ định chủ sở hữu công ty trước khi khôi phục không gian làm việc."
 
 msgid "Unlock this account before granting admin access."
 msgstr "Mở khóa tài khoản trước khi cấp quyền quản trị."
@@ -1184,6 +1235,9 @@ msgstr "Dòng Excel cần sửa"
 
 msgid "Workspace"
 msgstr "Không gian làm việc"
+
+msgid "Workspace access"
+msgstr "Quyền truy cập không gian làm việc"
 
 msgid "Workspace invoice"
 msgstr "Hóa đơn trong hệ thống"

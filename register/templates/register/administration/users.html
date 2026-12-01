@@ -34,7 +34,10 @@
         {% for account in page %}<tr>
           <th scope="row"><a class="file-link" href="{% url 'platform-user' account.pk %}">{{ account.username }}</a>
             {% if account.email %}<small>{{ account.email }}</small>{% endif %}</th>
-          <td>{{ account.membership.company.name|default:"—" }}</td>
+          <td>{% if account.membership %}
+            <a href="{% url 'platform-company' account.membership.company_id %}">{{ account.membership.company.name }}</a>
+            {% if account.membership.company.archived_at %}<small>{% translate "Archived" %}</small>{% endif %}
+          {% else %}—{% endif %}</td>
           <td>{% if account.platformaccess %}{{ account.platformaccess.get_role_display }}{% else %}{% translate "User" %}{% endif %}</td>
           <td>{% if account.is_active %}<span class="status ready">{% translate "Active" %}</span>{% else %}<span class="status invalid">{% translate "Locked" %}</span>{% endif %}</td>
           <td>{{ account.last_login|date:"Y-m-d H:i"|default:"—" }}</td>

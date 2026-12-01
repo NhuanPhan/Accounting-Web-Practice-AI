@@ -11,8 +11,11 @@
   <h2>{% translate "Account details" %}</h2>
   <dl class="field-grid">
     <div><dt>{% translate "System role" %}</dt><dd>{% if target.platformaccess %}{{ target.platformaccess.get_role_display }}{% else %}{% translate "User" %}{% endif %}</dd></div>
-    <div><dt>{% translate "Company" %}</dt><dd>{{ target.membership.company.name|default:"—" }}</dd></div>
-    <div><dt>{% translate "Company role" %}</dt><dd>{% if target.membership %}{% translate target.membership.get_role_display %}{% else %}—{% endif %}</dd></div>
+    <div><dt>{% translate "Company" %}</dt><dd>{% if membership %}
+      <a href="{% url 'platform-company' membership.company_id %}">{{ membership.company.name }}</a>
+      {% if membership.company.archived_at %}<span class="status">{% translate "Archived" %}</span>{% endif %}
+    {% else %}—{% endif %}</dd></div>
+    <div><dt>{% translate "Company role" %}</dt><dd>{% if membership %}{% translate membership.get_role_display %}{% else %}—{% endif %}</dd></div>
     <div><dt>{% translate "Status" %}</dt><dd>{% if target.is_active %}{% translate "Active" %}{% else %}{% translate "Locked" %}{% endif %}</dd></div>
     <div><dt>{% translate "Last login" %}</dt><dd>{{ target.last_login|date:"Y-m-d H:i"|default:"—" }}</dd></div>
   </dl>
@@ -39,6 +42,9 @@
   <h2>{% translate "Account status" %}</h2>
   {% if sole_owner %}
   <p>{% translate "Transfer company ownership before locking its last active owner." %}</p>
+  {% if can_manage_company %}
+  <div class="actions"><a class="button outline" href="{% url 'platform-company' membership.company_id %}">{% translate "Manage company" %}</a></div>
+  {% endif %}
   {% else %}
   {% if target.is_active %}<p>{% translate "Locking this account ends its active sessions." %}</p>{% endif %}
   <form method="post" action="{% url 'platform-user-update' target.pk %}">{% csrf_token %}

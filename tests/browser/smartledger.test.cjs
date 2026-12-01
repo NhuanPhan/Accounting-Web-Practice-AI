@@ -526,14 +526,20 @@ browserTest("show account roles on desktop and mobile and validate profile and p
   assert.equal(await credentials.locator("#id_new_password2").getAttribute("aria-invalid"), "true");
   await captureEvidence(page, "26-settings-password-confirmation-error");
 
-  await credentials.locator("#id_old_password").fill(password);
-  await credentials.locator("#id_new_password1").fill("Synthetic-new-password-502");
-  await credentials.locator("#id_new_password2").fill("Synthetic-new-password-502");
-  await credentials.getByRole("button", { name: "Change password", exact: true }).click();
-  await page.getByText("Password updated.", { exact: true }).waitFor();
-  assert.equal(new URL(page.url()).pathname, "/profile/");
-  assert.equal(await page.locator('input[type="password"]').count(), 0);
+  await credentials.getByRole("link", { name: "Cancel", exact: true }).click();
   assert.equal(await email.inputValue(), "alex@example.com");
+
+  const passwordUser = await openPage(t);
+  const participant = await register(passwordUser, "password-update");
+  await passwordUser.getByRole("link", { name: "Settings", exact: true }).click();
+  await passwordUser.getByRole("link", { name: "Change password", exact: true }).click();
+  await passwordUser.locator("#id_old_password").fill(participant.password);
+  await passwordUser.locator("#id_new_password1").fill("Synthetic-new-password-502");
+  await passwordUser.locator("#id_new_password2").fill("Synthetic-new-password-502");
+  await passwordUser.getByRole("button", { name: "Change password", exact: true }).click();
+  await passwordUser.getByText("Password updated.", { exact: true }).waitFor();
+  assert.equal(new URL(passwordUser.url()).pathname, "/profile/");
+  assert.equal(await passwordUser.locator('input[type="password"]').count(), 0);
 });
 
 browserTest("explain denied access and return a standard user to Settings", { timeout: 25000 }, async (t) => {
@@ -546,4 +552,54 @@ browserTest("explain denied access and return a standard user to Settings", { ti
   await page.getByRole("link", { name: "Back to settings", exact: true }).click();
   await page.getByRole("heading", { name: "Settings", exact: true }).waitFor();
   await page.getByRole("region", { name: "evidence-standard-user", exact: true }).getByText("User", { exact: true }).waitFor();
+});
+
+browserTest("lock one company member, archive the workspace, and restore access and records", { timeout: 45000 }, async (t) => {
+  const founder = await openPage(t);
+  const companyOwner = await openPage(t);
+  const colleague = await openPage(t);
+  const owner = await register(companyOwner, "archive-owner");
+  await upload(companyOwner, [sampleXml]);
+  const batch = new URL(companyOwner.url()).pathname;
+  await companyOwner.getByRole("link", { name: "People", exact: true }).click();
+  await companyOwner.getByLabel("Role:", { exact: true }).selectOption("processor");
+  await companyOwner.getByRole("button", { name: "Generate invitation", exact: true }).click();
+  const code = await companyOwner.getByRole("status").locator("code").textContent();
+  const member = await register(colleague, "archive-processor", code);
+
+  await signIn(founder, "evidence-system-owner", "Synthetic-browser-test-only-2026");
+  await founder.getByPlaceholder("Username or email").fill(owner.username);
+  await founder.getByRole("button", { name: "Filter", exact: true }).click();
+  await founder.getByRole("link", { name: owner.username, exact: true }).click();
+  await founder.getByRole("link", { name: "Manage company", exact: true }).click();
+  const company = new URL(founder.url()).pathname;
+  await founder.getByRole("link", { name: member.username, exact: true }).click();
+  await founder.getByLabel("Reason").fill("Individual access review");
+  await founder.getByRole("button", { name: "Lock account", exact: true }).click();
+  await founder.getByRole("button", { name: "Unlock account", exact: true }).waitFor();
+  assert.equal((await companyOwner.goto(batch)).status(), 200);
+  await captureEvidence(founder, "30-company-member-lock");
+
+  await founder.goto(company);
+  await captureEvidence(founder, "31-company-archive-controls");
+  await founder.getByLabel("Reason").fill("Contract ended");
+  await founder.getByRole("checkbox", { name: "I confirm all members will lose access to this workspace." }).check();
+  await founder.getByRole("button", { name: "Archive company", exact: true }).click();
+  await founder.getByText("Company archived.", { exact: true }).waitFor();
+  await captureEvidence(founder, "32-company-archived");
+  assert.equal((await companyOwner.goto(batch)).status(), 403);
+  await companyOwner.getByText(/This company workspace is archived/).waitFor();
+  await captureEvidence(companyOwner, "33-archived-workspace-access-denied");
+
+  await founder.getByLabel("Reason").fill("Contract renewed");
+  await founder.getByRole("button", { name: "Restore company", exact: true }).click();
+  await founder.getByText("Company restored.", { exact: true }).waitFor();
+  const memberRow = founder.getByRole("row").filter({ hasText: member.username });
+  await memberRow.getByText("Locked", { exact: true }).waitFor();
+  assert.equal((await companyOwner.goto(batch)).status(), 200);
+  await companyOwner.getByRole("link", { name: "example-invoice.xml", exact: true }).waitFor();
+  await founder.getByRole("link", { name: "Audit log", exact: true }).click();
+  await founder.getByRole("cell", { name: "Archived company", exact: true }).waitFor();
+  await founder.getByRole("cell", { name: "Restored company", exact: true }).waitFor();
+  await captureEvidence(founder, "34-company-archive-audit");
 });

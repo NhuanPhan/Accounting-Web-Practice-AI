@@ -9,6 +9,7 @@ class Company(models.Model):
     name = models.CharField(max_length=150, unique=True)
     group_by_supplier = models.BooleanField(default=False)
     include_source_tax = models.BooleanField(default=False)
+    archived_at = models.DateTimeField(null=True, blank=True)
 
     def __str__(self):
         return self.name
@@ -61,9 +62,12 @@ class PlatformAuditEvent(models.Model):
         LOCK = "lock", _("Locked account")
         UNLOCK = "unlock", _("Unlocked account")
         TRANSFER = "transfer", _("Transferred company ownership")
+        ARCHIVE_COMPANY = "archive_company", _("Archived company")
+        RESTORE_COMPANY = "restore_company", _("Restored company")
 
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
     target = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    company = models.ForeignKey(Company, null=True, blank=True, on_delete=models.SET_NULL)
     actor_name = models.CharField(max_length=150, blank=True)
     target_name = models.CharField(max_length=150)
     action = models.CharField(max_length=16, choices=Action.choices)

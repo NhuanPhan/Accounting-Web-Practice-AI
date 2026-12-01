@@ -253,6 +253,8 @@ p, small { color: var(--dim); }
 .batch-empty { display: grid; min-height: 120px; place-items: center; color: var(--dim); text-align: center; font-size: .88rem; }
 .document-card { overflow: hidden; }
 .document-card h2 { padding: 1.2rem 1.3rem 0; }
+.company-members { margin-bottom: 1.25rem; }
+.company-members h2 { padding-bottom: .8rem; }
 .filters { padding: .9rem 1.3rem 1.15rem; display: grid; grid-template-columns: minmax(150px, 1.6fr) repeat(3, minmax(100px, 1fr)) auto; gap: .65rem; align-items: end; }
 label, dt { display: block; font-size: .84rem; color: var(--dim); font-weight: 650; }
 input:not([type=file]):not([type=checkbox]), select, textarea { width: 100%; min-height: 40px; padding: .54rem .65rem; margin-top: .3rem; border: 1px solid #c5d2cb; border-radius: 8px; color: var(--ink); background: white; }

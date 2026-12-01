@@ -1,0 +1,60 @@
+{% extends 'register/base.html' %}
+{% load i18n %}
+{% block title %}{{ target_company.name }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'platform-users' %}?company={{ target_company.pk }}">← {% translate "User administration" %}</a>
+<div class="page-heading">
+  <h1>{{ target_company.name }}</h1>
+  {% if target_company.archived_at %}
+  <span class="status">{% translate "Archived" %}</span>
+  {% else %}
+  <span class="status ready">{% translate "Active" %}</span>
+  {% endif %}
+</div>
+<section class="card document-card company-members" aria-labelledby="members-heading">
+  <h2 id="members-heading">{% translate "Company members" %}</h2>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th scope="col">{% translate "Username" %}</th><th scope="col">{% translate "Company role" %}</th>
+        <th scope="col">{% translate "System role" %}</th><th scope="col">{% translate "Account status" %}</th></tr></thead>
+      <tbody>
+        {% for member in members %}<tr>
+          <th scope="row"><a class="file-link" href="{% url 'platform-user' member.user_id %}">{{ member.user.username }}</a></th>
+          <td>{% translate member.get_role_display %}</td>
+          <td>{% if member.user.platformaccess %}{{ member.user.platformaccess.get_role_display }}{% else %}{% translate "User" %}{% endif %}</td>
+          <td>{% if member.user.is_active %}<span class="status ready">{% translate "Active" %}</span>{% else %}<span class="status invalid">{% translate "Locked" %}</span>{% endif %}</td>
+        </tr>{% empty %}<tr><td class="empty" colspan="4">{% translate "No company members." %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if members.has_other_pages %}
+  <nav class="pagination" aria-label='{% translate "Account pages" %}'>
+    {% if members.has_previous %}<a href="?page={{ members.previous_page_number }}">{% translate "Previous" %}</a>{% endif %}
+    <span>{% blocktranslate with page_number=members.number pages=members.paginator.num_pages %}Page {{ page_number }} of {{ pages }}{% endblocktranslate %}</span>
+    {% if members.has_next %}<a href="?page={{ members.next_page_number }}">{% translate "Next" %}</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+
+{% if can_change_company %}
+<section class="card review-card" aria-labelledby="workspace-access-heading">
+  <h2 id="workspace-access-heading">{% translate "Workspace access" %}</h2>
+  {% if target_company.archived_at %}
+  <p>{% translate "Restoring this company returns workspace access to members with active accounts." %}</p>
+  {% else %}
+  <p>{% translate "Archiving blocks workspace access for all members. Invoices, files and processing history are retained." %}</p>
+  {% endif %}
+  <form method="post" action="{% url 'platform-company-update' target_company.pk %}">
+    {% csrf_token %}
+    <div class="actions"><label for="company-status-reason">{% translate "Reason" %}</label></div>
+    <input id="company-status-reason" name="reason" type="text" maxlength="500" required>
+    {% if target_company.archived_at %}
+    <div class="actions"><button class="button primary" type="submit" name="action" value="restore">{% translate "Restore company" %}</button></div>
+    {% else %}
+    <label class="check-option"><input type="checkbox" name="confirm" required> {% translate "I confirm all members will lose access to this workspace." %}</label>
+    <div class="actions"><button class="button outline" type="submit" name="action" value="archive">{% translate "Archive company" %}</button></div>
+    {% endif %}
+  </form>
+</section>
+{% endif %}
+{% endblock %}

@@ -11,9 +11,10 @@ from django.views.decorators.http import require_GET, require_POST
 
 from ..models import Company, Membership, PlatformAccess, PlatformAuditEvent
 from .access import platform_role, require_platform_role
-from .forms import AccountActionForm, OwnerTransferForm
+from .forms import AccountActionForm, CompanyStatusForm, OwnerTransferForm
 from .services import (
-    AccountChangeError, can_manage_status, change_role, change_status, has_other_active_owner, transfer_company_owner,
+    AccountChangeError, can_manage_status, change_company_status, change_role, change_status, has_other_active_owner,
+    transfer_company_owner,
 )
 
 User = get_user_model()
@@ -60,12 +61,14 @@ def user_detail(request, user_id):
     membership = getattr(target, "membership", None)
     company_owner = membership and membership.role == Membership.Role.OWNER
     manage_status = can_manage_status(request.user, target)
-    sole_owner = manage_status and target.is_active and company_owner and not has_other_active_owner(membership)
+    sole_owner = (manage_status and target.is_active and company_owner and not membership.company.archived_at
+                  and not has_other_active_owner(membership))
     transfer_form = OwnerTransferForm(target) if role == Role.OWNER and company_owner else None
     change_admin = role == Role.OWNER and target_role != Role.OWNER and (target.is_active or target_role == Role.ADMIN)
     return render(request, "register/administration/user_detail.html", {
-        "system_panel": True, "target": target, "target_role": target_role,
+        "system_panel": True, "target": target, "target_role": target_role, "membership": membership,
         "can_change_role": change_admin, "can_change_status": manage_status, "sole_owner": sole_owner,
+        "can_manage_company": role == Role.OWNER,
         "transfer_form": transfer_form,
         "has_successors": transfer_form is not None and transfer_form.fields["successor"].queryset.exists(),
     })
@@ -115,3 +118,39 @@ def audit(request):
     return render(request, "register/administration/audit.html", {
         "system_panel": True, "page": Paginator(events, 25).get_page(request.GET.get("page")),
     })
+
+
+@login_required
+@require_GET
+@never_cache
+def company_detail(request, company_id):
+    role = require_platform_role(request.user)
+    company = get_object_or_404(Company, pk=company_id)
+    members = Membership.objects.filter(company=company).select_related("user", "user__platformaccess").order_by("user__username")
+    return render(request, "register/administration/company_detail.html", {
+        "system_panel": True, "target_company": company, "can_change_company": role == Role.OWNER,
+        "members": Paginator(members, 25).get_page(request.GET.get("page")),
+    })
+
+
+@login_required
+@require_POST
+@never_cache
+def update_company(request, company_id):
+    require_platform_role(request.user, owner_only=True)
+    form = CompanyStatusForm(request.POST)
+    if not form.is_valid():
+        for errors in form.errors.values():
+            for error in errors:
+                messages.error(request, error)
+        return redirect("platform-company", company_id=company_id)
+    archive = form.cleaned_data["action"] == "archive"
+    try:
+        change_company_status(request.user.pk, company_id, archive=archive, reason=form.cleaned_data["reason"])
+    except (Company.DoesNotExist, User.DoesNotExist) as error:
+        raise Http404 from error
+    except AccountChangeError as error:
+        messages.error(request, gettext(str(error)))
+    else:
+        messages.success(request, gettext("Company archived.") if archive else gettext("Company restored."))
+    return redirect("platform-company", company_id=company_id)
