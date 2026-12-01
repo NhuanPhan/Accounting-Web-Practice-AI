@@ -1,8 +1,10 @@
+from datetime import timedelta
 from io import BytesIO
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client
 from django.urls import reverse
+from django.utils import timezone
 from openpyxl import load_workbook
 
 from ..models import Document, Export, Review, UploadBatch
@@ -11,6 +13,21 @@ from .fixtures import SAMPLE, SAMPLE_PDF_PATH, sample_pdf, sample_xlsx
 
 
 class BatchesTests(RegisterTestCase):
+    def test_overview_lists_only_the_three_latest_batches_and_links_to_history(self):
+        batches = [UploadBatch.objects.create(company=self.company, uploaded_by=self.user) for _ in range(5)]
+        start = timezone.now() - timedelta(minutes=5)
+        for offset, batch in enumerate(batches):
+            UploadBatch.objects.filter(pk=batch.pk).update(created_at=start + timedelta(minutes=offset))
+        UploadBatch.objects.create(company=self.outsider.membership.company, uploaded_by=self.outsider)
+
+        overview = self.client.get(reverse("register"))
+        self.assertEqual(list(overview.context["recent_batches"]), list(reversed(batches[-3:])))
+        self.assertContains(overview, '<details class="recent-uploads">')
+        self.assertContains(overview, reverse("history"))
+        self.assertNotContains(overview, reverse("batch", args=[batches[0].pk]))
+        history = self.client.get(reverse("history"))
+        self.assertEqual(history.context["batches"].paginator.count, 5)
+
     def test_one_user_can_sign_in_process_and_download_batch_totals(self):
         self.client.logout()
         self.assertRedirects(self.client.get(reverse("register")), "/login/?next=/")

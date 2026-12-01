@@ -52,19 +52,21 @@
 
 {% if not documents_only %}
 <section class="card recent-panel" aria-labelledby="batch-title">
-  <div class="panel-heading"><h2 id="batch-title">{% translate "Recent uploads" %}</h2>
-    <a class="utility-link" href="{% url 'history' %}">{% translate "View history" %} <span aria-hidden="true">→</span></a></div>
-  <ul class="batch-list">
-    {% for batch in recent_batches %}
-    <li><a href="{% url 'batch' batch.id %}" class="batch-link">
-      <span class="batch-icon nav-icon documents-icon" aria-hidden="true"></span>
-      <span><strong>{% translate "Batch" %} {{ batch.id|stringformat:"s"|slice:":8" }}</strong><small>{{ batch.created_at|date:"d M, H:i" }} · {% blocktranslate count count=batch.file_count %}{{ count }} file{% plural %}{{ count }} files{% endblocktranslate %}</small></span>
-      {% if not batch.completed_at %}<span class="status">{% translate "Processing" %}</span>{% else %}<span class="batch-arrow" aria-hidden="true">›</span>{% endif %}
-    </a></li>
-    {% empty %}
-    <li class="batch-empty">{% translate "Processed batches will appear here." %}</li>
-    {% endfor %}
-  </ul>
+  <details class="recent-uploads">
+    <summary id="batch-title">{% translate "Recent uploads" %}</summary>
+    <ul class="batch-list">
+      {% for batch in recent_batches %}
+      <li><a href="{% url 'batch' batch.id %}" class="batch-link">
+        <span class="batch-icon nav-icon documents-icon" aria-hidden="true"></span>
+        <span><strong>{% translate "Batch" %} {{ batch.id|stringformat:"s"|slice:":8" }}</strong><small>{{ batch.created_at|date:"d M, H:i" }} · {% blocktranslate count count=batch.file_count %}{{ count }} file{% plural %}{{ count }} files{% endblocktranslate %}</small></span>
+        {% if not batch.completed_at %}<span class="status">{% translate "Processing" %}</span>{% else %}<span class="batch-arrow" aria-hidden="true">›</span>{% endif %}
+      </a></li>
+      {% empty %}
+      <li class="batch-empty">{% translate "Processed batches will appear here." %}</li>
+      {% endfor %}
+    </ul>
+  </details>
+  <a class="utility-link recent-history" href="{% url 'history' %}">{% translate "View history" %} <span aria-hidden="true">→</span></a>
 </section>
 {% endif %}
 </div>

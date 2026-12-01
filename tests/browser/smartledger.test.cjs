@@ -352,6 +352,19 @@ browserTest("keep the main controls usable at a 390-pixel mobile viewport", { ti
   await captureEvidence(page, "43-history-actions-mobile");
   await page.keyboard.press("Escape");
   await calculations.waitFor({ state: "hidden" });
+
+  await page.getByRole("link", { name: "Overview", exact: true }).click();
+  const recent = page.getByRole("region", { name: "Recent uploads", exact: true });
+  const recentBatches = recent.locator(".batch-link");
+  await recentBatches.waitFor({ state: "hidden" });
+  await recent.getByRole("link", { name: "View history", exact: true }).waitFor();
+  await captureEvidence(page, "44-recent-uploads-collapsed");
+  await recent.locator("summary").press("Enter");
+  await recentBatches.waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+  await captureEvidence(page, "45-recent-uploads-expanded");
+  await recent.locator("summary").press("Enter");
+  await recentBatches.waitFor({ state: "hidden" });
 });
 
 browserTest("open the user guide and switch SmartLedger between English and Vietnamese", { timeout: 40000 }, async (t) => {
@@ -379,8 +392,9 @@ browserTest("open the user guide and switch SmartLedger between English and Viet
   const openSections = guide.locator("details[open]");
   const uploadSection = guide.locator("summary").filter({ hasText: /^Tải hóa đơn lên$/ });
   const historySection = guide.locator("summary").filter({ hasText: /^Tìm lại kết quả trong Lịch sử$/ });
+  const cleanupSection = guide.locator("summary").filter({ hasText: /^Dọn dữ liệu nhập nhầm$/ });
   const xmlLink = guide.getByRole("link", { name: "Tải XML mẫu", exact: true });
-  assert.equal(await guide.locator("summary").count(), 4);
+  assert.equal(await guide.locator("summary").count(), 8);
   assert.equal(await openSections.count(), 0);
   await xmlLink.waitFor({ state: "hidden" });
   await captureEvidence(page, "07-vietnamese-guide-collapsed");
@@ -389,10 +403,14 @@ browserTest("open the user guide and switch SmartLedger between English and Viet
   await guide.getByText("XLSX từ cổng thuế hoặc dịch vụ công", { exact: true }).waitFor();
   await historySection.click();
   await guide.getByRole("link", { name: "Xem lịch sử", exact: true }).waitFor();
+  await guide.getByText(/ba lô mới nhất/).waitFor();
   await xmlLink.waitFor({ state: "hidden" });
   assert.equal(await openSections.count(), 1);
   await historySection.click();
   assert.equal(await openSections.count(), 0);
+  await cleanupSection.click();
+  await guide.getByText(/Các lô bị ảnh hưởng/).waitFor();
+  await captureEvidence(page, "46-vietnamese-guide-cleanup");
 
   await uploadSection.click();
   await xmlLink.waitFor();

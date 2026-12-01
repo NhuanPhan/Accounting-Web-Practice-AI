@@ -45,24 +45,94 @@
       <summary>{% translate "Review and correct" %}</summary>
       <div class="guide-content">
         <p>{% translate "In Batch results, open flagged files and compare the extracted values with the original. Save corrections with a note. Resolve warnings and duplicate entries before including an invoice in the export." %}</p>
+        <p>{% translate "An identical file is counted once per batch. Different files with the same seller tax code, invoice symbol and invoice number are flagged for review. Compare the originals before confirming the correct one." %}</p>
       </div>
     </details>
     <details name="user-guide">
       <summary>{% translate "Check totals and export Excel" %}</summary>
       <div class="guide-content">
         <p>{% translate "Open View calculations to check totals by currency. Select Download Excel to save the workbook. For a partial export, review the excluded files and confirm that only ready invoices should be exported." %}</p>
+        <p>{% translate "Use the supplier, tax rate and invoice check views to investigate differences. Each currency is totaled separately and VAT uses the recorded source amounts." %}</p>
+      </div>
+    </details>
+    <details name="user-guide">
+      <summary>{% translate "Purchase costs" %}</summary>
+      <div class="guide-content">
+        <p>{% translate "Open an invoice and select Purchase costs. Enter a project or trip code, an expense category, and any separate cost before tax in the invoice currency. Allocate the extra cost by line value or quantity." %}</p>
+        <p>{% translate "Review the allocation in View calculations → Purchase costs. The workbook includes the grouped totals and line allocations." %}</p>
+      </div>
+    </details>
+    <details name="user-guide">
+      <summary>{% translate "Reconcile invoices" %}</summary>
+      <div class="guide-content">
+        <p>{% translate "In Reconcile, choose an invoice date range and upload an external .xlsx register with up to 1,000 rows and a size of up to 2 MB. Use the comparison template or match its headers. Keep tax codes, invoice symbols, and invoice numbers as text." %}</p>
+        <p>{% translate "Review missing invoices, duplicates, and differences in date, currency, or total. Correct flagged workbook rows before comparing again." %}</p>
+        {% if request.user.membership.can_process %}
+        <div class="actions">
+          <a href="{% url 'reconcile' %}">{% translate "Reconcile invoices" %}</a>
+          <a href="{% url 'reconcile-template' %}">{% translate "Download the reconciliation template" %}</a>
+        </div>
+        {% endif %}
       </div>
     </details>
     <details name="user-guide">
       <summary>{% translate "Find results in History" %}</summary>
       <div class="guide-content">
-        <p>{% translate "Open History to revisit uploaded batches and download saved Excel exports. Use Documents to search invoices or open the original files." %}</p>
+        <p>{% translate "On Overview, expand Recent uploads to see the three most recent batches. In History, use View results to reopen a batch or Download Excel to retrieve a saved workbook." %}</p>
+        <p>{% translate "In Documents, search by supplier, invoice number, or filename and filter by status or invoice date. Use the ⋯ menu to open details, download the original, or see related batches." %}</p>
         <div class="actions">
           <a href="{% url 'history' %}">{% translate "View history" %}</a>
           <a href="{% url 'documents' %}">{% translate "Documents" %}</a>
         </div>
       </div>
     </details>
+    <details name="user-guide">
+      <summary>{% translate "Delete mistaken imports" %}</summary>
+      <div class="guide-content">
+        <p>{% translate "Company owners can use the ⋯ menu to delete a document, batch, or saved Excel export. Review the confirmation and choose Cancel to go back." %}</p>
+        <ul>
+          <li>{% translate "For a document, check Affected batches before confirming. The document is excluded from those batches and future exports. Previously saved Excel files remain available." %}</li>
+          <li>{% translate "In History, Delete batch removes the selected batch. You can also select its listed documents that are unused by other active batches. Delete Excel export removes only the selected saved workbook." %}</li>
+        </ul>
+        <p>{% translate "Deleted records are removed from the workspace and retained internally with the deletion date and user." %}</p>
+      </div>
+    </details>
+    <details name="user-guide">
+      <summary>{% translate "Settings and workspace access" %}</summary>
+      <div class="guide-content">
+        <p>{% translate "Open Settings to update your profile or check your roles. Choose Security → Change password when you need to change your password." %}</p>
+        <p>{% translate "Register with an invitation code to join an existing company. A registration with a new company name creates a separate workspace." %}</p>
+        <dl class="field-grid">
+          <div><dt>{% translate "Owner" %}</dt><dd>{% translate "Manages company members in People, configures calculation settings, and confirms cleanup." %}</dd></div>
+          <div><dt>{% translate "Processor" %}</dt><dd>{% translate "Uploads and corrects invoices, reconciles registers, and creates Excel exports." %}</dd></div>
+          <div><dt>{% translate "Viewer" %}</dt><dd>{% translate "Opens company records and downloads existing files." %}</dd></div>
+        </dl>
+        <div class="actions">
+          <a href="{% url 'profile' %}">{% translate "Settings" %}</a>
+          {% if request.user.membership.can_manage %}
+          <a href="{% url 'people' %}">{% translate "People" %}</a>
+          {% endif %}
+        </div>
+      </div>
+    </details>
+    {% with system_role=request.user.platformaccess.role %}
+    {% if system_role == 'owner' or system_role == 'admin' %}
+    <details name="user-guide">
+      <summary>{% translate "System administration" %}</summary>
+      <div class="guide-content">
+        <p>{% translate "Open User administration and select an account to manage its status. System admins can lock or unlock eligible standard accounts with a reason. Check Audit log for changes." %}</p>
+        {% if system_role == 'owner' %}
+        <p>{% translate "The system owner can grant or revoke System admin, transfer company ownership, and archive or restore a company. The system owner's own company is protected from archiving." %}</p>
+        <p>{% translate "Archiving closes the workspace and blocks standard member sign-in. A restore requires an active company owner. Individually locked accounts still require Unlock account." %}</p>
+        {% endif %}
+        <div class="actions">
+          <a href="{% url 'platform-users' %}">{% translate "User administration" %}</a>
+          <a href="{% url 'platform-audit' %}">{% translate "Audit log" %}</a>
+        </div>
+      </div>
+    </details>
+    {% endif %}
+    {% endwith %}
   </div>
   {% if not request.user.membership.can_process %}
   <p class="notice">{% translate "Your viewer role lets you open records and download existing files. A processor or owner can upload, correct and export invoices." %}</p>

@@ -116,6 +116,9 @@ msgstr "Đã bị loại khỏi kết quả"
 msgid "Also delete the documents listed below"
 msgstr "Xóa cả các chứng từ liệt kê bên dưới"
 
+msgid "An identical file is counted once per batch. Different files with the same seller tax code, invoice symbol and invoice number are flagged for review. Compare the originals before confirming the correct one."
+msgstr "Một tệp giống hệt chỉ được tính một lần trong cùng lô. Các tệp khác nhau nhưng trùng mã số thuế người bán, ký hiệu và số hóa đơn sẽ được đánh dấu để kiểm tra. Hãy đối chiếu bản gốc trước khi xác nhận tệp đúng."
+
 msgid "An invoice with this seller tax code, symbol, and number is already approved or ready to export."
 msgstr "Đã có hóa đơn cùng mã số thuế bên bán, ký hiệu và số hóa đơn được duyệt hoặc sẵn sàng xuất."
 
@@ -151,6 +154,9 @@ msgstr "Lưu trữ sẽ chặn truy cập không gian làm việc và khóa đă
 
 msgid "Archiving blocks workspace access for all members. Invoices, files and processing history are retained."
 msgstr "Lưu trữ sẽ chặn quyền truy cập của mọi thành viên. Hóa đơn, tệp và lịch sử xử lý được giữ lại."
+
+msgid "Archiving closes the workspace and blocks standard member sign-in. A restore requires an active company owner. Individually locked accounts still require Unlock account."
+msgstr "Lưu trữ sẽ đóng không gian làm việc và chặn đăng nhập của tài khoản thường. Công ty cần có chủ sở hữu đang hoạt động để khôi phục. Tài khoản bị khóa riêng vẫn cần thao tác Mở khóa tài khoản."
 
 msgid "Ask your administrator to add you to a company workspace."
 msgstr "Hãy nhờ quản trị viên thêm bạn vào không gian làm việc của công ty."
@@ -278,6 +284,9 @@ msgstr "Đã lưu trữ công ty."
 msgid "Company members"
 msgstr "Thành viên công ty"
 
+msgid "Company owners can use the ⋯ menu to delete a document, batch, or saved Excel export. Review the confirmation and choose Cancel to go back."
+msgstr "Chủ công ty có thể mở menu ⋯ để xóa chứng từ, lô hoặc bản Excel đã lưu. Đọc kỹ màn hình xác nhận và chọn Hủy để quay lại."
+
 msgid "Company restored."
 msgstr "Đã khôi phục công ty."
 
@@ -359,8 +368,14 @@ msgstr "Xóa lô"
 msgid "Delete document"
 msgstr "Xóa chứng từ"
 
+msgid "Delete mistaken imports"
+msgstr "Dọn dữ liệu nhập nhầm"
+
 msgid "Deleted batch"
 msgstr "Lô đã xóa"
+
+msgid "Deleted records are removed from the workspace and retained internally with the deletion date and user."
+msgstr "Các mục đã xóa được gỡ khỏi không gian làm việc và lưu nội bộ cùng thông tin người xóa, thời điểm xóa."
 
 msgid "Deleting this document marks its rows as excluded in these batches."
 msgstr "Khi xóa chứng từ, các dòng tương ứng trong những lô này sẽ được đánh dấu là đã loại."
@@ -522,6 +537,9 @@ msgstr "Tìm hóa đơn, kiểm tra chi tiết hoặc tải tệp gốc."
 msgid "Find results in History"
 msgstr "Tìm lại kết quả trong Lịch sử"
 
+msgid "For a document, check Affected batches before confirming. The document is excluded from those batches and future exports. Previously saved Excel files remain available."
+msgstr "Khi xóa chứng từ, hãy kiểm tra Các lô bị ảnh hưởng trước khi xác nhận. Chứng từ sẽ bị loại khỏi các lô đó và các lần xuất sau. Các bản Excel đã lưu vẫn tải được."
+
 msgid "Former user"
 msgstr "Người dùng cũ"
 
@@ -557,6 +575,15 @@ msgstr "Lỗi nhập liệu"
 
 msgid "In Batch results, open flagged files and compare the extracted values with the original. Save corrections with a note. Resolve warnings and duplicate entries before including an invoice in the export."
 msgstr "Trong Kết quả lô, mở các tệp được đánh dấu và so sánh dữ liệu trích xuất với bản gốc. Lưu chỉnh sửa kèm ghi chú. Xử lý cảnh báo và các hóa đơn trùng trước khi đưa hóa đơn vào bản xuất."
+
+msgid "In Documents, search by supplier, invoice number, or filename and filter by status or invoice date. Use the ⋯ menu to open details, download the original, or see related batches."
+msgstr "Trong Chứng từ, tìm theo nhà cung cấp, số hóa đơn hoặc tên tệp, rồi lọc theo trạng thái hoặc ngày hóa đơn. Mở menu ⋯ để xem chi tiết, tải bản gốc hoặc xem các lô liên quan."
+
+msgid "In History, Delete batch removes the selected batch. You can also select its listed documents that are unused by other active batches. Delete Excel export removes only the selected saved workbook."
+msgstr "Trong Lịch sử, Xóa lô sẽ gỡ lô đã chọn. Bạn có thể chọn xóa kèm các chứng từ được liệt kê mà lô khác đang hoạt động không sử dụng. Xóa bản Excel chỉ gỡ bản đã chọn."
+
+msgid "In Reconcile, choose an invoice date range and upload an external .xlsx register with up to 1,000 rows and a size of up to 2 MB. Use the comparison template or match its headers. Keep tax codes, invoice symbols, and invoice numbers as text."
+msgstr "Trong mục Đối chiếu, chọn khoảng ngày hóa đơn và tải lên sổ .xlsx tối đa 1.000 dòng, dung lượng tối đa 2 MB. Dùng mẫu đối chiếu hoặc giữ đúng tên cột theo mẫu. Định dạng mã số thuế, ký hiệu và số hóa đơn dưới dạng văn bản."
 
 msgid "Include source subtotals and tax totals"
 msgstr "Bao gồm tiền trước thuế và tiền thuế theo hóa đơn"
@@ -690,6 +717,9 @@ msgstr "Quản lý quyền truy cập vào %(company_name)s."
 msgid "Manage company"
 msgstr "Quản lý công ty"
 
+msgid "Manages company members in People, configures calculation settings, and confirms cleanup."
+msgstr "Quản lý thành viên trong mục Thành viên, chỉnh cài đặt tính toán và xác nhận xóa dữ liệu."
+
 msgid "Matched"
 msgstr "Đã khớp"
 
@@ -786,6 +816,9 @@ msgstr "Chưa chọn tệp"
 msgid "Note"
 msgstr "Ghi chú"
 
+msgid "On Overview, expand Recent uploads to see the three most recent batches. In History, use View results to reopen a batch or Download Excel to retrieve a saved workbook."
+msgstr "Tại Tổng quan, mở mục Tải lên gần đây để xem ba lô mới nhất. Trong Lịch sử, chọn Xem kết quả để mở lại lô hoặc Tải Excel để lấy bản đã lưu."
+
 msgid "On Overview, select or drop up to 20 files, each up to 2 MB. Select Process files to read and check the batch."
 msgstr "Trong Tổng quan, chọn hoặc kéo thả tối đa 20 tệp, không quá 2 MB mỗi tệp. Chọn Xử lý tệp để đọc và kiểm tra lô."
 
@@ -807,8 +840,17 @@ msgstr "Mở Kết quả lô để xem các tệp cần xử lý trước khi t�
 msgid "Open History to revisit uploaded batches and download saved Excel exports. Use Documents to search invoices or open the original files."
 msgstr "Mở Lịch sử để xem lại các lô đã tải lên và tải xuống các tệp Excel đã lưu. Dùng Tài liệu để tìm hóa đơn hoặc mở tệp gốc."
 
+msgid "Open Settings to update your profile or check your roles. Choose Security → Change password when you need to change your password."
+msgstr "Mở Cài đặt để cập nhật hồ sơ hoặc kiểm tra vai trò. Chọn Bảo mật → Đổi mật khẩu khi cần."
+
+msgid "Open User administration and select an account to manage its status. System admins can lock or unlock eligible standard accounts with a reason. Check Audit log for changes."
+msgstr "Mở Quản trị người dùng và chọn tài khoản để quản lý trạng thái. Quản trị viên hệ thống có thể khóa hoặc mở khóa tài khoản thường đủ điều kiện sau khi nhập lý do. Xem các thay đổi trong Nhật ký quản trị."
+
 msgid "Open View calculations to check totals by currency. Select Download Excel to save the workbook. For a partial export, review the excluded files and confirm that only ready invoices should be exported."
 msgstr "Mở Xem tính toán để kiểm tra tổng tiền theo loại tiền tệ. Chọn Tải Excel để lưu kết quả. Nếu xuất một phần, hãy kiểm tra các tệp bị loại và xác nhận chỉ xuất hóa đơn đã sẵn sàng."
+
+msgid "Open an invoice and select Purchase costs. Enter a project or trip code, an expense category, and any separate cost before tax in the invoice currency. Allocate the extra cost by line value or quantity."
+msgstr "Mở hóa đơn và chọn Chi phí mua hàng. Nhập mã dự án hoặc chuyến, nhóm chi phí và chi phí phát sinh trước thuế theo loại tiền của hóa đơn. Phân bổ chi phí theo giá trị hoặc số lượng của từng dòng hàng."
 
 msgid "Open an invoice from Batch results to enter and save its purchase costs."
 msgstr "Mở hóa đơn trong Kết quả lô để nhập và lưu chi phí mua hàng."
@@ -818,6 +860,9 @@ msgstr "Mở các tệp được đánh dấu để đối chiếu các bản."
 
 msgid "Open the invoice and save it to run the checks again."
 msgstr "Mở hóa đơn và lưu để kiểm tra lại."
+
+msgid "Opens company records and downloads existing files."
+msgstr "Mở hồ sơ của công ty và tải các tệp đã lưu."
 
 msgid "Original file unavailable."
 msgstr "Tệp gốc không khả dụng."
@@ -918,6 +963,9 @@ msgstr "Đối chiếu hóa đơn"
 msgid "Reconciliation results"
 msgstr "Kết quả đối chiếu"
 
+msgid "Register with an invitation code to join an existing company. A registration with a new company name creates a separate workspace."
+msgstr "Đăng ký bằng mã mời để tham gia công ty hiện có. Đăng ký với tên công ty mới sẽ tạo một không gian làm việc riêng."
+
 msgid "Related batches"
 msgstr "Các lô liên quan"
 
@@ -932,6 +980,12 @@ msgstr "Khôi phục công ty sẽ mở lại quyền truy cập cho các thành
 
 msgid "Review and correct"
 msgstr "Kiểm tra và chỉnh sửa"
+
+msgid "Review missing invoices, duplicates, and differences in date, currency, or total. Correct flagged workbook rows before comparing again."
+msgstr "Kiểm tra các hóa đơn thiếu, bản ghi trùng và chênh lệch ngày, loại tiền hoặc tổng tiền. Sửa các dòng Excel bị đánh dấu rồi đối chiếu lại."
+
+msgid "Review the allocation in View calculations → Purchase costs. The workbook includes the grouped totals and line allocations."
+msgstr "Kiểm tra kết quả trong Xem tính toán → Chi phí mua hàng. Bản Excel có cả tổng hợp theo nhóm và phần phân bổ từng dòng."
 
 msgid "Review the excluded files and confirm a partial download."
 msgstr "Kiểm tra các tệp bị loại và xác nhận tải bản xuất một phần."
@@ -1004,6 +1058,9 @@ msgstr "Người vận hành máy chủ"
 
 msgid "Settings"
 msgstr "Cài đặt"
+
+msgid "Settings and workspace access"
+msgstr "Cài đặt và quyền truy cập"
 
 msgid "Share this single-use code with the person you invited. It expires in seven days."
 msgstr "Chia sẻ mã dùng một lần này với người được mời. Mã hết hạn sau bảy ngày."
@@ -1109,6 +1166,9 @@ msgstr "Tệp Excel đã lưu không khả dụng."
 
 msgid "The summary uses the invoice subtotal. This table shows the allocation on individual lines."
 msgstr "Tổng chi phí mua dùng tiền trước thuế ở cấp hóa đơn. Bảng bên dưới ghi phần phân bổ cho từng dòng hàng."
+
+msgid "The system owner can grant or revoke System admin, transfer company ownership, and archive or restore a company. The system owner's own company is protected from archiving."
+msgstr "Chủ hệ thống có thể cấp hoặc thu hồi quyền quản trị hệ thống, chuyển quyền chủ công ty, lưu trữ hoặc khôi phục công ty. Công ty của chính Chủ hệ thống được bảo vệ khỏi thao tác lưu trữ."
 
 msgid "The system owner's role is protected."
 msgstr "Vai trò Chủ hệ thống được bảo vệ."
@@ -1242,6 +1302,9 @@ msgstr "Đang tải lên"
 msgid "Uploading your files…"
 msgstr "Đang tải tệp lên…"
 
+msgid "Uploads and corrects invoices, reconciles registers, and creates Excel exports."
+msgstr "Tải lên và sửa hóa đơn, đối chiếu sổ và xuất Excel."
+
 msgid "Use a PDF with one to five pages."
 msgstr "Dùng tệp PDF từ một đến năm trang."
 
@@ -1271,6 +1334,9 @@ msgstr "Dùng loại tiền trên hóa đơn và dấu chấm cho phần thập 
 
 msgid "Use the invoice template for one invoice per file. To compare a list with invoices already in SmartLedger, put the list into the reconciliation template."
 msgstr "Dùng mẫu nhập hóa đơn nếu mỗi tệp có một hóa đơn. Với bảng kê nhiều hóa đơn, đưa dữ liệu vào mẫu Đối chiếu để so sánh với các hóa đơn đã có trong SmartLedger."
+
+msgid "Use the supplier, tax rate and invoice check views to investigate differences. Each currency is totaled separately and VAT uses the recorded source amounts."
+msgstr "Dùng các mục theo nhà cung cấp, theo thuế suất và kiểm tra hóa đơn để tìm chênh lệch. Mỗi loại tiền tệ được tổng hợp riêng. Thuế GTGT dùng số tiền ghi trên chứng từ gốc."
 
 msgid "Use your company workspace account."
 msgstr "Đăng nhập bằng tài khoản của công ty bạn."

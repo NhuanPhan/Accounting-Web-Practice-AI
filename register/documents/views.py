@@ -55,7 +55,7 @@ def dashboard(request, documents_only=False):
         "failed_count": counts.get(Document.Status.INVALID, 0) + counts.get(Document.Status.UNSUPPORTED, 0),
         "ready_count": counts.get(Document.Status.READY, 0) + counts.get(Document.Status.APPROVED, 0),
         "recent_batches": UploadBatch.objects.filter(company=company).annotate(file_count=Count("items"))
-        .order_by("-created_at", "id")[:8],
+        .order_by("-created_at", "id")[:3],
         "documents_only": documents_only,
         "date_from": date_from, "date_to": date_to, "filters": filters.urlencode(),
     })

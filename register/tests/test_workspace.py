@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.utils import timezone
 from openpyxl import load_workbook
 
-from ..models import Document, Export, Invitation, Membership
+from ..models import Document, Export, Invitation, Membership, PlatformAccess
 from .base import RegisterTestCase
 from .fixtures import SAMPLE
 
@@ -39,10 +39,20 @@ class WorkspaceTests(RegisterTestCase):
         guide = self.client.get(url)
         self.assertContains(guide, "Vai trò người xem")
         self.assertNotContains(guide, reverse("invoice-template"))
+        self.assertNotContains(guide, reverse("reconcile-template"))
+        self.assertNotContains(guide, reverse("platform-users"))
 
         changed = self.client.post(reverse("set_language"), {"language": "en", "next": url}, follow=True)
         self.assertEqual(changed.headers["Content-Language"], "en")
         self.assertContains(changed, "User guide")
+
+        access = PlatformAccess.objects.create(user=self.user, role=PlatformAccess.Role.ADMIN)
+        admin_guide = self.client.get(url)
+        self.assertContains(admin_guide, "System admins can lock or unlock eligible standard accounts")
+        self.assertNotContains(admin_guide, "The system owner can grant or revoke")
+        access.role = PlatformAccess.Role.OWNER
+        access.save(update_fields=["role"])
+        self.assertContains(self.client.get(url), "The system owner can grant or revoke")
 
     def test_registration_roles_and_profile(self):
         self.client.logout()
