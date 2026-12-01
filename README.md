@@ -31,6 +31,8 @@ Open **Purchase costs** on an invoice to save an optional project or trip code, 
 
 Run the Django tests with `.\run-tests.ps1`. The [test automation guide](docs/TEST_AUTOMATION.md) covers the optional Playwright browser suite and its isolated setup.
 
+Workspace owners can clean up mistaken imports from **Documents**, **Batch results**, and **History**. Deleting a document excludes it from workspace lists, calculations, duplicate checks and future exports. Deleting a batch can also delete the listed documents used exclusively by that batch. Saved Excel snapshots stay available until explicitly deleted in **History**. Each deletion requires confirmation. Deleted records and their private files are retained internally with the deletion date and actor.
+
 ## Supported invoice files
 
 Use up to 20 files in each batch, 2 MiB per file and 150 line items per invoice.

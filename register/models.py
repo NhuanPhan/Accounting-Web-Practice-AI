@@ -94,7 +94,24 @@ def original_path(document, filename):
     return f"{document.company_id}/{document.id}.{suffix}"
 
 
-class Document(models.Model):
+class ActiveImportRecords(models.Manager):
+    def get_queryset(self):
+        return super().get_queryset().filter(deleted_at__isnull=True)
+
+
+class ImportRecord(models.Model):
+    deleted_at = models.DateTimeField(null=True, blank=True)
+    deleted_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                                   related_name="+")
+
+    objects = ActiveImportRecords()
+    all_objects = models.Manager()
+
+    class Meta:
+        abstract = True
+
+
+class Document(ImportRecord):
     class Status(models.TextChoices):
         REVIEW = "review", "Needs review"
         READY = "ready", "Ready to export"
@@ -126,10 +143,11 @@ class Document(models.Model):
     class Meta:
         ordering = ["-uploaded_at", "id"]
         constraints = [
-            models.UniqueConstraint(fields=["company", "digest"], name="unique_original_per_company"),
+            models.UniqueConstraint(fields=["company", "digest"], condition=models.Q(deleted_at__isnull=True),
+                                    name="unique_original_per_company"),
             models.UniqueConstraint(
                 fields=["company", "seller_tax_code", "invoice_symbol", "invoice_number"],
-                condition=models.Q(status__in=["approved", "ready"]),
+                condition=models.Q(deleted_at__isnull=True, status__in=["approved", "ready"]),
                 name="unique_exportable_invoice_per_company",
             ),
         ]
@@ -159,7 +177,7 @@ class Review(models.Model):
         ordering = ["-created_at", "-pk"]
 
 
-class UploadBatch(models.Model):
+class UploadBatch(ImportRecord):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     company = models.ForeignKey(Company, on_delete=models.PROTECT)
     uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
@@ -192,7 +210,7 @@ def export_path(export, filename):
     return f"exports/{export.company_id}/{uuid.uuid4()}.xlsx"
 
 
-class Export(models.Model):
+class Export(ImportRecord):
     company = models.ForeignKey(Company, on_delete=models.PROTECT)
     batch = models.ForeignKey(UploadBatch, null=True, on_delete=models.PROTECT)
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)

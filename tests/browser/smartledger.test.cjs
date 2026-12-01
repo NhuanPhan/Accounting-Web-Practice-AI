@@ -613,3 +613,49 @@ browserTest("lock one company member, archive the workspace, and restore access 
   await founder.getByRole("cell", { name: "Restored company", exact: true }).waitFor();
   await captureEvidence(founder, "34-company-archive-audit");
 });
+
+browserTest("confirm or cancel cleanup of a mistaken upload, batch, and saved workbook", { timeout: 45000 }, async (t) => {
+  const page = await openPage(t);
+  await register(page, "cleanup");
+  await upload(page, [
+    { name: path.basename(sampleXml), mimeType: "application/xml", buffer: await fs.readFile(sampleXml) },
+    { name: "wrong-import.xml", mimeType: "application/xml", buffer: Buffer.from("<broken") },
+  ]);
+  await page.getByLabel(/Export only the 1 ready invoice/).check();
+  const saved = await download(page, page.getByRole("button", { name: "Download partial Excel", exact: true }));
+  assert.ok(saved.bytes.length > 0);
+  const batch = new URL(page.url()).pathname;
+  const wrongFile = page.getByRole("row").filter({ hasText: "wrong-import.xml" });
+  await wrongFile.getByRole("link", { name: "Delete document", exact: true }).click();
+  await page.getByRole("heading", { name: "Delete document", exact: true }).waitFor();
+  await captureEvidence(page, "36-delete-document-confirmation");
+  await page.getByRole("link", { name: "Cancel", exact: true }).click();
+  await wrongFile.getByRole("link", { name: "wrong-import.xml", exact: true }).waitFor();
+
+  await wrongFile.getByRole("link", { name: "Delete document", exact: true }).click();
+  await page.getByLabel("I confirm this deletion.", { exact: true }).check();
+  await page.getByRole("button", { name: "Delete document", exact: true }).click();
+  await page.getByText("Document deleted.", { exact: true }).waitFor();
+  assert.equal(await wrongFile.count(), 0);
+  await page.goto(batch);
+  await page.getByText("This document was deleted from the workspace.", { exact: true }).waitFor();
+  await captureEvidence(page, "37-delete-document-batch-exclusion");
+
+  await page.getByRole("link", { name: "History", exact: true }).click();
+  await page.getByRole("link", { name: "Delete batch", exact: true }).click();
+  await page.getByLabel("Also delete the documents listed below", { exact: true }).check();
+  await captureEvidence(page, "38-delete-batch-confirmation");
+  await page.getByLabel("I confirm this deletion.", { exact: true }).check();
+  await page.getByRole("button", { name: "Delete batch", exact: true }).click();
+  await page.getByText("Batch deleted.", { exact: true }).waitFor();
+  await page.getByText("No batches yet.", { exact: true }).waitFor();
+  const retained = await download(page, page.getByRole("link", { name: "Download Excel", exact: true }));
+  assert.deepEqual(retained.bytes, saved.bytes);
+
+  await page.getByRole("link", { name: "Delete Excel export", exact: true }).click();
+  await page.getByLabel("I confirm this deletion.", { exact: true }).check();
+  await page.getByRole("button", { name: "Delete Excel export", exact: true }).click();
+  await page.getByText("Excel export deleted.", { exact: true }).waitFor();
+  await page.getByText("Excel downloads will appear here.", { exact: true }).waitFor();
+  await captureEvidence(page, "39-cleaned-import-history");
+});

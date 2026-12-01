@@ -6,12 +6,14 @@
 <section class="card document-card history-card">
   <h2>{% translate "Uploaded batches" %}</h2>
   <div class="table-scroll"><table>
-    <thead><tr><th scope="col">{% translate "Batch" %}</th><th scope="col">{% translate "Uploaded" %}</th><th scope="col">{% translate "Files" %}</th><th scope="col">{% translate "Status" %}</th></tr></thead>
+    <thead><tr><th scope="col">{% translate "Batch" %}</th><th scope="col">{% translate "Uploaded" %}</th><th scope="col">{% translate "Files" %}</th><th scope="col">{% translate "Status" %}</th>
+      {% if request.user.membership.can_manage %}<th scope="col">{% translate "Actions" %}</th>{% endif %}</tr></thead>
     <tbody>{% for batch in batches %}<tr>
       <td><a href="{% url 'batch' batch.id %}">{{ batch.id|stringformat:"s"|slice:":8" }}</a></td>
       <td>{{ batch.created_at|date:"Y-m-d H:i" }}</td><td>{{ batch.file_count }}</td>
       <td>{% if batch.completed_at %}{% translate "Processed" %}{% else %}{% translate "Awaiting result" %}{% endif %}</td>
-    </tr>{% empty %}<tr><td colspan="4" class="empty">{% translate "No batches yet." %}</td></tr>{% endfor %}</tbody>
+      {% if request.user.membership.can_manage %}<td><a class="delete-link" href="{% url 'delete-batch' batch.id %}">{% translate "Delete batch" %}</a></td>{% endif %}
+    </tr>{% empty %}<tr><td colspan="{% if request.user.membership.can_manage %}5{% else %}4{% endif %}" class="empty">{% translate "No batches yet." %}</td></tr>{% endfor %}</tbody>
   </table></div>
   {% if batches.has_other_pages %}<nav class="pagination" aria-label='{% translate "Batch history pages" %}'>
     {% if batches.has_previous %}<a href="?batches={{ batches.previous_page_number }}&amp;exports={{ exports.number }}">{% translate "Previous" %}</a>{% endif %}
@@ -22,13 +24,15 @@
 <section class="card document-card history-card">
   <h2>{% translate "Excel exports" %}</h2>
   <div class="table-scroll"><table>
-    <thead><tr><th scope="col">{% translate "Exported" %}</th><th scope="col">{% translate "By" %}</th><th scope="col">{% translate "Invoices" %}</th><th scope="col">{% translate "Workbook" %}</th></tr></thead>
+    <thead><tr><th scope="col">{% translate "Exported" %}</th><th scope="col">{% translate "By" %}</th><th scope="col">{% translate "Invoices" %}</th><th scope="col">{% translate "Workbook" %}</th>
+      {% if request.user.membership.can_manage %}<th scope="col">{% translate "Actions" %}</th>{% endif %}</tr></thead>
     <tbody>{% for entry in exports %}<tr>
       <td>{{ entry.created_at|date:"Y-m-d H:i" }}</td><td>{{ entry.actor.username|default:_("Former user") }}</td>
       <td>{{ entry.documents|length }}</td>
       <td>{% if entry.file %}<a href="{% url 'download-export' entry.id %}">{% translate "Download Excel" %}</a>
         {% else %}{% translate "History entry" %}{% endif %}</td>
-    </tr>{% empty %}<tr><td colspan="4" class="empty">{% translate "Excel downloads will appear here." %}</td></tr>{% endfor %}</tbody>
+      {% if request.user.membership.can_manage %}<td><a class="delete-link" href="{% url 'delete-export' entry.id %}">{% translate "Delete Excel export" %}</a></td>{% endif %}
+    </tr>{% empty %}<tr><td colspan="{% if request.user.membership.can_manage %}5{% else %}4{% endif %}" class="empty">{% translate "Excel downloads will appear here." %}</td></tr>{% endfor %}</tbody>
   </table></div>
   {% if exports.has_other_pages %}<nav class="pagination" aria-label='{% translate "Excel history pages" %}'>
     {% if exports.has_previous %}<a href="?batches={{ batches.number }}&amp;exports={{ exports.previous_page_number }}">{% translate "Previous" %}</a>{% endif %}

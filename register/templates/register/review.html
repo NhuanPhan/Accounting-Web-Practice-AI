@@ -7,7 +7,10 @@
 <div class="page-heading">
   <div><h1>{{ document.filename }}</h1><p><span class="status {{ document.status }}">{% translate document.get_status_display %}</span>
     {% if document.schema_version %} · {% blocktranslate with version=document.schema_version %}XML version {{ version }}{% endblocktranslate %}{% endif %}</p></div>
-  <a class="button outline" href="{% url 'original' document.id %}">{% translate "Download original" %}</a>
+  <div class="actions heading-actions">
+    <a class="button outline" href="{% url 'original' document.id %}">{% translate "Download original" %}</a>
+    {% if request.user.membership.can_manage %}<a class="delete-link" href="{% url 'delete-document' document.id %}">{% translate "Delete document" %}</a>{% endif %}
+  </div>
 </div>
 
 {% if document.error %}<div class="notice error" role="status">{% translate document.error %}</div>{% endif %}

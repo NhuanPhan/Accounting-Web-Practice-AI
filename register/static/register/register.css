@@ -243,6 +243,12 @@ p, small { color: var(--dim); }
 .primary:not(:disabled):hover { background: #104c3d; }
 .outline { background: white; color: var(--green); border-color: #c4d6cb; }
 .outline:hover { background: #eef5ef; }
+.delete-link { color: #892d23; font-size: .86rem; font-weight: 650; white-space: nowrap; }
+.danger { color: white; background: #9c392d; }
+.danger:hover { background: #7e2c23; }
+.delete-card { max-width: 680px; overflow-wrap: anywhere; }
+.delete-form { margin-top: 1rem; }
+.delete-files { max-height: 12rem; overflow: auto; padding-inline-start: 1.35rem; }
 .batch-list { list-style: none; margin: .5rem 0 0; padding: 0; }
 .batch-list li + li { border-top: 1px solid var(--line); }
 .batch-link { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: .65rem; padding: .62rem .15rem; text-decoration: none; }

@@ -47,11 +47,14 @@ def batch_results(batch):
     rows, documents = [], []
     for item in batch.items.select_related("document"):
         document = item.document
-        included = not item.skipped_reason and document.status in EXPORTABLE_STATUSES
+        removed = document is not None and document.deleted_at is not None
+        included = document is not None and not removed and not item.skipped_reason and document.status in EXPORTABLE_STATUSES
         duplicate = ""
         if included:
             documents.append(document)
             status, reasons = "Ready", []
+        elif removed:
+            status, reasons = "Excluded", ["This document was deleted from the workspace."]
         elif item.skipped_reason:
             status, reasons = "Excluded", [item.skipped_reason]
             if item.skipped_reason == REPEATED_FILE:
@@ -65,5 +68,6 @@ def batch_results(batch):
                 reasons.append("Open the invoice and save it to run the checks again.")
         else:
             status, reasons = document.get_status_display(), [document.error]
-        rows.append({"item": item, "included": included, "status": status, "reasons": reasons, "duplicate": duplicate})
+        rows.append({"item": item, "included": included, "removed": removed, "status": status, "reasons": reasons,
+                     "duplicate": duplicate})
     return rows, documents

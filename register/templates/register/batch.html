@@ -9,6 +9,7 @@
     <p>{{ batch.created_at|date:"Y-m-d H:i" }} · {% blocktranslate count count=rows|length %}{{ count }} file{% plural %}{{ count }} files{% endblocktranslate %}</p></div>
   <div class="actions heading-actions">
   {% if batch.completed_at and not calculation_only %}<a class="button outline" href="{% url 'batch-calculations' batch.id %}">{% translate "View calculations" %}</a>{% endif %}
+  {% if request.user.membership.can_manage and not calculation_only %}<a class="delete-link" href="{% url 'delete-batch' batch.id %}">{% translate "Delete batch" %}</a>{% endif %}
   {% if included_count and not excluded_count and request.user.membership.can_process %}
   <form method="post" action="{% url 'batch-export' batch.id %}">{% csrf_token %}
     <button class="button primary" type="submit">{% translate "Download Excel" %}</button>
@@ -98,20 +99,26 @@
   <h2 id="files-title">{% translate "File results" %}</h2>
   <div class="table-scroll">
     <table>
-      <thead><tr><th scope="col">{% translate "File" %}</th><th scope="col">{% translate "Invoice" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col">{% translate "Details" %}</th></tr></thead>
+      <thead><tr><th scope="col">{% translate "File" %}</th><th scope="col">{% translate "Invoice" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col">{% translate "Details" %}</th>
+        {% if request.user.membership.can_manage %}<th scope="col">{% translate "Actions" %}</th>{% endif %}</tr></thead>
       <tbody>
         {% for row in rows %}
         <tr>
-          <td>{% if row.item.document and not row.item.skipped_reason %}
+          <td>{% if row.item.document and not row.item.skipped_reason and not row.removed %}
             <a href="{% url 'batch-review' batch.id row.item.document.id %}">{{ row.item.filename }}</a>
             {% else %}{{ row.item.filename }}{% endif %}</td>
-          <td>{{ row.item.document.invoice_number|default:"—" }}</td>
+          <td>{% if row.removed %}—{% else %}{{ row.item.document.invoice_number|default:"—" }}{% endif %}</td>
           <td><span class="status {% if row.included %}ready{% endif %}">{% translate row.status %}</span></td>
           <td>{% for reason in row.reasons %}<div>{% translate reason %}</div>{% empty %}{% translate "Included in Excel" %}{% endfor %}
-            {% if row.item.document.status == 'unsupported' and row.item.filename|lower|slice:"-4:" == '.pdf' %}
+            {% if not row.removed and row.item.document.status == 'unsupported' and row.item.filename|lower|slice:"-4:" == '.pdf' %}
             <small><a href="{% static 'register/smartledger-invoice-example.pdf' %}" download>{% translate "Download a supported PDF example" %}</a></small>
             {% endif %}
           </td>
+          {% if request.user.membership.can_manage %}<td>
+            {% if row.item.document and not row.item.skipped_reason and not row.removed %}
+              <a class="delete-link" href="{% url 'delete-document' row.item.document.id %}">{% translate "Delete document" %}</a>
+            {% else %}—{% endif %}
+          </td>{% endif %}
         </tr>
         {% endfor %}
       </tbody>

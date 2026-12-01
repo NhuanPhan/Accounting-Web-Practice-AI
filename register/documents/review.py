@@ -9,10 +9,10 @@ from .invoice import LINE_LABELS, batch_validation, invoice_warnings
 
 def save_purchase_cost(document, user, form):
     with transaction.atomic():
-        locked = Document.objects.select_for_update().get(pk=document.pk)
+        locked = Document.objects.select_for_update().filter(pk=document.pk).first()
         revision = form.cleaned_data["revision"]
         changed_message = gettext("This invoice changed while you were reviewing it. Reload the page.")
-        if locked.revision != revision:
+        if locked is None or locked.revision != revision:
             form.add_error(None, changed_message)
             return False
 
@@ -45,7 +45,10 @@ def save_review(document, user, header_form, lines, approve, batch_mode=False):
         return False
 
     with transaction.atomic():
-        locked = Document.objects.select_for_update().get(pk=document.pk)
+        locked = Document.objects.select_for_update().filter(pk=document.pk).first()
+        if locked is None:
+            header_form.add_error(None, gettext("This document was deleted from the workspace."))
+            return False
         initial_status = locked.status
         editable_statuses = (Document.Status.REVIEW, Document.Status.READY) if batch_mode else (Document.Status.REVIEW,)
         if initial_status not in editable_statuses or locked.revision != header_form.cleaned_data["revision"]:

@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% translate "Overview" %}{% endblock %} · SmartLedger</title>
-  <link rel="stylesheet" href="{% static 'register/register.css' %}?v=12">
+  <link rel="stylesheet" href="{% static 'register/register.css' %}?v=13">
   {% block scripts %}{% endblock %}
 </head>
 <body class="{% if company or system_panel %}app-page{% else %}auth-page{% endif %}">
@@ -17,8 +17,8 @@
         {% with view=request.resolver_match.url_name %}
         {% if company %}
         <a href="{% url 'register' %}" {% if view == 'register' %}aria-current="page"{% endif %}><span class="nav-icon overview-icon" aria-hidden="true"></span>{% translate "Overview" %}</a>
-        <a href="{% url 'documents' %}" {% if view == 'documents' or view == 'review' or view == 'batch-review' or view == 'batch' or view == 'batch-calculations' %}aria-current="page"{% endif %}><span class="nav-icon documents-icon" aria-hidden="true"></span>{% translate "Documents" %}</a>
-        <a href="{% url 'history' %}" {% if view == 'history' %}aria-current="page"{% endif %}><span class="nav-icon history-icon" aria-hidden="true"></span>{% translate "History" %}</a>
+        <a href="{% url 'documents' %}" {% if view == 'documents' or view == 'review' or view == 'batch-review' or view == 'batch' or view == 'batch-calculations' or view == 'delete-document' %}aria-current="page"{% endif %}><span class="nav-icon documents-icon" aria-hidden="true"></span>{% translate "Documents" %}</a>
+        <a href="{% url 'history' %}" {% if view == 'history' or view == 'delete-batch' or view == 'delete-export' %}aria-current="page"{% endif %}><span class="nav-icon history-icon" aria-hidden="true"></span>{% translate "History" %}</a>
         {% if request.user.membership.can_process %}<a href="{% url 'reconcile' %}" {% if view == 'reconcile' %}aria-current="page"{% endif %}><span class="nav-icon reconcile-icon" aria-hidden="true"></span>{% translate "Reconcile" %}</a>{% endif %}
         <a href="{% url 'profile' %}" {% if view == 'profile' or view == 'change-password' %}aria-current="page"{% endif %}><span class="nav-icon settings-icon" aria-hidden="true"></span>{% translate "Settings" %}</a>
         <a href="{% url 'utilities' %}" {% if view == 'utilities' %}aria-current="page"{% endif %}><span class="nav-icon utilities-icon" aria-hidden="true"></span>{% translate "Utilities" %}</a>

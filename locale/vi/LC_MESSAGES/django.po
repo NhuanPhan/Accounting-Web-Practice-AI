@@ -71,6 +71,9 @@ msgstr "Danh sách tài khoản"
 msgid "Action"
 msgstr "Thao tác"
 
+msgid "Actions"
+msgstr "Thao tác"
+
 msgid "Active"
 msgstr "Đang hoạt động"
 
@@ -103,6 +106,9 @@ msgstr "Chi phí được phân bổ"
 
 msgid "Allocation method"
 msgstr "Cách phân bổ"
+
+msgid "Also delete the documents listed below"
+msgstr "Xóa cả các chứng từ liệt kê bên dưới"
 
 msgid "An invoice with this seller tax code, symbol, and number is already approved or ready to export."
 msgstr "Đã có hóa đơn cùng mã số thuế bên bán, ký hiệu và số hóa đơn được duyệt hoặc sẵn sàng xuất."
@@ -157,6 +163,9 @@ msgstr "Quay lại Cài đặt"
 
 msgid "Batch"
 msgstr "Lô"
+
+msgid "Batch deleted."
+msgstr "Đã xóa lô."
 
 msgid "Batch history pages"
 msgstr "Phân trang lịch sử lô"
@@ -290,6 +299,9 @@ msgstr "Xác nhận mật khẩu mới"
 msgid "Confirm that all members will lose access to this workspace."
 msgstr "Xác nhận mọi thành viên sẽ mất quyền truy cập không gian làm việc này."
 
+msgid "Confirm the deletion before continuing."
+msgstr "Xác nhận thao tác xóa trước khi tiếp tục."
+
 msgid "Confirm the invoice currency before saving the allocation."
 msgstr "Kiểm tra loại tiền trên hóa đơn rồi lưu lại phần phân bổ."
 
@@ -332,6 +344,15 @@ msgstr "Mật khẩu hiện tại"
 msgid "Date"
 msgstr "Ngày"
 
+msgid "Delete Excel export"
+msgstr "Xóa bản Excel đã xuất"
+
+msgid "Delete batch"
+msgstr "Xóa lô"
+
+msgid "Delete document"
+msgstr "Xóa chứng từ"
+
 msgid "Describe your correction or how you resolved the exception."
 msgstr "Ghi rõ nội dung chỉnh sửa hoặc cách xử lý ngoại lệ."
 
@@ -346,6 +367,9 @@ msgstr "Chi tiết"
 
 msgid "Document counts"
 msgstr "Số lượng tài liệu"
+
+msgid "Document deleted."
+msgstr "Đã xóa chứng từ."
 
 msgid "Document pages"
 msgstr "Phân trang tài liệu"
@@ -412,6 +436,9 @@ msgstr "Không thể đọc tệp Excel này. Hãy lưu bản sao dưới dạng
 
 msgid "Excel downloads will appear here."
 msgstr "Các tệp Excel đã xuất sẽ xuất hiện ở đây."
+
+msgid "Excel export deleted."
+msgstr "Đã xóa bản Excel."
 
 msgid "Excel exports"
 msgstr "Tệp Excel đã xuất"
@@ -506,6 +533,9 @@ msgstr "Mục lịch sử"
 
 msgid "I confirm all members will lose access to this workspace."
 msgstr "Tôi xác nhận mọi thành viên sẽ mất quyền truy cập không gian làm việc này."
+
+msgid "I confirm this deletion."
+msgstr "Tôi xác nhận thao tác xóa."
 
 msgid "Import errors"
 msgstr "Lỗi nhập liệu"
@@ -722,6 +752,9 @@ msgstr "Không trích xuất được dòng hàng hóa, dịch vụ từ tệp n
 
 msgid "No line items were extracted."
 msgstr "Không trích xuất được dòng hàng hóa, dịch vụ."
+
+msgid "No other active batch uses these documents."
+msgstr "Không có lô đang hoạt động nào khác sử dụng các chứng từ này."
 
 msgid "No recorded XML breakdown is available for this batch. Check the invoice totals for the recorded tax."
 msgstr "Lô này chưa có bảng chi tiết thuế theo thuế suất. Xem tiền thuế đã ghi ở phần tổng hợp hóa đơn."
@@ -1026,6 +1059,9 @@ msgstr "PDF lặp lại một trường thông tin với giá trị khác."
 msgid "The allocation basis needs nonnegative values and a positive total."
 msgstr "Số liệu làm căn cứ phân bổ phải từ 0 trở lên và có tổng lớn hơn 0."
 
+msgid "The documents linked to this batch changed. Review the list and confirm again."
+msgstr "Danh sách chứng từ của lô đã thay đổi. Kiểm tra lại danh sách và xác nhận lại."
+
 msgid "The expanded workbook is too large for this pilot."
 msgstr "Tệp Excel sau khi giải nén vượt giới hạn của bản thử nghiệm."
 
@@ -1068,8 +1104,17 @@ msgstr "Tệp PDF này không có văn bản đọc được. Hãy tải XML ho�
 msgid "This batch is still processing or was interrupted. Refresh this page or upload the files again."
 msgstr "Lô này đang xử lý hoặc đã bị gián đoạn. Hãy tải lại trang hoặc tải các tệp lên lại."
 
+msgid "This batch will be removed from History. Saved Excel exports will be kept. You can also delete the listed documents."
+msgstr "Lô sẽ bị xóa khỏi Lịch sử. Các bản Excel đã lưu được giữ lại. Bạn có thể xóa thêm các chứng từ được liệt kê."
+
 msgid "This company workspace is archived. Contact your system administrator."
 msgstr "Không gian làm việc của công ty đã được lưu trữ. Hãy liên hệ quản trị viên hệ thống."
+
+msgid "This document was deleted from the workspace."
+msgstr "Chứng từ này đã bị xóa khỏi không gian làm việc."
+
+msgid "This document will be removed from the workspace, calculations and future exports. Existing Excel exports will be kept."
+msgstr "Chứng từ sẽ bị xóa khỏi không gian làm việc, các phép tính và những lần xuất sau. Các bản Excel đã xuất được giữ lại."
 
 msgid "This invitation is no longer available."
 msgstr "Mã mời này không còn khả dụng."
@@ -1079,6 +1124,9 @@ msgstr "Mã mời không khả dụng hoặc đã hết hạn."
 
 msgid "This invoice changed while you were reviewing it. Reload the page."
 msgstr "Hóa đơn đã thay đổi trong khi bạn kiểm tra. Hãy tải lại trang."
+
+msgid "This saved workbook will be removed from History. Its source documents and batch will be kept."
+msgstr "Bản Excel này sẽ bị xóa khỏi Lịch sử. Chứng từ gốc và lô xử lý được giữ lại."
 
 msgid "Total"
 msgstr "Tổng tiền"
