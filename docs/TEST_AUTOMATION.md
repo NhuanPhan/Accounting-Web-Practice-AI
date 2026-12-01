@@ -53,7 +53,7 @@ In GitHub, open **Actions → Deployment evidence**, select a run, and download 
 | Documents and imports | Browser upload of a mixed XML, PDF and XLSX batch, original file downloads, search and date/status filters, unsupported inputs, duplicates and partial-export confirmation. |
 | Review and calculations | Corrections and stale revisions, validation warnings, decimal and identifier preservation, source totals by currency and supplier, blank source tax handling. |
 | Excel export and History | Expected workbook data and worksheets, export only from the selected batch, saved download byte-for-byte identical to the browser's original export. |
-| Import cleanup | Owner-only document, batch and workbook deletion, confirmation and cancellation, CSRF and cross-company isolation, shared document protection, re-import, and retained Excel snapshots. Browser evidence shows the confirmation pages and updated History. |
+| Import cleanup | Owner-only document, batch and workbook deletion, confirmation and cancellation, CSRF and cross-company isolation, shared document protection, re-import, retained Excel snapshots and stale batch-impact confirmation. Browser evidence shows affected batches and desktop or mobile action menus. |
 | Reconciliation | Browser display of missing records in either register, plus Django checks for mismatches, ambiguous keys, dates and invalid cells. |
 | Responsive layout | Browser navigation and upload controls at a 390-pixel viewport. |
 | Utilities and language | Bilingual user guide, keyboard and single-section expansion, language selection before and after sign-in, Vietnamese upload controls and unchanged Excel headers. |

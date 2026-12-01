@@ -11,6 +11,8 @@ from django.views.decorators.http import require_http_methods
 
 from ..models import Document, Export, UploadBatch, UploadBatchItem
 from ..workspace.access import company_for
+from .batch_links import related_batches
+from .ingestion import EXPORTABLE_STATUSES
 
 RECORDS = {
     "document": (Document, _("Delete document"), _("Document deleted."), "documents"),
@@ -47,12 +49,15 @@ def delete_record(request, record_id, kind):
     records = model.objects.select_for_update() if posted else model.objects
     record = get_object_or_404(records, pk=record_id, company=company)
     candidates = list(unshared_documents(record)) if kind == "batch" else []
+    affected_batches = list(related_batches(record)) if kind == "document" else []
     form = DeleteImportForm(request.POST if posted else None)
     if form.is_valid():
         remove_documents = kind == "batch" and form.cleaned_data["delete_documents"]
         candidate_ids = [str(document.pk) for document in candidates]
         if remove_documents and candidate_ids != request.POST.getlist("documents"):
             form.add_error(None, _("The documents linked to this batch changed. Review the list and confirm again."))
+        elif kind == "document" and [str(batch.pk) for batch in affected_batches] != request.POST.getlist("batches"):
+            form.add_error(None, _("The batches using this document changed. Review the list and confirm again."))
         else:
             deleted_at = timezone.now()
             if remove_documents:
@@ -67,4 +72,6 @@ def delete_record(request, record_id, kind):
     return render(request, "register/delete_import.html", {
         "company": company, "title": title, "kind": kind, "record": record,
         "candidates": candidates, "form": form, "return_view": return_view,
+        "related_batches": affected_batches,
+        "document_exportable": kind == "document" and record.status in EXPORTABLE_STATUSES,
     })

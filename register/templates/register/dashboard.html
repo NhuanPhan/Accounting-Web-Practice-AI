@@ -83,18 +83,18 @@
   <div class="table-scroll">
     <table>
       <thead><tr><th scope="col">{% translate "File" %}</th><th scope="col">{% translate "Invoice" %}</th><th scope="col">{% translate "Supplier" %}</th><th scope="col">{% translate "Invoice date" %}</th><th scope="col">{% translate "Status" %}</th>
-        {% if request.user.membership.can_manage %}<th scope="col">{% translate "Actions" %}</th>{% endif %}</tr></thead>
+        <th scope="col" class="record-action-cell">{% translate "Actions" %}</th></tr></thead>
       <tbody>
       {% for item in page %}
       <tr>
         <td><a class="file-link" href="{% url 'review' item.id %}">{{ item.filename }}</a></td>
         <td>{{ item.invoice_number|default:'—' }}{% if item.invoice_symbol %}<small>{{ item.invoice_symbol }}</small>{% endif %}</td>
         <td>{{ item.seller_name|default:'—' }}</td>
-        <td>{{ item.invoice_date|date:'Y-m-d'|default:'—' }}</td>
+        <td class="record-date">{{ item.invoice_date|date:'Y-m-d'|default:'—' }}</td>
         <td><span class="status {{ item.status }}">{% translate item.get_status_display %}</span></td>
-        {% if request.user.membership.can_manage %}<td><a class="delete-link" href="{% url 'delete-document' item.id %}">{% translate "Delete document" %}</a></td>{% endif %}
+        <td class="record-action-cell">{% include 'register/record_actions.html' with kind='document' record=item %}</td>
       </tr>
-      {% empty %}<tr><td colspan="{% if request.user.membership.can_manage %}6{% else %}5{% endif %}" class="empty">{% if filters %}{% translate "No documents match these filters." %}{% else %}{% translate "Uploaded invoices will appear here." %}{% endif %}</td></tr>{% endfor %}
+      {% empty %}<tr><td colspan="6" class="empty">{% if filters %}{% translate "No documents match these filters." %}{% else %}{% translate "Uploaded invoices will appear here." %}{% endif %}</td></tr>{% endfor %}
       </tbody>
     </table>
   </div>

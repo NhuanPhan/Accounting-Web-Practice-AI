@@ -17,8 +17,9 @@ from ..models import Document, UploadBatch
 from ..reporting.costing import document_cost
 from ..reporting.forms import PurchaseCostForm
 from ..workspace.access import company_for
+from .batch_links import related_batches
 from .forms import HeaderForm, LineFormSet
-from .ingestion import ingest, matching_documents
+from .ingestion import EXPORTABLE_STATUSES, ingest, matching_documents
 from .invoice import HEADER_LABELS, LINE_LABELS, MAX_BATCH_FILES, MAX_FILE_BYTES, batch_validation, invoice_warnings
 from .review import save_purchase_cost, save_review
 
@@ -104,8 +105,8 @@ def import_documents(request):
 def review_document(request, document_id, batch_id=None):
     company = company_for(request, write=request.method == "POST")
     document = get_object_or_404(Document, pk=document_id, company=company)
-    batches = UploadBatch.objects.filter(company=company, completed_at__isnull=False,
-                                        items__document=document, items__skipped_reason="")
+    linked_batches = related_batches(document)
+    batches = linked_batches.filter(completed_at__isnull=False, has_source_row=True)
     batch = batches.first()
     if batch_id is not None:
         batch = get_object_or_404(batches, pk=batch_id)
@@ -160,6 +161,7 @@ def review_document(request, document_id, batch_id=None):
     warnings = (batch_validation(current) if batch else invoice_warnings(current)) if current else []
     return render(request, "register/review.html", {
         "company": company, "document": document, "batch": batch, "current": current, "header_form": header_form,
+        "related_batches": linked_batches, "document_exportable": document.status in EXPORTABLE_STATUSES,
         "line_forms": line_forms, "warnings": warnings,
         "cost_form": cost_form, "purchase_cost": document_cost(document),
         "matches": matching_documents(document), "history": document.reviews.select_related("actor"),

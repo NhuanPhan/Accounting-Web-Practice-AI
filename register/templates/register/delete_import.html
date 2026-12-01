@@ -17,6 +17,15 @@
   <form method="post" class="delete-form">
     {% csrf_token %}
     {{ form.non_field_errors }}
+    {% if kind == 'document' %}
+      <section class="delete-impact" aria-labelledby="delete-impact-title">
+        <h3 id="delete-impact-title">{% translate "Affected batches" %}</h3>
+        {% if related_batches %}
+        <p>{% translate "Deleting this document marks its rows as excluded in these batches." %}</p>
+        {% endif %}
+        {% include 'register/related_batches.html' with confirm_batch_scope=True %}
+      </section>
+    {% endif %}
     {% if candidates %}
       <label class="check-option">{{ form.delete_documents }} {{ form.delete_documents.label }}</label>
       <p class="form-hint">{% translate "No other active batch uses these documents." %}</p>

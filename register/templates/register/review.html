@@ -9,11 +9,15 @@
     {% if document.schema_version %} · {% blocktranslate with version=document.schema_version %}XML version {{ version }}{% endblocktranslate %}{% endif %}</p></div>
   <div class="actions heading-actions">
     <a class="button outline" href="{% url 'original' document.id %}">{% translate "Download original" %}</a>
-    {% if request.user.membership.can_manage %}<a class="delete-link" href="{% url 'delete-document' document.id %}">{% translate "Delete document" %}</a>{% endif %}
+    {% include 'register/record_actions.html' with kind='document' record=document on_record_page=True %}
   </div>
 </div>
 
 {% if document.error %}<div class="notice error" role="status">{% translate document.error %}</div>{% endif %}
+<section class="card review-card related-batches" id="related-batches" aria-labelledby="related-batches-title">
+  <h2 id="related-batches-title">{% translate "Related batches" %}</h2>
+  {% include 'register/related_batches.html' %}
+</section>
 {% if warnings or matches %}
 <section class="notice review-notice" aria-labelledby="checks-title">
   <h2 id="checks-title">{% translate "Items to check" %}</h2>

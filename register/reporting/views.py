@@ -39,7 +39,7 @@ def export_register(request):
 def processing_history(request):
     company = company_for(request)
     batches = UploadBatch.objects.filter(company=company).annotate(file_count=Count("items")).order_by("-created_at", "id")
-    exports = Export.objects.filter(company=company).select_related("actor").order_by("-created_at", "-id")
+    exports = Export.objects.filter(company=company).select_related("actor", "batch").order_by("-created_at", "-id")
     return render(request, "register/history.html", {
         "company": company,
         "batches": Paginator(batches, 20).get_page(request.GET.get("batches")),

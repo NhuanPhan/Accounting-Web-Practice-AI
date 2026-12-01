@@ -9,7 +9,7 @@
     <p>{{ batch.created_at|date:"Y-m-d H:i" }} · {% blocktranslate count count=rows|length %}{{ count }} file{% plural %}{{ count }} files{% endblocktranslate %}</p></div>
   <div class="actions heading-actions">
   {% if batch.completed_at and not calculation_only %}<a class="button outline" href="{% url 'batch-calculations' batch.id %}">{% translate "View calculations" %}</a>{% endif %}
-  {% if request.user.membership.can_manage and not calculation_only %}<a class="delete-link" href="{% url 'delete-batch' batch.id %}">{% translate "Delete batch" %}</a>{% endif %}
+  {% if request.user.membership.can_manage and not calculation_only %}{% include 'register/record_actions.html' with kind='batch' record=batch on_record_page=True %}{% endif %}
   {% if included_count and not excluded_count and request.user.membership.can_process %}
   <form method="post" action="{% url 'batch-export' batch.id %}">{% csrf_token %}
     <button class="button primary" type="submit">{% translate "Download Excel" %}</button>
@@ -100,7 +100,7 @@
   <div class="table-scroll">
     <table>
       <thead><tr><th scope="col">{% translate "File" %}</th><th scope="col">{% translate "Invoice" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col">{% translate "Details" %}</th>
-        {% if request.user.membership.can_manage %}<th scope="col">{% translate "Actions" %}</th>{% endif %}</tr></thead>
+        <th scope="col" class="record-action-cell">{% translate "Actions" %}</th></tr></thead>
       <tbody>
         {% for row in rows %}
         <tr>
@@ -114,11 +114,11 @@
             <small><a href="{% static 'register/smartledger-invoice-example.pdf' %}" download>{% translate "Download a supported PDF example" %}</a></small>
             {% endif %}
           </td>
-          {% if request.user.membership.can_manage %}<td>
+          <td class="record-action-cell">
             {% if row.item.document and not row.item.skipped_reason and not row.removed %}
-              <a class="delete-link" href="{% url 'delete-document' row.item.document.id %}">{% translate "Delete document" %}</a>
+              {% include 'register/record_actions.html' with kind='document' record=row.item.document %}
             {% else %}—{% endif %}
-          </td>{% endif %}
+          </td>
         </tr>
         {% endfor %}
       </tbody>

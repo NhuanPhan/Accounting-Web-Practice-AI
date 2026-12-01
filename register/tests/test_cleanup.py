@@ -17,18 +17,31 @@ class ImportCleanupTests(RegisterTestCase):
     def test_delete_document_excludes_old_batch_rows_and_allows_reimport(self):
         _, batch = self.upload_batch(("wrong.xml", SAMPLE))
         document = batch.items.get().document
+        delete_url = reverse("delete-document", args=[document.pk])
+        first_preview = self.client.get(delete_url)
+        self.assertContains(first_preview, "wrong.xml")
+        self.assertContains(first_preview, reverse("batch", args=[batch.pk]))
+        self.assertTrue(Document.objects.filter(pk=document.pk).exists())
+
         _, second_batch = self.upload_batch(("same.xml", SAMPLE))
         exported = self.client.post(reverse("batch-export", args=[batch.pk]))
         original_excel = b"".join(exported.streaming_content)
         saved_export = Export.objects.get(batch=batch)
-        delete_url = reverse("delete-document", args=[document.pk])
-        self.assertContains(self.client.get(delete_url), "wrong.xml")
+        stale = self.client.post(delete_url, {"confirm": "on", "batches": [str(batch.pk)]})
+        self.assertContains(stale, "The batches using this document changed.")
+        self.assertContains(stale, reverse("batch", args=[second_batch.pk]))
+        self.assertContains(stale, "Included in calculations", count=2)
         self.assertTrue(Document.objects.filter(pk=document.pk).exists())
+        doc_details = self.client.get(reverse("review", args=[document.pk]))
+        self.assertContains(doc_details, reverse("batch", args=[batch.pk]))
+        self.assertContains(doc_details, reverse("batch", args=[second_batch.pk]))
         unconfirmed = self.client.post(delete_url)
         self.assertContains(unconfirmed, "Confirm the deletion before continuing.")
         self.assertTrue(Document.objects.filter(pk=document.pk).exists())
 
-        deleted = self.client.post(delete_url, {"confirm": "on"}, follow=True)
+        deleted = self.client.post(delete_url, {
+            "confirm": "on", "batches": [str(second_batch.pk), str(batch.pk)],
+        }, follow=True)
         self.assertContains(deleted, "Document deleted.")
         self.assertNotContains(deleted, "wrong.xml")
         tombstone = Document.all_objects.get(pk=document.pk)

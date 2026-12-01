@@ -340,6 +340,18 @@ browserTest("keep the main controls usable at a 390-pixel mobile viewport", { ti
   await page.getByRole("link", { name: "Reconcile", exact: true }).click();
   await page.getByText("Choose Excel file", { exact: true }).waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+
+  await page.getByRole("link", { name: "History", exact: true }).click();
+  const trigger = page.getByRole("button", { name: "More actions", exact: true });
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  const calculations = page.getByRole("link", { name: "View calculations", exact: true });
+  await calculations.waitFor();
+  const bounds = await calculations.boundingBox();
+  assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= 390);
+  await captureEvidence(page, "43-history-actions-mobile");
+  await page.keyboard.press("Escape");
+  await calculations.waitFor({ state: "hidden" });
 });
 
 browserTest("open the user guide and switch SmartLedger between English and Vietnamese", { timeout: 40000 }, async (t) => {
@@ -626,12 +638,24 @@ browserTest("confirm or cancel cleanup of a mistaken upload, batch, and saved wo
   assert.ok(saved.bytes.length > 0);
   const batch = new URL(page.url()).pathname;
   const wrongFile = page.getByRole("row").filter({ hasText: "wrong-import.xml" });
+  assert.equal(await wrongFile.getByRole("link", { name: "Delete document", exact: true }).count(), 0);
+  await wrongFile.getByRole("button", { name: "More actions", exact: true }).click();
+  await wrongFile.getByRole("link", { name: "Download original", exact: true }).waitFor();
+  await captureEvidence(page, "40-document-actions-menu");
+  await wrongFile.getByRole("link", { name: "View related batches", exact: true }).click();
+  const linked = page.getByRole("region", { name: "Related batches", exact: true });
+  assert.equal(await linked.getByRole("link").getAttribute("href"), batch);
+  await page.goto(batch);
+  await wrongFile.getByRole("button", { name: "More actions", exact: true }).click();
   await wrongFile.getByRole("link", { name: "Delete document", exact: true }).click();
   await page.getByRole("heading", { name: "Delete document", exact: true }).waitFor();
+  const affected = page.getByRole("region", { name: "Affected batches", exact: true });
+  assert.equal(await affected.getByRole("link").getAttribute("href"), batch);
   await captureEvidence(page, "36-delete-document-confirmation");
   await page.getByRole("link", { name: "Cancel", exact: true }).click();
   await wrongFile.getByRole("link", { name: "wrong-import.xml", exact: true }).waitFor();
 
+  await wrongFile.getByRole("button", { name: "More actions", exact: true }).click();
   await wrongFile.getByRole("link", { name: "Delete document", exact: true }).click();
   await page.getByLabel("I confirm this deletion.", { exact: true }).check();
   await page.getByRole("button", { name: "Delete document", exact: true }).click();
@@ -642,6 +666,14 @@ browserTest("confirm or cancel cleanup of a mistaken upload, batch, and saved wo
   await captureEvidence(page, "37-delete-document-batch-exclusion");
 
   await page.getByRole("link", { name: "History", exact: true }).click();
+  const batchHistory = page.getByRole("region", { name: "Uploaded batches", exact: true });
+  const excelHistory = page.getByRole("region", { name: "Excel exports", exact: true });
+  await batchHistory.getByRole("link", { name: "View results", exact: true }).waitFor();
+  assert.equal(await page.getByRole("link", { name: "Delete batch", exact: true }).count(), 0);
+  await captureEvidence(page, "41-history-primary-actions");
+  await batchHistory.getByRole("button", { name: "More actions", exact: true }).click();
+  await batchHistory.getByRole("link", { name: "View calculations", exact: true }).waitFor();
+  await captureEvidence(page, "42-history-batch-menu");
   await page.getByRole("link", { name: "Delete batch", exact: true }).click();
   await page.getByLabel("Also delete the documents listed below", { exact: true }).check();
   await captureEvidence(page, "38-delete-batch-confirmation");
@@ -652,6 +684,7 @@ browserTest("confirm or cancel cleanup of a mistaken upload, batch, and saved wo
   const retained = await download(page, page.getByRole("link", { name: "Download Excel", exact: true }));
   assert.deepEqual(retained.bytes, saved.bytes);
 
+  await excelHistory.getByRole("button", { name: "More actions", exact: true }).click();
   await page.getByRole("link", { name: "Delete Excel export", exact: true }).click();
   await page.getByLabel("I confirm this deletion.", { exact: true }).check();
   await page.getByRole("button", { name: "Delete Excel export", exact: true }).click();

@@ -243,12 +243,56 @@ p, small { color: var(--dim); }
 .primary:not(:disabled):hover { background: #104c3d; }
 .outline { background: white; color: var(--green); border-color: #c4d6cb; }
 .outline:hover { background: #eef5ef; }
-.delete-link { color: #892d23; font-size: .86rem; font-weight: 650; white-space: nowrap; }
+.record-reference { color: var(--ink); font-weight: 700; text-decoration-color: #9eb7aa; }
+.record-date { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.record-action-cell { text-align: end; }
+.record-controls { display: inline-flex; align-items: center; gap: .45rem; white-space: nowrap; }
+.record-primary, .record-menu-trigger {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #d5e3db;
+  border-radius: 8px;
+  color: var(--green);
+  background: #fff;
+}
+.record-primary { padding: .3rem .6rem; font-size: .82rem; font-weight: 650; text-decoration: none; }
+.record-menu-trigger { width: 36px; padding: 0; font-size: 1.23rem; font-weight: 700; line-height: 1; }
+.record-menu-trigger:hover, .record-primary:hover { background: #eef5ef; }
+.record-menu[popover] {
+  display: none;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: .35rem;
+  min-width: 180px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+  border: 1px solid #d5e3db;
+  border-radius: 12px;
+  color: var(--ink);
+  background: #fff;
+  box-shadow: 0 10px 24px #173d3026;
+}
+.record-menu:popover-open { display: block; }
+.record-menu a { display: block; padding: .55rem .65rem; border-radius: 7px; color: var(--ink); font-size: .85rem; text-decoration: none; text-align: start; }
+.record-menu a:hover, .record-menu a:focus-visible { background: #edf4ef; }
+.record-menu .record-delete { margin-top: .25rem; border-top: 1px solid var(--line); color: #892d23; }
+.record-menu .record-delete:hover, .record-menu .record-delete:focus-visible { background: #fbece8; }
 .danger { color: white; background: #9c392d; }
 .danger:hover { background: #7e2c23; }
 .delete-card { max-width: 680px; overflow-wrap: anywhere; }
 .delete-form { margin-top: 1rem; }
 .delete-files { max-height: 12rem; overflow: auto; padding-inline-start: 1.35rem; }
+.delete-impact { margin-block: 1rem; padding: .95rem; border: 1px solid #e9d6a1; border-radius: 9px; background: #fff9e9; }
+.delete-impact h3 { margin: 0 0 .35rem; font-size: .94rem; }
+.batch-impact-list { margin-top: .45rem; max-height: 17rem; overflow: auto; }
+.batch-impact-row { display: flex; gap: .35rem 1rem; flex-wrap: wrap; justify-content: space-between; align-items: center; padding: .55rem .2rem; border-bottom: 1px solid var(--line); }
+.batch-impact-row:last-child { border-bottom: 0; }
+.batch-impact-row small { display: block; }
+.status.neutral { background: #ebf0ed; color: var(--dim); }
 .batch-list { list-style: none; margin: .5rem 0 0; padding: 0; }
 .batch-list li + li { border-top: 1px solid var(--line); }
 .batch-link { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: .65rem; padding: .62rem .15rem; text-decoration: none; }
@@ -454,6 +498,11 @@ h3.report-context { margin-top: 1rem; font-size: .95rem; }
 .upload-progress p { margin-top: .35rem; }
 .history-card { margin-bottom: 1rem; }
 .history-card h2 { padding-bottom: 1rem; }
+.history-jump { display: flex; flex-wrap: wrap; gap: .65rem; margin-bottom: 1.15rem; }
+.history-jump a { display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .7rem; border: 1px solid #d5e3db; border-radius: 9px; background: #fff; color: var(--green); font-size: .86rem; font-weight: 650; text-decoration: none; }
+.history-jump a:hover { background: #eef5ef; }
+.history-jump span { padding: .12rem .4rem; border-radius: 999px; background: #e6f1e8; color: var(--green); font-variant-numeric: tabular-nums; }
+.history-card th, .history-card td { vertical-align: middle; }
 .auth-page .app-frame { display: grid; grid-template-columns: minmax(285px, .9fr) minmax(0, 1.1fr); }
 .auth-aside {
   position: relative;

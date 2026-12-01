@@ -92,6 +92,9 @@ msgstr "Chi phí bổ sung chưa thuế"
 msgid "Admin access"
 msgstr "Quyền quản trị"
 
+msgid "Affected batches"
+msgstr "Các lô bị ảnh hưởng"
+
 msgid "All companies"
 msgstr "Tất cả công ty"
 
@@ -106,6 +109,9 @@ msgstr "Chi phí được phân bổ"
 
 msgid "Allocation method"
 msgstr "Cách phân bổ"
+
+msgid "Already excluded"
+msgstr "Đã bị loại khỏi kết quả"
 
 msgid "Also delete the documents listed below"
 msgstr "Xóa cả các chứng từ liệt kê bên dưới"
@@ -353,6 +359,12 @@ msgstr "Xóa lô"
 msgid "Delete document"
 msgstr "Xóa chứng từ"
 
+msgid "Deleted batch"
+msgstr "Lô đã xóa"
+
+msgid "Deleting this document marks its rows as excluded in these batches."
+msgstr "Khi xóa chứng từ, các dòng tương ứng trong những lô này sẽ được đánh dấu là đã loại."
+
 msgid "Describe your correction or how you resolved the exception."
 msgstr "Ghi rõ nội dung chỉnh sửa hoặc cách xử lý ngoại lệ."
 
@@ -531,6 +543,9 @@ msgstr "Lịch sử"
 msgid "History entry"
 msgstr "Mục lịch sử"
 
+msgid "History sections"
+msgstr "Các mục lịch sử"
+
 msgid "I confirm all members will lose access to this workspace."
 msgstr "Tôi xác nhận mọi thành viên sẽ mất quyền truy cập không gian làm việc này."
 
@@ -548,6 +563,9 @@ msgstr "Bao gồm tiền trước thuế và tiền thuế theo hóa đơn"
 
 msgid "Included in Excel"
 msgstr "Được đưa vào Excel"
+
+msgid "Included in calculations"
+msgstr "Được tính vào kết quả"
 
 msgid "Includes only invoices with a VAT breakdown recorded in the original XML."
 msgstr "Chỉ cộng các hóa đơn có bảng chi tiết thuế GTGT trong XML gốc."
@@ -707,6 +725,9 @@ msgstr "Thiếu mã số thuế bên bán."
 
 msgid "Missing total."
 msgstr "Thiếu tổng tiền."
+
+msgid "More actions"
+msgstr "Thêm thao tác"
 
 msgid "Needs review"
 msgstr "Cần kiểm tra"
@@ -897,6 +918,9 @@ msgstr "Đối chiếu hóa đơn"
 msgid "Reconciliation results"
 msgstr "Kết quả đối chiếu"
 
+msgid "Related batches"
+msgstr "Các lô liên quan"
+
 msgid "Restore company"
 msgstr "Khôi phục công ty"
 
@@ -1002,6 +1026,9 @@ msgstr "Đăng xuất"
 msgid "Skipped %(count)s file(s) already in this workspace."
 msgstr "Đã bỏ qua %(count)s tệp đã có trong công ty."
 
+msgid "Source batch"
+msgstr "Lô nguồn"
+
 msgid "Source subtotal"
 msgstr "Tiền trước thuế theo hóa đơn"
 
@@ -1059,6 +1086,9 @@ msgstr "PDF lặp lại một trường thông tin với giá trị khác."
 msgid "The allocation basis needs nonnegative values and a positive total."
 msgstr "Số liệu làm căn cứ phân bổ phải từ 0 trở lên và có tổng lớn hơn 0."
 
+msgid "The batches using this document changed. Review the list and confirm again."
+msgstr "Danh sách lô sử dụng chứng từ này đã thay đổi. Hãy kiểm tra và xác nhận lại."
+
 msgid "The documents linked to this batch changed. Review the list and confirm again."
 msgstr "Danh sách chứng từ của lô đã thay đổi. Kiểm tra lại danh sách và xác nhận lại."
 
@@ -1109,6 +1139,9 @@ msgstr "Lô sẽ bị xóa khỏi Lịch sử. Các bản Excel đã lưu đư�
 
 msgid "This company workspace is archived. Contact your system administrator."
 msgstr "Không gian làm việc của công ty đã được lưu trữ. Hãy liên hệ quản trị viên hệ thống."
+
+msgid "This document is not linked to any active batch."
+msgstr "Chứng từ này chưa liên kết với lô đang hoạt động nào."
 
 msgid "This document was deleted from the workspace."
 msgstr "Chứng từ này đã bị xóa khỏi không gian làm việc."
@@ -1266,11 +1299,26 @@ msgstr "Thuế GTGT theo thuế suất ghi trong XML"
 msgid "View calculations"
 msgstr "Xem tính toán"
 
+msgid "View details"
+msgstr "Xem chi tiết"
+
 msgid "View file results"
 msgstr "Xem kết quả theo tệp"
 
 msgid "View history"
 msgstr "Xem lịch sử"
+
+msgid "View in History"
+msgstr "Xem trong Lịch sử"
+
+msgid "View related batches"
+msgstr "Xem các lô liên quan"
+
+msgid "View results"
+msgstr "Xem kết quả"
+
+msgid "View source batch"
+msgstr "Xem lô nguồn"
 
 msgid "Viewer"
 msgstr "Người xem"
