@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% translate "Overview" %}{% endblock %} · SmartLedger</title>
   <link rel="stylesheet" href="{% static 'register/register.css' %}?v=9">
-  <script src="{% static 'register/register.js' %}?v=3" defer></script>
+  {% block scripts %}{% endblock %}
 </head>
 <body class="{% if company %}app-page{% else %}auth-page{% endif %}">
   <div class="app-frame">

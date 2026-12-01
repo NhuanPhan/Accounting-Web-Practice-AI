@@ -6,8 +6,8 @@ from pathlib import PurePath
 from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
-from .invoices import HEADER_LABELS, LINE_LABELS, MAX_LINES, MONEY_FIELDS, UnsupportedInvoice, parse_invoice
-from .xlsx_input import InvalidWorkbook, open_workbook
+from .invoice import HEADER_LABELS, LINE_LABELS, MAX_LINES, MONEY_FIELDS, UnsupportedInvoice, parse_invoice
+from ..excel.reader import InvalidWorkbook, open_workbook
 
 INPUT_TYPES = (".xml", ".pdf", ".xlsx")
 IDENTIFIERS = {"number", "symbol", "seller_tax_code", "buyer_tax_code"}

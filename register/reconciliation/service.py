@@ -5,9 +5,9 @@ from decimal import Decimal, InvalidOperation
 from io import BytesIO
 from openpyxl import Workbook
 
-from .invoices import HEADER_LABELS, HEADER_LIMITS, decimal_text
-from .processing import finish_sheet
-from .xlsx_input import InvalidWorkbook, open_workbook
+from ..documents.invoice import HEADER_LABELS, HEADER_LIMITS, decimal_text
+from ..excel.writer import finish_sheet
+from ..excel.reader import InvalidWorkbook, open_workbook
 
 KEY_FIELDS = ("seller_tax_code", "symbol", "number")
 FIELDS = (*KEY_FIELDS, "date", "currency", "total")

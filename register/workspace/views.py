@@ -12,10 +12,10 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.translation import gettext as _, gettext_lazy
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
-from .models import Company, Invitation, Membership
-from .views import company_for
+from ..models import Company, Invitation, Membership
+from .access import company_for
 
 MEMBER_ROLES = [(Membership.Role.PROCESSOR, gettext_lazy("Processor")),
                 (Membership.Role.VIEWER, gettext_lazy("Viewer"))]
@@ -166,3 +166,9 @@ def change_role(request, member_id):
     else:
         messages.error(request, _("Choose a valid role."))
     return redirect("people")
+
+
+@login_required
+@require_GET
+def utilities(request):
+    return render(request, "register/utilities.html", {"company": company_for(request)})

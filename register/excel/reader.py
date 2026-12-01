@@ -7,7 +7,7 @@ from defusedxml.common import DefusedXmlException
 from openpyxl import load_workbook
 from openpyxl.utils.exceptions import InvalidFileException
 
-from .invoices import UnsupportedInvoice
+from ..documents.invoice import UnsupportedInvoice
 
 
 class InvalidWorkbook(ValueError):

@@ -1,0 +1,123 @@
+from datetime import timedelta
+from hashlib import sha256
+from io import BytesIO
+
+from django.contrib.auth import get_user_model
+from django.test import Client
+from django.urls import reverse
+from django.utils import timezone
+from openpyxl import load_workbook
+
+from ..models import Document, Export, Invitation, Membership
+from .base import RegisterTestCase
+from .fixtures import SAMPLE
+
+
+class WorkspaceTests(RegisterTestCase):
+    def test_utilities_respects_access_and_updates_the_browser_language(self):
+        url = reverse("utilities")
+        self.assertRedirects(Client().get(url), reverse("login") + "?next=" + url)
+        self.assertContains(self.client.get(url), "User guide")
+
+        changed = self.client.post(reverse("set_language"), {"language": "vi", "next": url}, follow=True)
+        self.assertEqual(changed.headers["Content-Language"], "vi")
+        self.assertContains(changed, "Hướng dẫn sử dụng")
+        self.assertContains(self.client.get(reverse("documents")), "Tệp hóa đơn")
+
+        response, batch = self.upload_batch(("sample.xml", SAMPLE))
+        self.assertContains(response, "Sẵn sàng")
+        review = self.client.get(reverse("batch-review", args=[batch.pk, batch.items.get().document_id]))
+        self.assertContains(review, "Số hóa đơn")
+        self.assertContains(review, 'value="2026-11-25"')
+        exported = self.client.post(reverse("batch-export", args=[batch.pk]))
+        workbook = load_workbook(BytesIO(b"".join(exported.streaming_content)))
+        self.assertEqual(workbook["Invoices"]["B1"].value, "Invoice number")
+
+        membership = self.user.membership
+        membership.role = Membership.Role.VIEWER
+        membership.save(update_fields=["role"])
+        guide = self.client.get(url)
+        self.assertContains(guide, "Vai trò người xem")
+        self.assertNotContains(guide, reverse("invoice-template"))
+
+        changed = self.client.post(reverse("set_language"), {"language": "en", "next": url}, follow=True)
+        self.assertEqual(changed.headers["Content-Language"], "en")
+        self.assertContains(changed, "User guide")
+
+    def test_registration_roles_and_profile(self):
+        self.client.logout()
+        password = "secure-test-password-2026"
+        account = {"username": "new-owner", "password1": password, "password2": password, "workspace": "New company"}
+        self.assertRedirects(self.client.post(reverse("sign-up"), account), reverse("register"))
+        owner = get_user_model().objects.get(username="new-owner")
+        self.assertEqual(owner.membership.role, Membership.Role.OWNER)
+        self.assertContains(self.client.post(reverse("profile"), {
+            "action": "details", "first_name": "Demo", "email": "demo@example.com",
+        }, follow=True), "Profile updated.")
+        invite_page = self.client.post(reverse("people"), {"role": "viewer"})
+        code = invite_page.context["code"]
+        self.assertTrue(code)
+        self.client.logout()
+        account.update({"username": "new-viewer", "invite": code, "workspace": ""})
+        self.assertRedirects(self.client.post(reverse("sign-up"), account), reverse("register"))
+        member = get_user_model().objects.get(username="new-viewer").membership
+        self.assertEqual(member.company, owner.membership.company)
+        self.assertNotContains(self.client.get(reverse("register")), reverse("import-batch"))
+        self.assertEqual(self.client.post(reverse("import-batch")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("reconcile")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("people")).status_code, 403)
+        self.client.logout()
+        account["username"] = "cannot-redeem"
+        self.assertContains(self.client.post(reverse("sign-up"), account), "invitation is unavailable")
+        self.client.force_login(owner)
+        self.assertRedirects(self.client.post(reverse("change-role", args=[member.pk]), {"role": "processor"}),
+                             reverse("people"))
+        member.refresh_from_db()
+        self.assertEqual(member.role, Membership.Role.PROCESSOR)
+
+    def test_password_change_validates_the_current_password_and_keeps_the_session(self):
+        new_password = "new-test-password-2026"
+        data = {"action": "password", "old_password": "incorrect",
+                "new_password1": new_password, "new_password2": new_password}
+        invalid = self.client.post(reverse("profile"), data)
+        self.assertIn("old_password", invalid.context["password"].errors)
+        data["old_password"] = "example-test-password"
+        changed = self.client.post(reverse("profile"), data, follow=True)
+        self.assertContains(changed, "Password updated.")
+        self.assertEqual(self.client.get(reverse("history")).status_code, 200)
+        self.client.logout()
+        self.assertFalse(self.client.login(username=self.user.username, password=data["old_password"]))
+        self.assertTrue(self.client.login(username=self.user.username, password=new_password))
+
+    def test_expired_invitation_does_not_create_a_user(self):
+        invite = "synthetic-expired-invitation"
+        expired = Invitation.objects.create(
+            company=self.company, role=Membership.Role.VIEWER,
+            code_hash=sha256(invite.encode()).hexdigest(), expires_at=timezone.now() - timedelta(seconds=1),
+        )
+        self.client.logout()
+        response = self.client.post(reverse("sign-up"), {
+            "username": "expired-invite-user", "password1": "example-test-password",
+            "password2": "example-test-password", "invite": invite,
+        })
+        self.assertContains(response, "invitation is unavailable or has expired")
+        self.assertFalse(get_user_model().objects.filter(username="expired-invite-user").exists())
+        expired.refresh_from_db()
+        self.assertIsNone(expired.used_at)
+
+    def test_viewer_can_download_existing_export_but_cannot_create_or_edit(self):
+        _, batch = self.upload_batch(("invoice.xml", SAMPLE))
+        response = self.client.post(reverse("batch-export", args=[batch.pk]))
+        original_export = b"".join(response.streaming_content)
+        export = Export.objects.get(batch=batch)
+        invoice = Document.objects.get()
+        membership = self.reviewer.membership
+        membership.role = Membership.Role.VIEWER
+        membership.save(update_fields=["role"])
+        self.client.force_login(self.reviewer)
+        saved = self.client.get(reverse("download-export", args=[export.pk]))
+        self.assertEqual(b"".join(saved.streaming_content), original_export)
+        self.assertEqual(self.client.post(reverse("batch-export", args=[batch.pk])).status_code, 403)
+        self.assertEqual(self.client.post(reverse("batch-review", args=[batch.pk, invoice.pk])).status_code, 403)
+        self.assertEqual(self.client.post(reverse("calculation-settings")).status_code, 403)
+        self.assertEqual(Export.objects.count(), 1)

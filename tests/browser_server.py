@@ -17,7 +17,7 @@ def main():
     application = StaticFilesHandler(get_wsgi_application())
     call_command("migrate", interactive=False, verbosity=0)
 
-    from register.tests import sample_xlsx
+    from register.tests.fixtures import sample_xlsx
 
     data_dir = Path(os.environ["ACCOUNTING_DATA_DIR"])
     (data_dir / "example-invoice.xlsx").write_bytes(sample_xlsx())

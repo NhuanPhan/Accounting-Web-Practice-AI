@@ -1,0 +1,180 @@
+from io import BytesIO
+
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import Client
+from django.urls import reverse
+from openpyxl import load_workbook
+
+from ..models import Document, Export, Review, UploadBatch
+from .base import RegisterTestCase
+from .fixtures import SAMPLE, SAMPLE_PDF_PATH, sample_pdf, sample_xlsx
+
+
+class BatchesTests(RegisterTestCase):
+    def test_one_user_can_sign_in_process_and_download_batch_totals(self):
+        self.client.logout()
+        self.assertRedirects(self.client.get(reverse("register")), "/login/?next=/")
+        response = self.client.post(reverse("login"), {"username": "uploader", "password": "example-test-password"},
+                                    follow=True)
+        self.assertContains(response, reverse("import-batch"))
+        self.upload_batch(("earlier.xml", SAMPLE))
+        second = SAMPLE.replace(b"0000123", b"0000124").replace(b"<DVTTe>VND", b"<DVTTe>vnd")
+        line = second[second.index(b"<HHDVu>"):second.index(b"</HHDVu>") + len(b"</HHDVu>")]
+        second = second.replace(b"</DSHHDVu>", line + b"</DSHHDVu>")
+        third = SAMPLE.replace(b"0000123", b"0000125").replace(b"<DVTTe>VND", b"<DVTTe>USD")
+        page, batch = self.upload_batch(("second.xml", second), ("third.xml", third))
+        self.assertContains(page, "Download Excel")
+        self.assertNotContains(page, "earlier.xml")
+        self.assertEqual(Review.objects.count(), 0)
+        response = self.client.post(reverse("batch-export", args=[batch.pk]))
+        self.assertEqual(response.status_code, 200)
+        workbook = load_workbook(BytesIO(b"".join(response.streaming_content)))
+        self.assertEqual(workbook.sheetnames, [
+            "Summary", "Invoices", "Line items", "File results", "Suppliers", "Invoice checks", "Line tax rates", "XML VAT",
+            "Purchase costs", "Cost allocations",
+        ])
+        self.assertEqual(list(workbook["Summary"].values)[1:], [("USD", 1, 110000), ("VND", 1, 110000)])
+        self.assertEqual([row[1] for row in list(workbook["Invoices"].values)[1:]], ["0000124", "0000125"])
+        self.assertEqual(workbook["Line items"].max_row, 4)
+        self.assertEqual(Export.objects.get().batch, batch)
+        self.assertTrue(Export.objects.get().rules_version)
+        normalized = Document.objects.get(invoice_number="0000124")
+        self.assertEqual(normalized.extracted["header"]["currency"], "vnd")
+        self.assertEqual(normalized.current["header"]["currency"], "VND")
+        self.assertContains(self.compare(
+            (110000, "2026-11-25", "0000000001", "USD", "C26DEMO", "0000125")
+        ), "Reconciliation results")
+
+    def test_partial_export_reports_all_exclusions_and_requires_confirmation(self):
+        page, batch = self.upload_batch(
+            ("ok.xml", SAMPLE), ("copy.xml", SAMPLE), ("broken.xml", b"<HDon>"), ("unsupported.csv", b"other"),
+        )
+        self.assertEqual((page.context["included_count"], page.context["excluded_count"]), (1, 3))
+        self.assertContains(page, "1 repeated file was automatically excluded from Excel.")
+        self.assertEqual(page.context["conflict_count"], 0)
+        self.assertContains(page, "The same file appears earlier in this batch.")
+        url = reverse("batch-export", args=[batch.pk])
+        self.assertContains(self.client.post(url, follow=True), "confirm a partial download")
+        self.assertFalse(Export.objects.exists())
+        response = self.client.post(url, {"allow_partial": "yes"})
+        workbook = load_workbook(BytesIO(b"".join(response.streaming_content)))
+        self.assertEqual([row[:2] for row in list(workbook["File results"].values)[1:]], [
+            ("ok.xml", "Yes"), ("copy.xml", "No"), ("broken.xml", "No"), ("unsupported.csv", "No"),
+        ])
+        self.assertEqual(workbook["Invoices"].max_row, 2)
+        self.assertEqual(Document.objects.count(), 2)
+
+    def test_batch_correction_is_rechecked_without_approval(self):
+        invalid_amount = SAMPLE.replace(b"110000", b"110001")
+        page, batch = self.upload_batch(("mismatch.xml", invalid_amount))
+        self.assertContains(page, "Subtotal plus tax differs from the stated total")
+        document = Document.objects.get()
+        self.assertEqual(page.context["included_count"], 0)
+        self.assertContains(self.review(document, batch=batch, action="save", note="Corrected source amount",
+                                        total="110000"), "Download Excel")
+        document.refresh_from_db()
+        self.assertEqual(document.status, Document.Status.READY)
+        self.assertFalse(Review.objects.get().approved)
+        self.assertEqual(document.extracted["header"]["total"], "110001")
+
+    def test_conflicting_originals_require_a_choice_and_retry_reuses_the_selected_original(self):
+        page, batch = self.upload_batch(("a.xml", SAMPLE), ("b.xml", SAMPLE + b"\n"))
+        self.assertEqual(page.context["included_count"], 0)
+        self.assertContains(page, "Another file has the same seller tax code")
+        self.assertContains(page, "2 files need review because they share invoice details")
+        first = Document.objects.get(filename="a.xml")
+        self.assertContains(self.review(first, batch=batch), "Explain why this invoice should be used")
+        self.assertContains(self.review(first, batch=batch, note="Matched the supplier copy"), "Download partial Excel")
+        second = Document.objects.get(filename="b.xml")
+        self.assertContains(self.review(second, batch=batch, note="Attempt to select second"),
+                            "already approved or ready to export")
+        retry, _ = self.upload_batch(("new-name.xml", SAMPLE))
+        self.assertEqual(retry.context["included_count"], 1)
+        self.assertEqual(Document.objects.count(), 2)
+
+    def test_batch_files_and_download_are_isolated_by_company(self):
+        _, batch = self.upload_batch(("personal.xml", SAMPLE))
+        document = Document.objects.get()
+        self.client.force_login(self.outsider)
+        self.assertEqual(self.client.get(reverse("batch", args=[batch.pk])).status_code, 404)
+        self.assertEqual(self.client.post(reverse("batch-export", args=[batch.pk])).status_code, 404)
+        self.assertEqual(self.client.get(reverse("batch-review", args=[batch.pk, document.pk])).status_code, 404)
+        self.assertNotContains(self.client.get(reverse("register")), "personal.xml")
+        self.assertEqual(UploadBatch.objects.count(), 1)
+
+    def test_xml_pdf_and_xlsx_share_the_same_workflow_and_saved_result(self):
+        pdf, xlsx = sample_pdf(), sample_xlsx()
+        page, batch = self.upload_batch(("input.xml", SAMPLE), ("input.pdf", pdf), ("input.xlsx", xlsx))
+        self.assertEqual((page.context["included_count"], page.context["excluded_count"]), (3, 0))
+        self.assertContains(page, "330,000")
+        for name, raw in [("input.pdf", pdf), ("input.xlsx", xlsx)]:
+            document = Document.objects.get(filename=name)
+            response = self.client.get(reverse("original", args=[document.pk]))
+            self.assertEqual(b"".join(response.streaming_content), raw)
+        response = self.client.post(reverse("batch-export", args=[batch.pk]))
+        output = b"".join(response.streaming_content)
+        self.assertEqual(load_workbook(BytesIO(output))["Summary"]["C2"].value, 330000)
+        export = Export.objects.get(batch=batch)
+        history = self.client.get(reverse("history"))
+        self.assertContains(history, reverse("download-export", args=[export.pk]))
+        reply = self.client.get(reverse("download-export", args=[export.pk]))
+        self.assertEqual(b"".join(reply.streaming_content), output)
+        self.client.force_login(self.outsider)
+        self.assertEqual(self.client.get(reverse("download-export", args=[export.pk])).status_code, 404)
+
+    def test_downloadable_pdf_example_imports_and_exports(self):
+        sample = SAMPLE_PDF_PATH
+        self.assertContains(self.client.get(reverse("register")), sample.name)
+        page, batch = self.upload_batch((sample.name, sample.read_bytes()))
+        self.assertEqual((page.context["included_count"], page.context["excluded_count"]), (1, 0))
+        response = self.client.post(reverse("batch-export", args=[batch.pk]))
+        workbook = load_workbook(BytesIO(b"".join(response.streaming_content)))
+        self.assertEqual(workbook["Invoices"]["B2"].value, "0000842")
+        self.assertEqual(list(workbook["Summary"].values)[1], ("VND", 1, 275000))
+
+    def test_invoice_template_formats_identifiers_and_large_requests_are_rejected(self):
+        response = self.client.get(reverse("invoice-template"))
+        sheet = load_workbook(BytesIO(b"".join(response.streaming_content)))["Invoices"]
+        self.assertEqual(sheet.column_dimensions["B"].number_format, "@")
+        response = self.client.generic("POST", reverse("import-batch"), b"", CONTENT_LENGTH=str(43 * 1024 * 1024))
+        self.assertEqual(response.status_code, 413)
+
+    def test_batch_upload_post_requires_csrf(self):
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.user)
+        rejected = client.post(reverse("import-batch"), {"files": [SimpleUploadedFile("example.xml", SAMPLE)]})
+        self.assertEqual(rejected.status_code, 403)
+        self.assertFalse(UploadBatch.objects.exists())
+        client.get(reverse("register"))
+        accepted = client.post(
+            reverse("import-batch"), {"files": [SimpleUploadedFile("example.xml", SAMPLE)]},
+            HTTP_X_CSRFTOKEN=client.cookies["csrftoken"].value,
+        )
+        self.assertEqual(accepted.status_code, 302)
+        self.assertEqual(UploadBatch.objects.count(), 1)
+
+    def test_quote_and_multi_invoice_workbook_report_clear_import_errors(self):
+        quote = sample_pdf(["Service quotation", "Scope: Delivery", "Price: 125000"])
+        workbook = load_workbook(BytesIO(sample_xlsx()))
+        sheet = workbook["Invoices"]
+        second = [cell.value for cell in sheet[2]]
+        second[0] = "0000790"
+        sheet.append(second)
+        output = BytesIO()
+        workbook.save(output)
+        response, batch = self.upload_batch(("quote.pdf", quote), ("multiple.xlsx", output.getvalue()))
+        self.assertEqual((response.context["included_count"], response.context["excluded_count"]), (0, 2))
+        self.assertContains(response, "Use a text-based invoice matching the PDF example")
+        self.assertContains(response, "Use one invoice per workbook")
+        rejected = self.client.post(reverse("batch-export", args=[batch.pk]), {"allow_partial": "yes"}, follow=True)
+        self.assertContains(rejected, "There are no exportable invoices in this batch.")
+        self.assertFalse(Export.objects.exists())
+
+    def test_batch_reports_individual_failures_and_repeat_uploads(self):
+        response = self.upload(
+            ("first.xml", SAMPLE), ("same.xml", SAMPLE), ("unreadable.xml", b"<HDon>"),
+            ("different.xml", b"<Unknown/>"), ("doctype.xml", b"<!DOCTYPE HDon><HDon/>"),
+        )
+        self.assertContains(response, "Skipped 1 file(s)")
+        self.assertEqual(sorted(Document.objects.values_list("status", flat=True)),
+                         ["invalid", "invalid", "review", "unsupported"])

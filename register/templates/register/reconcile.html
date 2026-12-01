@@ -1,5 +1,6 @@
 {% extends 'register/base.html' %}
-{% load i18n money %}
+{% load i18n money static %}
+{% block scripts %}<script src="{% static 'register/workbook-picker.js' %}" defer></script>{% endblock %}
 {% block title %}{% translate "Reconcile invoices" %}{% endblock %}
 {% block content %}
 <a class="back" href="{% url 'register' %}">{% translate "← Supplier invoices" %}</a>

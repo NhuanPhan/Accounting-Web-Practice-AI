@@ -4,7 +4,7 @@ from decimal import Decimal, localcontext
 
 from django.utils.translation import gettext_noop
 
-from .invoices import DECIMAL_PATTERN
+from ..documents.invoice import DECIMAL_PATTERN
 
 PERCENT_RATE = re.compile(r"\d{1,3}(?:[.,]\d{1,8})?\s*%")
 
@@ -111,3 +111,7 @@ def batch_accounting(documents):
         ]
     return {"suppliers": suppliers, "checks": checks, "line_rates": line_groups, "xml_rates": xml_groups,
             "flagged_count": sum(bool(row["flags"]) for row in checks)}
+
+
+def calculation_options(company):
+    return {"group_by_supplier": company.group_by_supplier, "include_source_tax": company.include_source_tax}

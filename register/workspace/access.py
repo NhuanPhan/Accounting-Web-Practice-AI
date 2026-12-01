@@ -1,0 +1,13 @@
+from django.core.exceptions import PermissionDenied
+from django.utils.translation import gettext
+
+from ..models import Membership
+
+
+def company_for(request, write=False, owner=False):
+    membership = Membership.objects.select_related("company").filter(user=request.user).first()
+    if membership is None:
+        raise PermissionDenied(gettext("Ask your administrator to add you to a company workspace."))
+    if (owner and not membership.can_manage) or (write and not membership.can_process):
+        raise PermissionDenied(gettext("Your workspace role does not allow this action."))
+    return membership.company

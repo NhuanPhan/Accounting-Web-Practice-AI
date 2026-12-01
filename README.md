@@ -6,6 +6,8 @@ A browser application for turning supplier invoices into an Excel purchase regis
 
 The Vietnamese planning documents cover [requirements and MVP scope](docs/PRD.md), [architecture](docs/ARCHITECTURE.md), [database design](docs/DATABASE_DESIGN.md), [technical design and testing](docs/TECHNICAL_DESIGN.md), and the [roadmap and review gate](docs/DEVELOPMENT_ROADMAP.md).
 
+The [source layout](docs/ARCHITECTURE.md#cấu-trúc-mã-nguồn) maps Django routes, business modules, and tests by feature.
+
 ## Run locally
 
 Install Python 3.11 or newer. On Windows, open PowerShell in the repository and run:

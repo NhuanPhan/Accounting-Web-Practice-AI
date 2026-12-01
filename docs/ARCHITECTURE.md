@@ -1,6 +1,21 @@
 # Kiến trúc hệ thống
 
-*Phase 3 · Bản dự thảo để duyệt*
+## Cấu trúc mã nguồn
+
+SmartLedger dùng một repo và một ứng dụng Django. Mỗi gói nghiệp vụ quản lý route, giao diện hoặc dịch vụ thuộc quy trình của mình. Tên route và nhãn ứng dụng `register` được giữ ổn định để các liên kết hiện tại và lịch sử migration tiếp tục hoạt động.
+
+| Gói | Phạm vi |
+|---|---|
+| `accounting/` | Cấu hình Django, điểm khởi chạy và ghép route của các mô-đun. |
+| `register/workspace/` | Đăng nhập, tài khoản, lời mời, phân quyền công ty và thiết lập. |
+| `register/documents/` | Đọc XML/PDF/Excel, lưu bản gốc, kiểm tra và rà soát hóa đơn. |
+| `register/batches/` | Nhập theo lô, trạng thái từng tệp, xử lý trùng và quy trình tải Excel theo lô. |
+| `register/reporting/` | Tính toán, phân bổ chi phí, nội dung workbook và lịch sử xuất. |
+| `register/reconciliation/` | Đọc sổ đối chiếu, so sánh với hóa đơn trong công ty và hiển thị ngoại lệ. |
+| `register/excel/` | Đọc workbook có giới hạn và định dạng sheet dùng chung. |
+| `register/tests/` và `tests/browser/` | Kiểm thử Django theo nghiệp vụ, dữ liệu mẫu dùng chung và kiểm thử trình duyệt. |
+
+Các model và migration nằm trong `register/models.py` và `register/migrations/`. Template dùng chung thuộc `register/templates/`. JavaScript chọn tệp được tải trên từng màn hình cần dùng.
 
 ## Kiến trúc đề xuất
 

@@ -2,9 +2,7 @@ from django import forms
 from django.forms import formset_factory
 from django.utils.translation import gettext, gettext_lazy as _
 
-from .costing import METHODS, VALUE
-from .invoices import (HEADER_LABELS, HEADER_LIMITS, LINE_LABELS, MAX_FILE_BYTES, MAX_LINES,
-                       REQUIRED_HEADER, decimal_text)
+from .invoice import HEADER_LABELS, HEADER_LIMITS, LINE_LABELS, MAX_LINES, REQUIRED_HEADER, decimal_text
 
 
 class ExactNumberField(forms.CharField):
@@ -67,49 +65,3 @@ class LineForm(forms.Form):
 
 
 LineFormSet = formset_factory(LineForm, extra=0, max_num=MAX_LINES, validate_max=True, absolute_max=MAX_LINES)
-
-
-class PurchaseCostForm(forms.Form):
-    target = forms.CharField(label=_("Project or trip code"), max_length=60, required=False)
-    category = forms.CharField(label=_("Expense category"), max_length=80, required=False)
-    charge = forms.DecimalField(
-        label=_("Additional cost before tax"), max_digits=26, decimal_places=8, min_value=0, required=False,
-        widget=forms.TextInput(attrs={"inputmode": "decimal"}),
-        help_text=_("Use the invoice currency and a period for decimals."),
-    )
-    method = forms.ChoiceField(
-        label=_("Allocation method"), choices=[(key, _(label)) for key, label in METHODS.items()], initial=VALUE,
-    )
-    revision = forms.IntegerField(min_value=0, widget=forms.HiddenInput)
-
-    def parameters(self, currency):
-        values = self.cleaned_data
-        charge = values["charge"] or 0
-        target = values["target"].upper()
-        category = " ".join(values["category"].split())
-        if not (target or category or charge):
-            return {}
-        return {"target": target, "category": category, "charge": format(charge, "f"),
-                "method": values["method"], "currency": currency}
-
-
-class ReconciliationForm(forms.Form):
-    start = forms.DateField(label=_("Invoice date from"), input_formats=["%Y-%m-%d"],
-                            widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}))
-    end = forms.DateField(label=_("Invoice date to"), input_formats=["%Y-%m-%d"],
-                          widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}))
-    workbook = forms.FileField(label=_("External purchase register"), widget=forms.ClearableFileInput(
-        attrs={"accept": ".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}))
-
-    def clean_workbook(self):
-        workbook = self.cleaned_data["workbook"]
-        if not workbook.name.lower().endswith(".xlsx") or workbook.size > MAX_FILE_BYTES:
-            raise forms.ValidationError(_("Choose an .xlsx workbook no larger than 2 MB."))
-        return workbook
-
-    def clean(self):
-        values = super().clean()
-        start, end = values.get("start"), values.get("end")
-        if start and end and start > end:
-            self.add_error("end", _("Choose an end date on or after the start date."))
-        return values

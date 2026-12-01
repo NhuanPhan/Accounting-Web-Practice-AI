@@ -1,5 +1,6 @@
 {% extends 'register/base.html' %}
 {% load static i18n %}
+{% block scripts %}<script src="{% static 'register/invoice-upload.js' %}" defer></script>{% endblock %}
 {% block title %}{% if documents_only %}{% translate "Documents" %}{% else %}{% translate "Overview" %}{% endif %}{% endblock %}
 {% block content %}
 <div class="page-heading">
