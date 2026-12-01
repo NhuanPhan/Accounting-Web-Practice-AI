@@ -592,16 +592,20 @@ browserTest("lock one company member, archive the workspace, and restore access 
   await founder.getByRole("checkbox", { name: "I confirm all members will lose access to this workspace." }).check();
   await founder.getByRole("button", { name: "Archive company", exact: true }).click();
   await founder.getByText("Company archived.", { exact: true }).waitFor();
+  await founder.getByRole("row").filter({ hasText: owner.username }).getByText("Locked by company archive", { exact: true }).waitFor();
   await captureEvidence(founder, "32-company-archived");
-  assert.equal((await companyOwner.goto(batch)).status(), 403);
+  await companyOwner.goto(batch);
+  await companyOwner.getByRole("heading", { name: "Sign in", exact: true }).waitFor();
+  await signIn(companyOwner, owner.username, owner.password);
   await companyOwner.getByText(/This company workspace is archived/).waitFor();
-  await captureEvidence(companyOwner, "33-archived-workspace-access-denied");
+  await captureEvidence(companyOwner, "33-archived-workspace-login-blocked");
 
   await founder.getByLabel("Reason").fill("Contract renewed");
   await founder.getByRole("button", { name: "Restore company", exact: true }).click();
   await founder.getByText("Company restored.", { exact: true }).waitFor();
   const memberRow = founder.getByRole("row").filter({ hasText: member.username });
   await memberRow.getByText("Locked", { exact: true }).waitFor();
+  await signIn(companyOwner, owner.username, owner.password);
   assert.equal((await companyOwner.goto(batch)).status(), 200);
   await companyOwner.getByRole("link", { name: "example-invoice.xml", exact: true }).waitFor();
   await founder.getByRole("link", { name: "Audit log", exact: true }).click();

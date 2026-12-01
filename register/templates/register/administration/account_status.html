@@ -1,0 +1,8 @@
+{% load i18n %}
+{% if not account.is_active %}
+<span class="status invalid">{% translate "Locked" %}</span>
+{% elif archived_at and account.platformaccess.role != 'owner' and account.platformaccess.role != 'admin' %}
+<span class="status invalid">{% translate "Locked by company archive" %}</span>
+{% else %}
+<span class="status ready">{% translate "Active" %}</span>
+{% endif %}

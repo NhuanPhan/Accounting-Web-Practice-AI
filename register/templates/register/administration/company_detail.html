@@ -22,7 +22,7 @@
           <th scope="row"><a class="file-link" href="{% url 'platform-user' member.user_id %}">{{ member.user.username }}</a></th>
           <td>{% translate member.get_role_display %}</td>
           <td>{% if member.user.platformaccess %}{{ member.user.platformaccess.get_role_display }}{% else %}{% translate "User" %}{% endif %}</td>
-          <td>{% if member.user.is_active %}<span class="status ready">{% translate "Active" %}</span>{% else %}<span class="status invalid">{% translate "Locked" %}</span>{% endif %}</td>
+          <td>{% include 'register/administration/account_status.html' with account=member.user archived_at=target_company.archived_at only %}</td>
         </tr>{% empty %}<tr><td class="empty" colspan="4">{% translate "No company members." %}</td></tr>{% endfor %}
       </tbody>
     </table>
@@ -45,7 +45,7 @@
   {% if target_company.archived_at %}
   <p>{% translate "Restoring this company returns workspace access to members with active accounts." %}</p>
   {% else %}
-  <p>{% translate "Archiving blocks workspace access for all members. Invoices, files and processing history are retained." %}</p>
+  <p>{% translate "Archiving blocks workspace access and locks member sign-in for standard accounts. Invoices, files and processing history are retained." %}</p>
   {% endif %}
   <form method="post" action="{% url 'platform-company-update' target_company.pk %}">
     {% csrf_token %}

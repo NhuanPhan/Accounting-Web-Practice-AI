@@ -134,6 +134,9 @@ msgstr "Đã lưu trữ"
 msgid "Archived company"
 msgstr "Đã lưu trữ công ty"
 
+msgid "Archiving blocks workspace access and locks member sign-in for standard accounts. Invoices, files and processing history are retained."
+msgstr "Lưu trữ sẽ chặn truy cập không gian làm việc và khóa đăng nhập của tài khoản thường. Hóa đơn, tệp và lịch sử xử lý được giữ lại."
+
 msgid "Archiving blocks workspace access for all members. Invoices, files and processing history are retained."
 msgstr "Lưu trữ sẽ chặn quyền truy cập của mọi thành viên. Hóa đơn, tệp và lịch sử xử lý được giữ lại."
 
@@ -626,6 +629,9 @@ msgstr "Đã khóa"
 
 msgid "Locked account"
 msgstr "Khóa tài khoản"
+
+msgid "Locked by company archive"
+msgstr "Bị khóa do công ty đã lưu trữ"
 
 msgid "Locking this account ends its active sessions."
 msgstr "Khóa tài khoản sẽ kết thúc các phiên đăng nhập hiện tại."

@@ -4,9 +4,10 @@ from django.core.exceptions import PermissionDenied
 from django.dispatch import receiver
 from django.utils.translation import gettext as _
 
-from ..models import PlatformAccess
+from ..models import Membership, PlatformAccess
 
 SESSION_VERSION = "smartledger_session_version"
+SYSTEM_MANAGERS = {PlatformAccess.Role.OWNER, PlatformAccess.Role.ADMIN}
 
 
 def platform_role(user):
@@ -18,11 +19,17 @@ def platform_role(user):
 
 def require_platform_role(user, *, owner_only=False):
     role = platform_role(user)
-    if not user.is_active or role not in {PlatformAccess.Role.OWNER, PlatformAccess.Role.ADMIN}:
+    if not user.is_active or role not in SYSTEM_MANAGERS:
         raise PermissionDenied(_("Only the system owner and system admins can open user administration."))
     if owner_only and role != PlatformAccess.Role.OWNER:
         raise PermissionDenied(_("Only the system owner can perform this action."))
     return role
+
+
+def company_blocks_sign_in(user):
+    return platform_role(user) not in SYSTEM_MANAGERS and Membership.objects.filter(
+        user=user, company__archived_at__isnull=False,
+    ).exists()
 
 
 def session_version(user):
@@ -38,7 +45,9 @@ def remember_session_version(sender, request, user, **kwargs):
 
 def disallow_revoked_sessions(get_response):
     def middleware(request):
-        if request.user.is_authenticated and request.session.get(SESSION_VERSION, 0) != session_version(request.user):
+        if request.user.is_authenticated and (
+            request.session.get(SESSION_VERSION, 0) != session_version(request.user) or company_blocks_sign_in(request.user)
+        ):
             logout(request)
         return get_response(request)
 

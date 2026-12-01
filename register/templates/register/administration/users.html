@@ -39,7 +39,7 @@
             {% if account.membership.company.archived_at %}<small>{% translate "Archived" %}</small>{% endif %}
           {% else %}—{% endif %}</td>
           <td>{% if account.platformaccess %}{{ account.platformaccess.get_role_display }}{% else %}{% translate "User" %}{% endif %}</td>
-          <td>{% if account.is_active %}<span class="status ready">{% translate "Active" %}</span>{% else %}<span class="status invalid">{% translate "Locked" %}</span>{% endif %}</td>
+          <td>{% include 'register/administration/account_status.html' with account=account archived_at=account.membership.company.archived_at only %}</td>
           <td>{{ account.last_login|date:"Y-m-d H:i"|default:"—" }}</td>
         </tr>{% empty %}<tr><td colspan="5" class="empty">{% translate "No accounts match these filters." %}</td></tr>{% endfor %}
       </tbody>

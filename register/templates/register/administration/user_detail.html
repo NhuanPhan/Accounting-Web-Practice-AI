@@ -16,7 +16,7 @@
       {% if membership.company.archived_at %}<span class="status">{% translate "Archived" %}</span>{% endif %}
     {% else %}—{% endif %}</dd></div>
     <div><dt>{% translate "Company role" %}</dt><dd>{% if membership %}{% translate membership.get_role_display %}{% else %}—{% endif %}</dd></div>
-    <div><dt>{% translate "Status" %}</dt><dd>{% if target.is_active %}{% translate "Active" %}{% else %}{% translate "Locked" %}{% endif %}</dd></div>
+    <div><dt>{% translate "Status" %}</dt><dd>{% include 'register/administration/account_status.html' with account=target archived_at=membership.company.archived_at only %}</dd></div>
     <div><dt>{% translate "Last login" %}</dt><dd>{{ target.last_login|date:"Y-m-d H:i"|default:"—" }}</dd></div>
   </dl>
 </section>

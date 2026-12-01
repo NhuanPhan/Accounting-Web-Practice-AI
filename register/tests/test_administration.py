@@ -189,6 +189,10 @@ class PlatformAdministrationTests(RegisterTestCase):
         )
         founder = self.open_as(self.owner)
         review_client = self.open_as(self.reviewer)
+        system_admin = User.objects.create_user(username="workspace-system-admin")
+        Membership.objects.create(user=system_admin, company=self.company, role=Membership.Role.PROCESSOR)
+        self.update(founder, system_admin, "grant")
+        admin_client = self.open_as(system_admin)
         detail = reverse("platform-company", args=[self.company.pk])
         update = reverse("platform-company-update", args=[self.company.pk])
         self.assertContains(founder.get(detail), self.reviewer.username)
@@ -204,11 +208,18 @@ class PlatformAdministrationTests(RegisterTestCase):
             reverse("download-export", args=[export.pk]),
         ]
         for url in urls:
-            self.assertContains(self.client.get(url), "This company workspace is archived.", status_code=403)
-        self.assertContains(review_client.get(reverse("register")), "This company workspace is archived.", status_code=403)
+            self.assertRedirects(self.client.get(url), reverse("login") + "?next=" + url)
+        login_data = {"username": self.user.username, "password": "example-test-password"}
+        login = Client().post(reverse("login"), login_data)
+        self.assertContains(login, "This company workspace is archived.")
+        locked_users = founder.get(reverse("platform-users"), {"status": "locked", "company": self.company.pk})
+        self.assertCountEqual(locked_users.context["page"].object_list, [self.user, self.reviewer])
+        self.assertContains(locked_users, "Locked by company archive")
         self.assertContains(founder.get(detail), "Restore company")
-        self.assertEqual(self.client.post(reverse("import-batch")).status_code, 403)
+        self.assertRedirects(self.client.post(reverse("import-batch")), reverse("login") + "?next=" + reverse("import-batch"))
         self.assertEqual(self.open_as(self.outsider).get(reverse("register")).status_code, 200)
+        self.assertContains(admin_client.get(reverse("register")), "This company workspace is archived.", status_code=403)
+        self.assertEqual(admin_client.get(reverse("platform-users")).status_code, 200)
         signup = Client().post(reverse("sign-up"), {
             "username": "blocked-invite-user", "password1": "example-ignored-password-2026",
             "password2": "example-ignored-password-2026", "invite": invitation_code,
@@ -219,7 +230,8 @@ class PlatformAdministrationTests(RegisterTestCase):
 
         restored = founder.post(update, {"action": "restore", "reason": "Contract renewed"}, follow=True)
         self.assertContains(restored, "Company restored.")
-        self.assertEqual(review_client.get(reverse("register")).status_code, 200)
+        self.assertRedirects(review_client.get(reverse("register")), reverse("login") + "?next=/")
+        self.assertRedirects(self.client.post(reverse("login"), login_data), reverse("register"))
         original = self.client.get(reverse("original", args=[document.pk]))
         self.assertEqual(b"".join(original.streaming_content), SAMPLE)
         downloaded = self.client.get(reverse("download-export", args=[export.pk]))

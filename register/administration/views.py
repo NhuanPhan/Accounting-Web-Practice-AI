@@ -10,7 +10,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from ..models import Company, Membership, PlatformAccess, PlatformAuditEvent
-from .access import platform_role, require_platform_role
+from .access import SYSTEM_MANAGERS, platform_role, require_platform_role
 from .forms import AccountActionForm, CompanyStatusForm, OwnerTransferForm
 from .services import (
     AccountChangeError, can_manage_status, change_company_status, change_role, change_status, has_other_active_owner,
@@ -31,8 +31,12 @@ def users(request):
     if query:
         accounts = accounts.filter(Q(username__icontains=query) | Q(email__icontains=query))
     status = request.GET.get("status", "")
-    if status in {"active", "locked"}:
-        accounts = accounts.filter(is_active=status == "active")
+    locked = Q(is_active=False) | (Q(membership__company__archived_at__isnull=False)
+                                   & ~Q(platformaccess__role__in=SYSTEM_MANAGERS))
+    if status == "active":
+        accounts = accounts.exclude(locked)
+    elif status == "locked":
+        accounts = accounts.filter(locked)
     role = request.GET.get("role", "")
     if role == Role.USER:
         accounts = accounts.filter(Q(platformaccess__role=Role.USER) | Q(platformaccess__isnull=True))

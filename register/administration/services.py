@@ -1,6 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
+from django.db.models import F
 from django.utils import timezone
 from django.utils.translation import gettext, gettext_noop
 
@@ -122,6 +123,16 @@ def change_company_status(actor_id, company_id, *, archive, reason):
 
     company.archived_at = timezone.now() if archive else None
     company.save(update_fields=["archived_at"])
+    if not archive:
+        # Sessions from before archiving must stay expired after access is restored.
+        missing_access = Membership.objects.filter(company=company, user__platformaccess__isnull=True)
+        PlatformAccess.objects.bulk_create(
+            [PlatformAccess(user_id=user_id) for user_id in missing_access.values_list("user_id", flat=True)],
+            ignore_conflicts=True,
+        )
+        PlatformAccess.objects.filter(user__membership__company=company, role=Role.USER).update(
+            session_version=F("session_version") + 1,
+        )
     PlatformAuditEvent.objects.create(
         actor=actor, actor_name=actor.username, company=company, target_name=company.name,
         action=Action.ARCHIVE_COMPANY if archive else Action.RESTORE_COMPANY,
