@@ -111,6 +111,8 @@ def change_company_status(actor_id, company_id, *, archive, reason):
     actor = User.objects.select_for_update().get(pk=actor_id)
     require_platform_role(actor, owner_only=True)
     company = Company.objects.select_for_update().get(pk=company_id)
+    if archive and Membership.objects.filter(company=company, user=actor).exists():
+        raise PermissionDenied(gettext("You cannot archive a company you belong to."))
     if bool(company.archived_at) == archive:
         return
     if not archive and not Membership.objects.filter(

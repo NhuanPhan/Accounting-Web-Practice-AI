@@ -1254,6 +1254,9 @@ msgstr "Phiên bản XML %(version)s"
 msgid "XML, supported PDF invoice layouts, or XLSX"
 msgstr "XML, PDF có bố cục được hỗ trợ hoặc XLSX"
 
+msgid "You cannot archive a company you belong to."
+msgstr "Bạn không thể lưu trữ công ty mà mình là thành viên."
+
 msgid "You cannot lock or unlock this account."
 msgstr "Bạn không có quyền khóa hoặc mở khóa tài khoản này."
 

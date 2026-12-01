@@ -129,6 +129,7 @@ def company_detail(request, company_id):
     members = Membership.objects.filter(company=company).select_related("user", "user__platformaccess").order_by("user__username")
     return render(request, "register/administration/company_detail.html", {
         "system_panel": True, "target_company": company, "can_change_company": role == Role.OWNER,
+        "own_company": role == Role.OWNER and members.filter(user=request.user).exists(),
         "members": Paginator(members, 25).get_page(request.GET.get("page")),
     })
 

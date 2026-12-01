@@ -568,6 +568,12 @@ browserTest("lock one company member, archive the workspace, and restore access 
   const member = await register(colleague, "archive-processor", code);
 
   await signIn(founder, "evidence-system-owner", "Synthetic-browser-test-only-2026");
+  const founderRow = founder.getByRole("row").filter({ hasText: "evidence-system-owner" });
+  await founderRow.getByRole("link", { name: "Example Logistics", exact: true }).click();
+  await founder.getByText("You cannot archive a company you belong to.", { exact: true }).waitFor();
+  assert.equal(await founder.getByRole("button", { name: "Archive company", exact: true }).count(), 0);
+  await captureEvidence(founder, "35-own-workspace-archive-protection");
+  await founder.getByRole("link", { name: "User administration", exact: true }).first().click();
   await founder.getByPlaceholder("Username or email").fill(owner.username);
   await founder.getByRole("button", { name: "Filter", exact: true }).click();
   await founder.getByRole("link", { name: owner.username, exact: true }).click();

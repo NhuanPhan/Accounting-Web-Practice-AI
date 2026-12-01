@@ -187,7 +187,6 @@ class PlatformAdministrationTests(RegisterTestCase):
             company=self.company, role=Membership.Role.VIEWER, code_hash=hash_code(invitation_code),
             expires_at=timezone.now() + timedelta(hours=1),
         )
-        Membership.objects.create(user=self.owner, company=self.company, role=Membership.Role.VIEWER)
         founder = self.open_as(self.owner)
         review_client = self.open_as(self.reviewer)
         detail = reverse("platform-company", args=[self.company.pk])
@@ -207,7 +206,6 @@ class PlatformAdministrationTests(RegisterTestCase):
         for url in urls:
             self.assertContains(self.client.get(url), "This company workspace is archived.", status_code=403)
         self.assertContains(review_client.get(reverse("register")), "This company workspace is archived.", status_code=403)
-        self.assertContains(founder.get(reverse("register")), "This company workspace is archived.", status_code=403)
         self.assertContains(founder.get(detail), "Restore company")
         self.assertEqual(self.client.post(reverse("import-batch")).status_code, 403)
         self.assertEqual(self.open_as(self.outsider).get(reverse("register")).status_code, 200)
@@ -266,3 +264,26 @@ class PlatformAdministrationTests(RegisterTestCase):
         self.company.refresh_from_db()
         self.assertIsNotNone(self.company.archived_at)
         self.assertFalse(PlatformAuditEvent.objects.filter(company=self.company, action=Action.RESTORE_COMPANY).exists())
+
+    def test_founder_cannot_archive_own_workspace_and_can_restore_it_if_already_archived(self):
+        Membership.objects.create(user=self.owner, company=self.company, role=Membership.Role.VIEWER)
+        founder = self.open_as(self.owner)
+        detail = reverse("platform-company", args=[self.company.pk])
+        update = reverse("platform-company-update", args=[self.company.pk])
+        notice = "You cannot archive a company you belong to."
+        page = founder.get(detail)
+        self.assertContains(page, notice)
+        self.assertNotContains(page, 'value="archive"')
+        response = founder.post(update, {"action": "archive", "reason": "Self-archive", "confirm": "on"})
+        self.assertContains(response, notice, status_code=403)
+        self.company.refresh_from_db()
+        self.assertIsNone(self.company.archived_at)
+        self.assertFalse(PlatformAuditEvent.objects.filter(company=self.company).exists())
+        self.assertEqual(founder.get(reverse("register")).status_code, 200)
+
+        self.company.archived_at = timezone.now()
+        self.company.save(update_fields=["archived_at"])
+        self.assertContains(founder.get(detail), "Restore company")
+        restored = founder.post(update, {"action": "restore", "reason": "Recover access"}, follow=True)
+        self.assertContains(restored, "Company restored.")
+        self.assertEqual(founder.get(reverse("register")).status_code, 200)

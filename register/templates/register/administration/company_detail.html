@@ -39,6 +39,9 @@
 {% if can_change_company %}
 <section class="card review-card" aria-labelledby="workspace-access-heading">
   <h2 id="workspace-access-heading">{% translate "Workspace access" %}</h2>
+  {% if own_company and not target_company.archived_at %}
+  <p>{% translate "You cannot archive a company you belong to." %}</p>
+  {% else %}
   {% if target_company.archived_at %}
   <p>{% translate "Restoring this company returns workspace access to members with active accounts." %}</p>
   {% else %}
@@ -55,6 +58,7 @@
     <div class="actions"><button class="button outline" type="submit" name="action" value="archive">{% translate "Archive company" %}</button></div>
     {% endif %}
   </form>
+  {% endif %}
 </section>
 {% endif %}
 {% endblock %}
