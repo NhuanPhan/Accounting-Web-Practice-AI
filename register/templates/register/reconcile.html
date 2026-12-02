@@ -1,6 +1,8 @@
 {% extends 'register/base.html' %}
-{% load i18n money static %}
-{% block scripts %}<script src="{% static 'register/workbook-picker.js' %}" defer></script>{% endblock %}
+{% load i18n static %}
+{% block scripts %}
+<script src="{% static 'register/workbook-picker.js' %}" defer></script>
+{% endblock %}
 {% block title %}{% translate "Reconcile invoices" %}{% endblock %}
 {% block content %}
 <a class="back" href="{% url 'register' %}">{% translate "← Supplier invoices" %}</a>
@@ -9,7 +11,10 @@
     <h1>{% translate "Reconcile invoices" %}</h1>
     <p>{% translate "Compare invoices already in SmartLedger with a separate Excel register." %}</p>
   </div>
-  <a class="button outline" href="{% url 'reconcile-template' %}">{% translate "Download Excel template" %}</a>
+  <div class="actions heading-actions">
+    <a class="button outline" href="{% url 'reconcile-history' %}">{% translate "Reconciliation history" %}</a>
+    <a class="button outline" href="{% url 'reconcile-template' %}">{% translate "Download Excel template" %}</a>
+  </div>
 </div>
 
 <details class="card reconcile-help">
@@ -17,12 +22,14 @@
   <div class="guide-content">
     <ol class="reconcile-steps">
       <li>{% translate "Import your invoices into SmartLedger. The comparison uses invoices marked Ready to export or Approved." %}</li>
-      <li>{% translate "Download the template and fill it with the separate Excel register you want to check. Enter values in the six columns and keep identifiers as text." %}</li>
-      <li>{% translate "Choose the invoice date range and select Compare registers. The dates apply to both sources." %}</li>
+      <li>{% translate "Choose the invoice date range and preview the SmartLedger invoices included in the comparison." %}</li>
+      <li>{% translate "Export the purchase invoice register for the same company and period from your accounting software, or use the register your team maintains in Excel." %}</li>
     </ol>
     <p>{% translate "The comparison pairs invoices by seller tax code, invoice symbol, and invoice number, then checks invoice date, currency, and total." %}</p>
     <p><strong>{% translate "Required headers in row 1" %}</strong></p>
     <p class="reconcile-headers">{{ column_names|join:" · " }}</p>
+    <p>{% translate "Use the Vietnamese headers in the template or the English headers from earlier versions." %}</p>
+    <p>{% translate "Use the Invoices sheet or the first sheet. Keep the tax code, invoice symbol, and invoice number as text. Upload up to 1,000 rows in one .xlsx file of up to 2 MB." %}</p>
     <p>{% translate "If your sheet uses other headers, copy the six matching columns into the template. A missing required header stops the comparison. Invalid data in individual rows is reported by row number, while valid rows are still compared." %}</p>
     <dl class="field-grid reconcile-results-guide">
       <div><dt>{% translate "Matched" %}</dt><dd>{% translate "The invoice is present in both sources and the checked values agree." %}</dd></div>
@@ -33,17 +40,59 @@
   </div>
 </details>
 
-<section class="card review-card" aria-labelledby="workbook-title">
-  <h2 id="workbook-title">{% translate "Choose a period and workbook" %}</h2>
-  <p>{% blocktranslate with workspace=company.name %}The date range filters eligible invoices in {{ workspace }} and rows in the Excel file you select.{% endblocktranslate %}</p>
-  <p>{% translate "Use the Invoices sheet or the first sheet. Keep the tax code, invoice symbol, and invoice number as text. Upload up to 1,000 rows in one .xlsx file of up to 2 MB." %}</p>
-  <form method="post" enctype="multipart/form-data">
-    {% csrf_token %}
-    {{ form.non_field_errors }}
+<section class="card review-card reconcile-source" aria-labelledby="smartledger-source-title">
+  <h2 id="smartledger-source-title">{% translate "SmartLedger invoices" %} <span class="reconcile-source-name">{{ company.name }}</span></h2>
+  <p>{% translate "Choose the invoice dates and review the files SmartLedger will use." %}</p>
+  <form method="get" action="{% url 'reconcile' %}">
+    {{ period_form.non_field_errors }}
     <div class="field-grid reconcile-fields">
-      <div>{{ form.start.label_tag }}{{ form.start }}{{ form.start.errors }}</div>
-      <div>{{ form.end.label_tag }}{{ form.end }}{{ form.end.errors }}</div>
-      <div class="reconcile-workbook">
+      <div>{{ period_form.start.label_tag }}{{ period_form.start }}{{ period_form.start.errors }}</div>
+      <div>{{ period_form.end.label_tag }}{{ period_form.end }}{{ period_form.end.errors }}</div>
+    </div>
+    <div class="actions"><button class="button outline" type="submit">{% translate "Preview SmartLedger invoices" %}</button></div>
+  </form>
+  {% if period %}
+  <div class="reconcile-preview">
+    <p id="preview-count">{% blocktranslate count count=period.invoices|length %}{{ count }} invoice selected{% plural %}{{ count }} invoices selected{% endblocktranslate %} · {{ period.start|date:"Y-m-d" }} – {{ period.end|date:"Y-m-d" }}</p>
+    {% if period.invoices %}
+    <div class="table-scroll reconcile-preview-table" tabindex="0" role="region" aria-labelledby="preview-count">
+      <table>
+        <thead><tr>
+          <th scope="col">{% translate "Source file" %}</th>
+          <th scope="col">{% translate "Seller" %}</th>
+          <th scope="col">{% translate "Invoice" %}</th>
+          <th scope="col">{% translate "Invoice date" %}</th>
+        </tr></thead>
+        <tbody>
+          {% for invoice in period.invoices %}
+          <tr>
+            <td><a href="{% url 'review' invoice.id %}">{{ invoice.filename }}</a></td>
+            <td>{{ invoice.seller_name }}<small>{{ invoice.seller_tax_code }}</small></td>
+            <td>{{ invoice.invoice_number }}<small>{{ invoice.invoice_symbol }}</small></td>
+            <td>{{ invoice.invoice_date|date:"Y-m-d" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p>{% translate "No SmartLedger invoices are ready to compare for these dates." %}</p>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+
+<section class="card review-card reconcile-source" aria-labelledby="workbook-title">
+  <h2 id="workbook-title">{% translate "Company purchase register" %}</h2>
+  <p>{% translate "Use an Excel export of purchase invoices from your company's accounting software or the register your team maintains in Excel. Use the same company and invoice dates shown above." %}</p>
+  {% if period %}
+  <p class="reconcile-scope">{% translate "Invoice dates used for both sources" %} · {{ period.start|date:"Y-m-d" }} – {{ period.end|date:"Y-m-d" }}</p>
+  <form method="post" action="{% url 'reconcile' %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input name="start" type="hidden" value="{{ period.start|date:'Y-m-d' }}">
+    <input name="end" type="hidden" value="{{ period.end|date:'Y-m-d' }}">
+    {{ form.non_field_errors }}
+    <div class="reconcile-workbook">
         {{ form.workbook.label_tag }}
         <div class="workbook-picker" data-workbook-picker>
           {{ form.workbook }}
@@ -57,52 +106,12 @@
           </div>
         </div>
         {{ form.workbook.errors }}
-      </div>
     </div>
     <div class="actions"><button class="button primary" type="submit">{% translate "Compare registers" %}</button></div>
   </form>
+  {% else %}
+  <p class="reconcile-scope">{% translate "Preview the SmartLedger invoices to enable Excel upload." %}</p>
+  {% endif %}
 </section>
 
-{% if result %}
-<section aria-labelledby="results-title">
-  <h2 class="results-heading" id="results-title">{% translate "Reconciliation results" %}</h2>
-  <dl class="card field-grid reconcile-results-guide" aria-label="{% translate 'Sources compared' %}">
-    <div><dt>{% translate "SmartLedger workspace" %}</dt><dd>{{ company.name }}</dd></div>
-    <div><dt>{% translate "Excel register" %}</dt><dd><span>{{ result.workbook_name }}</span><small>{% translate "Worksheet" %} {{ result.worksheet }}</small></dd></div>
-    <div><dt>{% translate "Invoice date range" %}</dt><dd>{{ result.start|date:"Y-m-d" }} – {{ result.end|date:"Y-m-d" }}</dd></div>
-  </dl>
-  <p class="results-context">{% blocktranslate with invoices=result.workspace_count rows=result.usable %}{{ invoices }} workspace invoices · {{ rows }} usable workbook rows{% endblocktranslate %}{% if result.outside_period %} · {% blocktranslate with rows=result.outside_period %}{{ rows }} workbook rows outside the period{% endblocktranslate %}{% endif %}</p>
-  <div class="metrics">
-    <div><span>{% translate "Matched" %}</span><strong>{{ result.matched }}</strong></div>
-    <div><span>{% translate "Invoice exceptions" %}</span><strong>{{ result.exceptions|length }}</strong></div>
-    <div><span>{% translate "Workbook rows to correct" %}</span><strong>{{ result.issues|length }}</strong></div>
-  </div>
-  {% if result.issues %}
-  <section class="notice review-notice" aria-label='{% translate "Workbook row errors" %}'>
-    <p>{% translate "Correct these rows and rerun the comparison. An unreadable identifier can affect the missing-invoice results." %}</p>
-    <ul>{% for issue in result.issues %}<li>{% blocktranslate with row=issue.row %}Row {{ row }}{% endblocktranslate %} · {% translate issue.message %}</li>{% endfor %}</ul>
-  </section>
-  {% endif %}
-  <div class="card table-scroll">
-    <table>
-      <thead><tr><th scope="col">{% translate "Seller tax code" %}</th><th scope="col">{% translate "Invoice" %}</th><th scope="col">{% translate "Workspace invoice" %}</th>
-        <th scope="col">{% translate "Workbook" %}</th><th scope="col">{% translate "Exception" %}</th></tr></thead>
-      <tbody>
-        {% for item in result.exceptions %}
-        <tr>
-          <td>{{ item.key.0 }}</td>
-          <td>{{ item.key.2 }}<small>{{ item.key.1 }}</small></td>
-          <td>{% if item.invoice %}<a href="{% url 'review' item.invoice.id %}">{{ item.invoice.current.header.total|money_amount:item.invoice.current.header.currency }} {{ item.invoice.current.header.currency }}</a>
-            <small>{{ item.invoice.invoice_date|date:"Y-m-d" }}</small>{% else %}—{% endif %}</td>
-          <td>{% if item.workbook %}{{ item.workbook.total|money_amount:item.workbook.currency }} {{ item.workbook.currency }}
-            <small>{{ item.workbook.issued|date:"Y-m-d" }} · {% blocktranslate with row=item.workbook.number %}row {{ row }}{% endblocktranslate %}</small>
-            {% elif item.row_numbers %}{% blocktranslate with rows=item.row_numbers|join:", " %}Rows {{ rows }}{% endblocktranslate %}{% else %}—{% endif %}</td>
-          <td>{% for reason in item.reasons %}{% translate reason %}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
-        </tr>
-        {% empty %}<tr><td colspan="5" class="empty">{% if result.matched %}{% translate "No invoice exceptions in this period." %}{% else %}{% translate "No comparable invoices in this period." %}{% endif %}</td></tr>{% endfor %}
-      </tbody>
-    </table>
-  </div>
-</section>
-{% endif %}
 {% endblock %}

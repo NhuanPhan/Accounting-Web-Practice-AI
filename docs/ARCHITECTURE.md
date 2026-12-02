@@ -8,14 +8,15 @@ SmartLedger dùng một repo và một ứng dụng Django. Mỗi gói nghiệp 
 |---|---|
 | `accounting/` | Cấu hình Django, điểm khởi chạy và ghép route của các mô-đun. |
 | `register/workspace/` | Đăng nhập, tài khoản, lời mời, phân quyền công ty và thiết lập. |
+| `register/administration/` | Phân quyền cấp hệ thống, trạng thái tài khoản và công ty, nhật ký quản trị, xác nhận và xử lý xóa công ty. |
 | `register/documents/` | Đọc XML/PDF/Excel, lưu bản gốc, kiểm tra và rà soát hóa đơn. |
 | `register/batches/` | Nhập theo lô, trạng thái từng tệp, xử lý trùng và quy trình tải Excel theo lô. |
 | `register/reporting/` | Tính toán, phân bổ chi phí, nội dung workbook và lịch sử xuất. |
-| `register/reconciliation/` | Đọc sổ đối chiếu, so sánh với hóa đơn trong công ty và hiển thị ngoại lệ. |
-| `register/excel/` | Đọc workbook có giới hạn và định dạng sheet dùng chung. |
+| `register/reconciliation/` | Đọc sổ đối chiếu, so sánh với hóa đơn trong công ty, hiển thị chi tiết từng dòng và lưu lịch sử đối chiếu. |
+| `register/excel/` | Đọc workbook có giới hạn, ánh xạ tiêu đề tiếng Việt và tiếng Anh, định dạng sheet dùng chung. |
 | `register/tests/` và `tests/browser/` | Kiểm thử Django theo nghiệp vụ, dữ liệu mẫu dùng chung và kiểm thử trình duyệt. |
 
-Các model và migration nằm trong `register/models.py` và `register/migrations/`. Template dùng chung thuộc `register/templates/`. JavaScript chọn tệp được tải trên từng màn hình cần dùng.
+Các model và migration nằm trong `register/models.py` và `register/migrations/`. Template dùng chung thuộc `register/templates/`. JavaScript chọn tệp được tải trên từng màn hình cần dùng. Sắp xếp bảng dùng chung `register/table_sort.py`. Lịch sử xuất Excel đọc số lượng hóa đơn từ cơ sở dữ liệu và chỉ tải danh sách tham chiếu khi có nghiệp vụ cần dùng.
 
 ## Kiến trúc đề xuất
 

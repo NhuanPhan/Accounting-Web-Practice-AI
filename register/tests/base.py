@@ -66,4 +66,4 @@ class RegisterTestCase(TestCase):
         workbook.save(output)
         return self.client.post(reverse("reconcile"), {
             "start": start, "end": end, "workbook": SimpleUploadedFile("external.xlsx", output.getvalue()),
-        })
+        }, follow=True)

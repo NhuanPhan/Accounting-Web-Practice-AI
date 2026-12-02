@@ -1,3 +1,4 @@
+from datetime import date
 from io import BytesIO
 from pathlib import Path
 
@@ -33,16 +34,29 @@ def sample_pdf(text=None):
     return output.getvalue()
 
 
-def sample_xlsx():
+def sample_xlsx(invoice_number="0000789"):
     workbook = Workbook()
     header = workbook.active
     header.title = "Invoices"
     header.append(list(HEADER_LABELS.values()))
-    header.append(["0000789", "C26DEMO", "2026-11-25", "0000000001", "Demo Supplier", "", "",
+    header.append([invoice_number, "C26DEMO", "2026-11-25", "0000000001", "Demo Supplier", "", "",
                    "VND", 100000, 10000, 110000])
     lines = workbook.create_sheet("Line items")
     lines.append(list(LINE_LABELS.values()))
     lines.append(["Transport", "trip", 2, 50000, 100000, "10%"])
+    output = BytesIO()
+    workbook.save(output)
+    return output.getvalue()
+
+
+def reconciliation_sample_xlsx(currency="USD"):
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet.title = "Invoices"
+    sheet.append(["Seller tax code", "Invoice symbol", "Invoice number", "Export date",
+                  "Invoice date", "Currency", "Total", "Total Agency"])
+    sheet.append(["0000000001", "C26DEMO", "0000123", date(2026, 1, 1),
+                  date(2026, 11, 25), currency, 110000, 250])
     output = BytesIO()
     workbook.save(output)
     return output.getvalue()

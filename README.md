@@ -25,6 +25,10 @@ The script installs dependencies in `.venv`, applies database migrations and sta
 5. In **Settings**, the owner can group the summary by supplier and include source subtotal and tax amounts. **People** creates single-use invitations for processors or viewers and changes their roles.
 6. Open **Utilities** for the user guide or to switch the interface between English and Tiếng Việt. SmartLedger remembers the language in this browser.
 
+The overview shows four recent uploads in a collapsible panel. **Documents** and both **History** tabs show six records per page and keep active filters when changing pages. Upload history searches by batch ID or filename. Excel export history also searches by username. On supported tables, click a column heading once for ascending order, again for descending order, and a third time to restore the default. Use **×** to clear the search term or **Clear filters** to reset the full filter form.
+
+**Utilities** also provides Light and Dark themes. **Settings** shows the workspace and system roles and opens a dedicated password change screen. Generated Excel workbooks use Vietnamese column headings. The importer also accepts English headings from earlier versions.
+
 **View calculations** has separate views for batch totals, suppliers, tax rates, and invoice checks. The tax view shows line amounts per recorded tax rate and VAT explicitly broken down in XML. The workbook includes those tables and can trace an invoice check back to its source ID. Calculations only cover invoices included in the export. Missing values stay blank in Excel.
 
 Open **Purchase costs** on an invoice to save an optional project or trip code, expense category, and a separate cost before tax in the invoice currency. SmartLedger allocates the cost by line value or quantity. Review the grouped results under **View calculations → Purchase costs** and the line allocations in Excel.
@@ -83,12 +87,20 @@ This designates the first system owner. New registrations default to **User** at
 
 Run `manage.py platform_owner` with no username to look up the system owner, then `manage.py changepassword <username>` if the owner forgot their password. Run both commands on the host using the same Python and database settings. A password reset invalidates the old sessions.
 
-When a company stops using SmartLedger, open its name from **User administration**. The system owner can archive a company they do not belong to with a reason and confirmation. Archiving blocks workspace access, invitation redemption and file downloads. Standard member accounts are locked for sign-in and their sessions expire. System managers retain access to system administration. Restore requires an active company owner and lets active members sign in again. Individual account locks and company records are retained. Both actions appear in the audit log.
+When a company stops using SmartLedger, open its name from **User administration**. The system owner can archive a company they do not belong to with a reason and confirmation. Archiving blocks workspace access, invitation redemption and file downloads. Standard member accounts are locked for sign-in and their sessions expire. System managers retain access to system administration. A system owner can restore a company with an assigned company owner. Restore the company before locking or unlocking its members. Active members can sign in again after restoration. Individually locked members still require **Unlock account**. Company records are retained, and archive and restore actions appear in the audit log.
+
+**User administration** lists companies with their owners, member counts, and status. Open a company to see its members and active or locked account counts. Company and member lists show six records per page. **Audit log** can be filtered by the user who performed an action.
+
+The system owner can permanently remove an archived company outside their own workspace. Review the data inventory and enter the exact company name. If the company has documents, batches, exports, or saved comparisons, confirm that you backed up the data before proceeding to the final confirmation. After removal, standard accounts are locked and listed under **Unassigned accounts**. The audit record remains available.
 
 ## Reconcile an external register
 
-Select **Reconcile** after signing in. Download the template and fill it from a separate register, or use an existing workbook with the same column labels in row 1. The app uses the `Invoices` sheet when present and otherwise reads the first sheet. Keep invoice identifiers as text and enter dates as Excel dates or ISO dates (`YYYY-MM-DD`). Use values in the six required columns because formula cells are flagged for review.
+Select **Reconcile** after signing in. Download the template and fill it from a separate register, or use a workbook with the six required column labels in row 1. The template uses Vietnamese headers and the importer also recognizes the English headers from earlier versions. The app uses the `Invoices` sheet when present and otherwise reads the first sheet. Keep invoice identifiers as text and enter dates as Excel dates or ISO dates (`YYYY-MM-DD`). Use values in the six required columns because formula cells are flagged for review.
 
-Choose the same date range for both sources. The comparison matches by seller tax code, invoice symbol, and invoice number, and reports missing entries, duplicate rows, and differences in invoice date, currency, or total. The submitted workbook is used for that comparison.
+Choose an invoice date range and preview the SmartLedger documents for that period. Upload the same company's purchase register for the same dates. The comparison matches by seller tax code, invoice symbol, and invoice number, and reports missing entries, duplicate rows, and differences in invoice date, currency, or total.
+
+Open **View details** to see matched values, the differing fields, or workbook cell references. Columns such as **Export date** and **Total Agency** appear in row details as workbook values without a comparison rule. **Reconciliation history** saves the result with the workbook name, sheet, and period. The source workbook is read for analysis and the result can be reopened without uploading it again. Filter the saved comparisons by filename or username, comparison dates, or result, with six results per page.
 
 Back up the database, private originals and saved exports together. The startup script uses Windows local application data. Set `ACCOUNTING_DATA_DIR` to choose a different private location.
+
+If storage reports a failure while removing an archived company, run `manage.py remove_company_files` with the application's database and storage settings to retry the queued file removals.

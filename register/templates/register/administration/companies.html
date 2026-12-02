@@ -1,0 +1,41 @@
+{% extends 'register/base.html' %}
+{% load i18n %}
+{% block title %}{% translate "User administration" %}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>{% translate "User administration" %}</h1>
+  <p>{% translate "Open a company to view and manage its members." %}</p></div>
+  {% if unassigned_count %}<a class="button outline" href="?company=unassigned">{% translate "Unassigned accounts" %} · {{ unassigned_count }}</a>{% endif %}
+</div>
+<section class="card document-card" aria-label="{% translate 'Companies' %}">
+  <form method="get" action="{% url 'platform-users' %}" class="filters company-directory-filters" data-live-filter data-clear-search="{% translate 'Clear search' %}">
+    <input type="hidden" name="sort" value="{{ sort }}">
+    <div><label for="company-search">{% translate "Search" %}</label>
+      <input id="company-search" name="q" type="search" value="{{ query }}" placeholder="{% translate 'Company or member' %}"></div>
+    <label>{% translate "Status" %}<select name="status">
+      <option value="">{% translate "All statuses" %}</option>
+      <option value="active"{% if status == 'active' %} selected{% endif %}>{% translate "Active" %}</option>
+      <option value="archived"{% if status == 'archived' %} selected{% endif %}>{% translate "Archived" %}</option>
+    </select></label>
+    <div class="record-controls"><button class="button outline" type="submit">{% translate "Filter" %}</button>
+      <span id="company-filter-clear" data-filter-region>{% if query or status %}<a class="utility-link" href="?sort={{ sort|urlencode }}">{% translate "Clear filters" %}</a>{% endif %}</span>
+    </div>
+  </form>
+  <div id="company-filter-results" data-filter-region aria-live="polite">
+    <div class="table-scroll"><table>
+      <thead><tr>
+        {% include 'register/sort_header.html' with column="name" label="Company" %}
+        {% include 'register/sort_header.html' with column="owner" label="Company owner" %}
+        {% include 'register/sort_header.html' with column="members" label="Members" %}
+        {% include 'register/sort_header.html' with column="status" label="Status" %}
+      </tr></thead>
+      <tbody>{% for company in page %}
+        <tr><th scope="row"><a class="file-link" href="{% url 'platform-company' company.pk %}">{{ company.name }}</a></th>
+          <td><div class="company-owner-list">{% for owner in company.company_owners %}<a href="{% url 'platform-user' owner.user_id %}">{{ owner.user.username }}</a>{% empty %}—{% endfor %}</div></td>
+          <td>{{ company.member_count }}</td>
+          <td>{% if company.archived_at %}<span class="status">{% translate "Archived" %}</span>{% else %}<span class="status ready">{% translate "Active" %}</span>{% endif %}</td></tr>
+      {% empty %}<tr><td class="empty" colspan="4">{% translate "No companies match these filters." %}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% include 'register/pagination.html' with items=page %}
+  </div>
+</section>
+{% endblock %}

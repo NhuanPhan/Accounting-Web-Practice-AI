@@ -20,7 +20,7 @@ def main():
     call_command("migrate", interactive=False, verbosity=0)
 
     from register.models import Company, Membership
-    from register.tests.fixtures import sample_xlsx
+    from register.tests.fixtures import reconciliation_sample_xlsx, sample_xlsx
 
     user_model = get_user_model()
     founder = user_model.objects.create_user(
@@ -36,6 +36,8 @@ def main():
 
     data_dir = Path(os.environ["ACCOUNTING_DATA_DIR"])
     (data_dir / "example-invoice.xlsx").write_bytes(sample_xlsx())
+    (data_dir / "matching-register.xlsx").write_bytes(sample_xlsx("0000123"))
+    (data_dir / "different-register.xlsx").write_bytes(reconciliation_sample_xlsx())
     with make_server("127.0.0.1", 0, application, handler_class=QuietRequestHandler) as server:
         print(f"SMARTLEDGER_TEST_URL=http://127.0.0.1:{server.server_port}", flush=True)
         server.serve_forever()

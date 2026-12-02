@@ -1,0 +1,11 @@
+{% load i18n %}
+{% if items.has_other_pages %}
+<div class="history-footer">
+  <p>{% blocktranslate with first=items.start_index last=items.end_index total=items.paginator.count %}Showing {{ first }}–{{ last }} of {{ total }}{% endblocktranslate %}</p>
+  <nav class="history-pages" aria-label="{% translate 'Pages' %}">
+    {% if items.has_previous %}<a href="{% querystring page=items.previous_page_number %}{% if page_anchor %}#{{ page_anchor }}{% endif %}" aria-label="{% translate 'Previous' %}">‹</a>{% endif %}
+    <span aria-current="page">{% blocktranslate with number=items.number pages=items.paginator.num_pages %}Page {{ number }} of {{ pages }}{% endblocktranslate %}</span>
+    {% if items.has_next %}<a href="{% querystring page=items.next_page_number %}{% if page_anchor %}#{{ page_anchor }}{% endif %}" aria-label="{% translate 'Next' %}">›</a>{% endif %}
+  </nav>
+</div>
+{% endif %}

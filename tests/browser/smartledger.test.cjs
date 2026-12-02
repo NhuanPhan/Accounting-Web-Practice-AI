@@ -7,6 +7,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { after, before, test } = require("node:test");
 const { chromium } = require("playwright");
+const { performanceInvoices } = require("./fixtures/performance-invoices.cjs");
 
 const root = path.resolve(__dirname, "../..");
 const sampleXml = path.join(root, "samples", "example-invoice.xml");
@@ -110,7 +111,7 @@ async function register(page, prefix, invite = "") {
   }
   await page.getByRole("button", { name: "Create account", exact: true }).click();
   await page.getByRole("heading", { name: "Supplier invoices", exact: true }).waitFor();
-  return { username, password };
+  return { username, password, company: invite ? null : `Workspace ${suffix}` };
 }
 
 async function signIn(page, username, password) {
@@ -118,6 +119,35 @@ async function signIn(page, username, password) {
   await page.getByLabel("Username:", { exact: true }).fill(username);
   await page.getByLabel("Password:", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
+}
+
+async function openManagedCompany(page, name) {
+  await page.getByPlaceholder("Company or member").fill(name);
+  await page.getByRole("button", { name: "Filter", exact: true }).click();
+  await page.getByRole("link", { name, exact: true }).click();
+}
+
+async function assertSortCycle(page, label, column, filters = {}) {
+  const header = page.getByRole("columnheader", { name: label, exact: true });
+  const sortLink = header.getByRole("link");
+  for (const [title, direction, sort] of [
+    ["Sort ascending", "ascending", column],
+    ["Sort descending", "descending", "-" + column],
+    ["Reset sorting", null, null],
+  ]) {
+    assert.equal(await sortLink.getAttribute("title"), title);
+    await sortLink.click();
+    const params = new URL(page.url()).searchParams;
+    assert.equal(await header.getAttribute("aria-sort"), direction);
+    assert.equal(await page.locator("th[aria-sort]").count(), direction ? 1 : 0);
+    assert.equal(params.get("sort"), sort);
+    for (const [field, value] of Object.entries(filters)) {
+      assert.equal(params.get(field), value);
+    }
+    for (const pageParam of ["page", "batches", "exports"]) {
+      assert.equal(params.has(pageParam), false);
+    }
+  }
 }
 
 async function upload(page, files) {
@@ -221,9 +251,58 @@ browserTest("register, sign in, upload XML/PDF/XLSX, and reload the same workboo
   assert.match(workbook.name, /^invoice-batch-.+\.xlsx$/);
   assert.equal(workbook.bytes.subarray(0, 2).toString("ascii"), "PK");
   await page.getByRole("link", { name: "History", exact: true }).click();
+  await page.getByRole("link", { name: /^Excel exports/ }).click();
   const archived = await download(page, page.getByRole("link", { name: "Download Excel", exact: true }));
   assert.deepEqual(archived.bytes, workbook.bytes);
   await captureEvidence(page, "02-excel-download-history");
+});
+
+browserTest("upload 20 XML invoices and page through six documents at a time", { timeout: 45000 }, async (t) => {
+  const page = await openPage(t);
+  await register(page, "performance");
+  const files = performanceInvoices();
+  assert.equal(files.length, 20);
+  const started = performance.now();
+  await upload(page, files);
+  console.log(`20 XML invoices uploaded and results opened in ${Math.round(performance.now() - started)} ms`);
+  const results = page.getByRole("region", { name: "File results", exact: true });
+  assert.equal(await results.getByText("Included in Excel", { exact: true }).count(), 20);
+  await page.getByRole("button", { name: "Download Excel", exact: true }).waitFor();
+  await captureEvidence(page, "70-upload-20-xml-results");
+
+  await page.getByRole("link", { name: "Overview", exact: true }).click();
+  const table = page.getByRole("region", { name: "Documents", exact: true });
+  const rows = table.locator("tbody tr");
+  const pager = table.getByRole("navigation", { name: "Pages", exact: true });
+  const next = pager.getByRole("link", { name: "Next", exact: true });
+  const previous = pager.getByRole("link", { name: "Previous", exact: true });
+  assert.equal(await previous.count(), 0);
+  const seen = [];
+  for (const [index, expected] of [6, 6, 6, 2].entries()) {
+    await pager.getByText(`Page ${index + 1} of 4`, { exact: true }).waitFor();
+    assert.equal(await rows.count(), expected);
+    seen.push(...await rows.locator("a.file-link").allTextContents());
+    if (index === 1) await captureEvidence(page, "71-documents-page-2");
+    if (index < 3) await next.click();
+  }
+  assert.deepEqual(seen.toSorted(), files.map((file) => file.name).toSorted());
+  assert.equal(await next.count(), 0);
+  await previous.click();
+  await pager.getByText("Page 3 of 4", { exact: true }).waitFor();
+
+  await page.getByRole("link", { name: "Documents", exact: true }).click();
+  const invoiceFiles = page.getByRole("region", { name: "Invoice files", exact: true });
+  await invoiceFiles.getByLabel("Invoice date to", { exact: true }).fill("2026-11-08");
+  await invoiceFiles.getByRole("button", { name: "Filter", exact: true }).click();
+  await invoiceFiles.getByText("Page 1 of 2", { exact: true }).waitFor();
+  assert.equal(await invoiceFiles.locator("tbody tr").count(), 6);
+  await invoiceFiles.getByRole("link", { name: "Next", exact: true }).click();
+  await invoiceFiles.getByText("Page 2 of 2", { exact: true }).waitFor();
+  assert.equal(await invoiceFiles.getByLabel("Invoice date to", { exact: true }).inputValue(), "2026-11-08");
+  assert.equal(await invoiceFiles.locator("tbody tr").count(), 2);
+  assert.equal(new URL(page.url()).hash, "#document-title");
+  await invoiceFiles.getByRole("link", { name: "Clear filters", exact: true }).click();
+  await invoiceFiles.getByText("Page 1 of 4", { exact: true }).waitFor();
 });
 
 browserTest("show duplicate and invalid files, and require confirmation for a partial download", { timeout: 30000 }, async (t) => {
@@ -255,6 +334,43 @@ browserTest("show duplicate and invalid files, and require confirmation for a pa
   await captureEvidence(page, "14-duplicate-invoice-review");
 });
 
+browserTest("show six history records at a time and preserve filters between pages and tabs", { timeout: 45000 }, async (t) => {
+  const page = await openPage(t);
+  await register(page, "history");
+  for (let index = 0; index < 7; index += 1) {
+    await upload(page, [sampleXml]);
+  }
+  for (let index = 0; index < 7; index += 1) {
+    await download(page, page.getByRole("button", { name: "Download Excel", exact: true }));
+  }
+  await page.context().addCookies([{ name: "smartledger_theme", value: "dark", url: baseUrl }]);
+  await page.getByRole("link", { name: "History", exact: true }).click();
+  await page.getByRole("searchbox", { name: /Search history/ }).fill("example-invoice.xml");
+  await page.getByRole("button", { name: "Filter", exact: true }).click();
+  const sections = page.getByRole("navigation", { name: "History sections" });
+  const batches = page.getByRole("region", { name: "Uploaded batches", exact: true });
+  const exports = page.getByRole("region", { name: "Excel exports", exact: true });
+  const pages = page.getByRole("navigation", { name: "History pages" });
+  assert.equal(await batches.locator("tbody tr").count(), 6);
+  assert.equal(await exports.count(), 0);
+  await captureEvidence(page, "55-history-batches-dark");
+  await pages.getByRole("link", { name: "2", exact: true }).click();
+  await page.getByText("Showing 7–7 of 7", { exact: true }).waitFor();
+  assert.equal(await batches.locator("tbody tr").count(), 1);
+  await assertSortCycle(page, "Uploaded", "date", { section: "batches", q: "example-invoice.xml" });
+  assert.equal(await batches.locator("tbody tr").count(), 6);
+  await sections.getByRole("link", { name: /^Excel exports/ }).click();
+  assert.equal(await page.getByRole("searchbox", { name: /Search history/ }).inputValue(), "example-invoice.xml");
+  assert.equal(await exports.locator("tbody tr").count(), 6);
+  assert.equal(await batches.count(), 0);
+  await captureEvidence(page, "56-history-exports-dark");
+  await pages.getByRole("link", { name: "Next", exact: true }).click();
+  await page.getByText("Showing 7–7 of 7", { exact: true }).waitFor();
+  assert.equal(await exports.locator("tbody tr").count(), 1);
+  await assertSortCycle(page, "Invoices", "invoices", { section: "exports", q: "example-invoice.xml" });
+  assert.equal(await exports.locator("tbody tr").count(), 6);
+});
+
 browserTest("filter stored invoices, apply calculation settings, and reconcile a different register", { timeout: 35000 }, async (t) => {
   const page = await openPage(t);
   await register(page, "reconcile");
@@ -282,6 +398,9 @@ browserTest("filter stored invoices, apply calculation settings, and reconcile a
   await page.locator("summary").filter({ hasText: "How reconciliation works" }).click();
   await page.getByLabel(/Invoice date from/).fill("2026-11-01");
   await page.getByLabel(/Invoice date to/).fill("2026-11-30");
+  await page.getByRole("button", { name: "Preview SmartLedger invoices", exact: true }).click();
+  await page.getByRole("region", { name: /1 invoice selected/ }).getByRole("link", { name: "example-invoice.xml" }).waitFor();
+  await captureEvidence(page, "54-reconcile-smartledger-source");
   await page.getByText("No workbook selected", { exact: true }).waitFor();
   const [chooser] = await Promise.all([
     page.waitForEvent("filechooser"), page.getByLabel("External purchase register").click(),
@@ -291,18 +410,86 @@ browserTest("filter stored invoices, apply calculation settings, and reconcile a
   await captureEvidence(page, "15-reconcile-workbook-picker");
   await page.getByRole("button", { name: "Compare registers", exact: true }).click();
   const results = page.getByRole("region", { name: "Reconciliation results", exact: true });
-  await results.getByText("Missing from workspace invoices", { exact: true }).waitFor();
+  await results.getByRole("cell", { name: /^Missing from workspace invoices/ }).waitFor();
   await results.getByText("Missing from workbook", { exact: true }).waitFor();
+  await results.getByText("No shared invoice identifiers in the two sources.", { exact: true }).waitFor();
+  assert.equal(await results.getByRole("button", { name: /^Matched/ }).count(), 0);
   await results.getByText("example-invoice.xlsx", { exact: true }).waitFor();
   await results.getByText("Worksheet Invoices", { exact: true }).waitFor();
   await results.getByText("2026-11-01 – 2026-11-30", { exact: true }).waitFor();
   await captureEvidence(page, "53-reconcile-compared-sources");
   await captureEvidence(page, "04-reconciliation-exceptions");
 
+  await results.getByRole("link", { name: "New comparison", exact: true }).click();
+  await page.getByLabel("External purchase register").setInputFiles(path.join(testData, "matching-register.xlsx"));
+  await page.getByRole("button", { name: "Compare registers", exact: true }).click();
+  await results.getByRole("heading", { name: "Reconciliation results", exact: true }).waitFor();
+  const savedResult = new URL(page.url()).pathname;
+  const matches = page.locator("#matched-invoices");
+  const toggle = results.getByRole("button", { name: /^Matched/ });
+  assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+  assert.equal(await matches.isHidden(), true);
+  await captureEvidence(page, "57-reconcile-matches-collapsed");
+  await toggle.press("Enter");
+  await matches.getByRole("heading", { name: /Invoice 0000123/ }).waitFor();
+  assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+  for (const [field, value] of [["Invoice date", "2026-11-25"], ["Currency", "VND"], ["Total", "110,000"]]) {
+    const values = matches.getByRole("row", { name: new RegExp("^" + field) }).getByRole("cell");
+    assert.deepEqual(await values.allTextContents(), [value, value]);
+  }
+  await matches.getByText("Row 2", { exact: true }).waitFor();
+  await captureEvidence(page, "58-reconcile-compared-values");
+  const desktop = page.viewportSize();
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+  await captureEvidence(page, "59-reconcile-compared-values-mobile");
+  await page.setViewportSize(desktop);
+  await toggle.click();
+  assert.equal(await matches.isHidden(), true);
+
+  await page.getByRole("link", { name: "Overview", exact: true }).click();
+  await page.getByRole("link", { name: "Reconcile", exact: true }).click();
+  await page.getByRole("link", { name: "Reconciliation history", exact: true }).click();
+  const savedRow = page.getByRole("row", { name: /matching-register\.xlsx/ });
+  await savedRow.waitFor();
+  await captureEvidence(page, "60-reconciliation-history");
+  await savedRow.getByRole("link", { name: "View results", exact: true }).click();
+  assert.equal(new URL(page.url()).pathname, savedResult);
+  await toggle.click();
+  await matches.getByRole("heading", { name: /Invoice 0000123/ }).waitFor();
+
+  await results.getByRole("link", { name: "New comparison", exact: true }).click();
+  await page.getByLabel("External purchase register").setInputFiles(path.join(testData, "different-register.xlsx"));
+  await page.getByRole("button", { name: "Compare registers", exact: true }).click();
+  await results.getByRole("cell", { name: /^Currency differs/ }).waitFor();
+  await results.locator(".reconcile-excel-alert").getByText("Currency · SmartLedger VND", { exact: true }).waitFor();
+  const difference = results.locator(".reconcile-difference");
+  assert.equal(await difference.isHidden(), true);
+  assert.equal(await results.getByText("Export date", { exact: true }).isVisible(), false);
+  assert.doesNotMatch(await results.getByRole("row", { name: /Currency differs/ }).innerText(), /row 2/i);
+  await results.getByRole("button", { name: "View details", exact: true }).click();
+  const currency = difference.locator(".field-differs").filter({ hasText: "Currency · F2" });
+  await currency.getByText("SmartLedger · VND", { exact: true }).waitFor();
+  await currency.getByText("Company Excel · USD", { exact: true }).waitFor();
+  await difference.getByText(/Row 2/).waitFor();
+  await difference.getByText(/D2\s+Export date/).waitFor();
+  await difference.getByText("2026-01-01", { exact: true }).waitFor();
+  await difference.getByText(/H2\s+Total Agency/).waitFor();
+  await difference.getByText("250", { exact: true }).waitFor();
+  await captureEvidence(page, "65-unmapped-columns-in-invoice-details");
+  await results.getByRole("link", { name: "Reconciliation history", exact: true }).click();
+  await page.getByRole("searchbox", { name: /Search history/ }).fill("dif");
+  await page.waitForURL(/q=dif$/);
+  assert.equal(await page.getByRole("row", { name: /matching-register\.xlsx/ }).count(), 0);
+  await page.getByRole("row", { name: /different-register\.xlsx/ }).waitFor();
+  await assertSortCycle(page, "Compared on", "date", { q: "dif" });
+  await captureEvidence(page, "64-reconciliation-history-filter");
+
   await page.getByRole("link", { name: "History", exact: true }).click();
   await page.getByRole("searchbox", { name: /Search history/ }).fill("not-a-match");
-  await page.getByRole("button", { name: "Filter", exact: true }).click();
   await page.getByText("No batches match these filters.", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Clear search", exact: true }).click();
+  await page.getByRole("link", { name: "View results", exact: true }).waitFor();
   await page.getByRole("searchbox", { name: /Search history/ }).fill("example-invoice.xml");
   await page.getByLabel(/Batch status/).selectOption("processed");
   await page.getByRole("button", { name: "Filter", exact: true }).click();
@@ -318,6 +505,7 @@ browserTest("enforce invitations, viewer permissions, and separation between wor
   await upload(owner, [sampleXml]);
   const ownerBatch = new URL(owner.url()).pathname;
   await owner.getByRole("link", { name: "People", exact: true }).click();
+  await assertSortCycle(owner, "Username", "username");
   await owner.getByLabel("Role:", { exact: true }).selectOption("viewer");
   await owner.getByRole("button", { name: "Generate invitation", exact: true }).click();
   const code = await owner.getByRole("status").locator("code").textContent();
@@ -360,6 +548,9 @@ browserTest("keep the main controls usable at a 390-pixel mobile viewport", { ti
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
   await captureEvidence(page, "11-accounting-suppliers-mobile");
   await page.getByRole("link", { name: "Reconcile", exact: true }).click();
+  await page.getByLabel(/Invoice date from/).fill("2026-11-25");
+  await page.getByLabel(/Invoice date to/).fill("2026-11-25");
+  await page.getByRole("button", { name: "Preview SmartLedger invoices", exact: true }).click();
   await page.getByText("Choose Excel file", { exact: true }).waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
 
@@ -529,18 +720,22 @@ browserTest("system owner grants and revokes admin while admin locks and unlocks
   await participant.getByRole("heading", { name: "Supplier invoices", exact: true }).waitFor();
   await signIn(founder, "evidence-system-owner", testPassword);
   await founder.getByRole("heading", { name: "User administration", exact: true }).waitFor();
-  await founder.getByPlaceholder("Username or email").fill(colleague.username);
-  await founder.getByRole("button", { name: "Filter", exact: true }).click();
+  await assertSortCycle(founder, "Company owner", "owner");
+  await captureEvidence(founder, "66-company-owner-sort-reset");
+  await openManagedCompany(founder, colleague.company);
+  await assertSortCycle(founder, "Username", "username");
   assert.equal(await founder.getByRole("link", { name: "evidence-standard-user", exact: true }).count(), 0);
   await founder.getByRole("link", { name: colleague.username, exact: true }).click();
   await founder.getByRole("button", { name: "Grant admin access", exact: true }).click();
   await founder.getByRole("button", { name: "Revoke admin access", exact: true }).waitFor();
   await founder.getByRole("link", { name: "User administration", exact: true }).first().click();
+  await openManagedCompany(founder, colleague.company);
   await founder.getByRole("row").filter({ hasText: colleague.username }).getByText("System admin", { exact: true }).waitFor();
   await captureEvidence(founder, "17-system-user-administration");
 
   await admin.reload();
   await admin.getByRole("link", { name: "User administration", exact: true }).click();
+  await openManagedCompany(admin, "Example Logistics");
   await admin.getByRole("link", { name: "evidence-standard-user", exact: true }).click();
   assert.equal(await admin.getByRole("button", { name: "Grant admin access", exact: true }).count(), 0);
   await admin.getByLabel("Reason", { exact: true }).fill("   ");
@@ -572,7 +767,13 @@ browserTest("system owner grants and revokes admin while admin locks and unlocks
   for (const activity of ["Granted admin", "Revoked admin", "Locked account", "Unlocked account"]) {
     await founder.getByRole("cell", { name: activity, exact: true }).waitFor();
   }
-  await captureEvidence(founder, "19-system-audit-log");
+  await founder.getByRole("searchbox", { name: "User", exact: true }).fill("evidence-system-owner");
+  await founder.getByRole("button", { name: "Filter", exact: true }).click();
+  await assertSortCycle(founder, "Date", "date", { user: "evidence-system-owner" });
+  await founder.getByRole("columnheader", { name: "Date", exact: true }).getByRole("link").click();
+  await assertSortCycle(founder, "User", "user", { user: "evidence-system-owner" });
+  assert.equal(await founder.getByRole("searchbox", { name: "User", exact: true }).inputValue(), "evidence-system-owner");
+  await captureEvidence(founder, "67-audit-sort-reset");
 });
 
 browserTest("show account roles on desktop and mobile and validate profile and password errors", { timeout: 45000 }, async (t) => {
@@ -673,16 +874,12 @@ browserTest("lock one company member, archive the workspace, and restore access 
   const member = await register(colleague, "archive-processor", code);
 
   await signIn(founder, "evidence-system-owner", "Synthetic-browser-test-only-2026");
-  const founderRow = founder.getByRole("row").filter({ hasText: "evidence-system-owner" });
-  await founderRow.getByRole("link", { name: "Example Logistics", exact: true }).click();
+  await openManagedCompany(founder, "Example Logistics");
   await founder.getByText("You cannot archive a company you belong to.", { exact: true }).waitFor();
   assert.equal(await founder.getByRole("button", { name: "Archive company", exact: true }).count(), 0);
   await captureEvidence(founder, "35-own-workspace-archive-protection");
   await founder.getByRole("link", { name: "User administration", exact: true }).first().click();
-  await founder.getByPlaceholder("Username or email").fill(owner.username);
-  await founder.getByRole("button", { name: "Filter", exact: true }).click();
-  await founder.getByRole("link", { name: owner.username, exact: true }).click();
-  await founder.getByRole("link", { name: "Manage company", exact: true }).click();
+  await openManagedCompany(founder, owner.company);
   const company = new URL(founder.url()).pathname;
   await founder.getByRole("link", { name: member.username, exact: true }).click();
   await founder.getByLabel("Reason").fill("Individual access review");
@@ -699,6 +896,19 @@ browserTest("lock one company member, archive the workspace, and restore access 
   await founder.getByText("Company archived.", { exact: true }).waitFor();
   await founder.getByRole("row").filter({ hasText: owner.username }).getByText("Locked by company archive", { exact: true }).waitFor();
   await captureEvidence(founder, "32-company-archived");
+  for (const account of [owner, member]) {
+    await founder.goto(company);
+    await founder.getByRole("link", { name: account.username, exact: true }).click();
+    await founder.getByText("Restore this company before changing the account status.", { exact: true }).waitFor();
+    assert.equal(await founder.getByRole("button", { name: /^(Lock|Unlock) account$/ }).count(), 0);
+    assert.equal(await founder.getByLabel("Reason", { exact: true }).count(), 0);
+    if (account === owner) {
+      await founder.getByText("Locked by company archive", { exact: true }).waitFor();
+      await captureEvidence(founder, "68-archived-account-status-controls");
+    }
+    await founder.getByRole("link", { name: "Manage company", exact: true }).click();
+    assert.equal(new URL(founder.url()).pathname, company);
+  }
   await companyOwner.goto(batch);
   await companyOwner.getByRole("heading", { name: "Sign in", exact: true }).waitFor();
   await signIn(companyOwner, owner.username, owner.password);
@@ -710,6 +920,12 @@ browserTest("lock one company member, archive the workspace, and restore access 
   await founder.getByText("Company restored.", { exact: true }).waitFor();
   const memberRow = founder.getByRole("row").filter({ hasText: member.username });
   await memberRow.getByText("Locked", { exact: true }).waitFor();
+  await memberRow.getByRole("link", { name: member.username, exact: true }).click();
+  await founder.getByRole("button", { name: "Unlock account", exact: true }).waitFor();
+  await founder.getByLabel("Reason").fill("Access approved");
+  await founder.getByRole("button", { name: "Unlock account", exact: true }).click();
+  await founder.getByRole("button", { name: "Lock account", exact: true }).waitFor();
+  await captureEvidence(founder, "69-restored-company-account-controls");
   await signIn(companyOwner, owner.username, owner.password);
   assert.equal((await companyOwner.goto(batch)).status(), 200);
   await companyOwner.getByRole("link", { name: "example-invoice.xml", exact: true }).waitFor();
@@ -717,6 +933,23 @@ browserTest("lock one company member, archive the workspace, and restore access 
   await founder.getByRole("cell", { name: "Archived company", exact: true }).waitFor();
   await founder.getByRole("cell", { name: "Restored company", exact: true }).waitFor();
   await captureEvidence(founder, "34-company-archive-audit");
+
+  await founder.goto(company);
+  await founder.getByLabel("Reason").fill("End of synthetic workspace");
+  await founder.getByRole("checkbox", { name: "I confirm all members will lose access to this workspace." }).check();
+  await founder.getByRole("button", { name: "Archive company", exact: true }).click();
+  await founder.getByRole("link", { name: "Review company removal", exact: true }).click();
+  assert.equal(await founder.getByRole("button", { name: "Remove company permanently" }).count(), 0);
+  await captureEvidence(founder, "61-company-removal-backup");
+  await founder.getByRole("checkbox", { name: "I confirm that I have backed up the company data." }).check();
+  await founder.getByRole("button", { name: "Continue", exact: true }).click();
+  await founder.getByLabel("Type the company name to confirm").fill(owner.company);
+  await captureEvidence(founder, "62-company-removal-confirmation");
+  await founder.getByRole("button", { name: "Remove company permanently", exact: true }).click();
+  await founder.getByText("Company removed permanently.", { exact: true }).waitFor();
+  await founder.getByRole("link", { name: /^Unassigned accounts/ }).click();
+  await assertSortCycle(founder, "Username", "username", { company: "unassigned" });
+  assert.equal((await founder.goto(company)).status(), 404);
 });
 
 browserTest("confirm or cancel cleanup of a mistaken upload, batch, and saved workbook", { timeout: 45000 }, async (t) => {
@@ -774,6 +1007,7 @@ browserTest("confirm or cancel cleanup of a mistaken upload, batch, and saved wo
   await page.getByRole("button", { name: "Delete batch", exact: true }).click();
   await page.getByText("Batch deleted.", { exact: true }).waitFor();
   await page.getByText("No batches yet.", { exact: true }).waitFor();
+  await page.getByRole("link", { name: /^Excel exports/ }).click();
   const retained = await download(page, page.getByRole("link", { name: "Download Excel", exact: true }));
   assert.deepEqual(retained.bytes, saved.bytes);
 

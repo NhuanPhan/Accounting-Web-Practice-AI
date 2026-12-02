@@ -123,6 +123,8 @@ class ReportingTests(RegisterTestCase):
         response = self.client.post(reverse("batch-export", args=[batch.pk]))
         workbook = load_workbook(BytesIO(b"".join(response.streaming_content)))
         self.assertEqual(workbook["Invoices"]["L2"].value, 330000)
+        self.assertEqual(workbook["Purchase costs"]["G1"].value, "Chi phí mua sau phân bổ")
+        self.assertEqual(workbook["Cost allocations"]["F2"].value, "Theo thành tiền dòng hàng")
         self.assertEqual(list(workbook["Purchase costs"].values)[1], ("CT-01", "Vận chuyển", "VND", 1, 300000, 100001, 400001))
         self.assertEqual([row[8:11] for row in list(workbook["Cost allocations"].values)[1:]], [
             (100000, 33334, 133334), (200000, 66667, 266667),

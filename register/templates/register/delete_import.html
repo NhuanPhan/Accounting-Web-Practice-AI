@@ -39,7 +39,7 @@
     {{ form.confirm.errors }}
     <div class="actions">
       <button class="button danger" type="submit">{{ title }}</button>
-      <a class="button outline" href="{% url return_view %}">{% translate "Cancel" %}</a>
+      <a class="button outline" href="{{ return_url }}">{% translate "Cancel" %}</a>
     </div>
   </form>
 </section>

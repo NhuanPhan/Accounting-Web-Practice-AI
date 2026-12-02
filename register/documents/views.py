@@ -23,6 +23,8 @@ from .ingestion import EXPORTABLE_STATUSES, ingest, matching_documents
 from .invoice import HEADER_LABELS, LINE_LABELS, MAX_BATCH_FILES, MAX_FILE_BYTES, batch_validation, invoice_warnings
 from .review import save_purchase_cost, save_review
 
+DOCUMENT_PAGE_SIZE = 6
+
 
 @login_required
 @require_GET
@@ -45,10 +47,8 @@ def dashboard(request, documents_only=False):
             documents = documents.filter(invoice_date__lte=date.fromisoformat(date_to))
     except ValueError:
         messages.error(request, gettext("Enter filter dates in YYYY-MM-DD format."))
-    filters = request.GET.copy()
-    filters.pop("page", None)
     return render(request, "register/dashboard.html", {
-        "company": company, "page": Paginator(documents, 20).get_page(request.GET.get("page")),
+        "company": company, "page": Paginator(documents, DOCUMENT_PAGE_SIZE).get_page(request.GET.get("page")),
         "query": query, "status": status, "statuses": Document.Status.choices,
         "approved_count": counts.get(Document.Status.APPROVED, 0),
         "review_count": counts.get(Document.Status.REVIEW, 0),
@@ -57,7 +57,8 @@ def dashboard(request, documents_only=False):
         "recent_batches": UploadBatch.objects.filter(company=company).annotate(file_count=Count("items"))
         .order_by("-created_at", "id")[:4],
         "documents_only": documents_only,
-        "date_from": date_from, "date_to": date_to, "filters": filters.urlencode(),
+        "date_from": date_from, "date_to": date_to,
+        "has_filters": bool(query or status or date_from or date_to),
     })
 
 

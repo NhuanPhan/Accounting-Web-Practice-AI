@@ -40,8 +40,12 @@
 {% if can_change_status %}
 <section class="card review-card">
   <h2>{% translate "Account status" %}</h2>
-  {% if sole_owner %}
+  {% if membership.company.archived_at or sole_owner %}
+  {% if membership.company.archived_at %}
+  <p>{% translate "Restore this company before changing the account status." %}</p>
+  {% else %}
   <p>{% translate "Transfer company ownership before locking its last active owner." %}</p>
+  {% endif %}
   {% if can_manage_company %}
   <div class="actions"><a class="button outline" href="{% url 'platform-company' membership.company_id %}">{% translate "Manage company" %}</a></div>
   {% endif %}

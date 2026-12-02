@@ -70,13 +70,16 @@ def change_status(actor_id, target_id, active, reason):
     require_platform_role(actor)
     if not can_manage_status(actor, target):
         raise PermissionDenied(gettext("You cannot lock or unlock this account."))
+    membership = getattr(target, "membership", None)
+    if membership:
+        company = Company.objects.select_for_update().get(pk=membership.company_id)
+        if company.archived_at:
+            raise AccountChangeError(gettext_noop("Restore this company before changing the account status."))
     if target.is_active == active:
         return
-    membership = getattr(target, "membership", None)
-    if not active and membership and membership.role == Membership.Role.OWNER:
-        company = Company.objects.select_for_update().get(pk=membership.company_id)
-        if not company.archived_at and not has_other_active_owner(membership):
-            raise AccountChangeError(gettext_noop("Transfer company ownership before locking its last active owner."))
+    if (not active and membership and membership.role == Membership.Role.OWNER
+            and not has_other_active_owner(membership)):
+        raise AccountChangeError(gettext_noop("Transfer company ownership before locking its last active owner."))
     target.is_active = active
     target.save(update_fields=["is_active"])
     if not active:
@@ -116,10 +119,8 @@ def change_company_status(actor_id, company_id, *, archive, reason):
         raise PermissionDenied(gettext("You cannot archive a company you belong to."))
     if bool(company.archived_at) == archive:
         return
-    if not archive and not Membership.objects.filter(
-        company=company, role=Membership.Role.OWNER, user__is_active=True,
-    ).exists():
-        raise AccountChangeError(gettext_noop("Unlock or appoint a company owner before restoring this workspace."))
+    if not archive and not Membership.objects.filter(company=company, role=Membership.Role.OWNER).exists():
+        raise AccountChangeError(gettext_noop("Assign a company owner before restoring this workspace."))
 
     company.archived_at = timezone.now() if archive else None
     company.save(update_fields=["archived_at"])

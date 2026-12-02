@@ -2,7 +2,7 @@
 {% load i18n %}
 {% block title %}{{ target_company.name }}{% endblock %}
 {% block content %}
-<a class="back" href="{% url 'platform-users' %}?company={{ target_company.pk }}">← {% translate "User administration" %}</a>
+<a class="back" href="{% url 'platform-users' %}">← {% translate "User administration" %}</a>
 <div class="page-heading">
   <h1>{{ target_company.name }}</h1>
   {% if target_company.archived_at %}
@@ -11,29 +11,37 @@
   <span class="status ready">{% translate "Active" %}</span>
   {% endif %}
 </div>
+<div class="metrics">
+  <div><span>{% translate "Members" %}</span><strong>{{ member_count }}</strong></div>
+  <div><span>{% translate "Active accounts" %}</span><strong>{{ active_count }}</strong></div>
+  <div><span>{% translate "Locked accounts" %}</span><strong>{{ locked_count }}</strong></div>
+</div>
 <section class="card document-card company-members" aria-labelledby="members-heading">
   <h2 id="members-heading">{% translate "Company members" %}</h2>
+  {% url 'platform-company' target_company.pk as members_url %}
+  {% include 'register/administration/member_filters.html' with filter_url=members_url %}
+  <div id="member-filter-results" data-filter-region aria-live="polite">
   <div class="table-scroll">
     <table>
-      <thead><tr><th scope="col">{% translate "Username" %}</th><th scope="col">{% translate "Company role" %}</th>
-        <th scope="col">{% translate "System role" %}</th><th scope="col">{% translate "Account status" %}</th></tr></thead>
+      <thead><tr>
+        {% include 'register/sort_header.html' with column="username" label="Username" %}
+        {% include 'register/sort_header.html' with column="company_role" label="Company role" %}
+        {% include 'register/sort_header.html' with column="role" label="System role" %}
+        {% include 'register/sort_header.html' with column="status" label="Account status" %}
+      </tr></thead>
       <tbody>
-        {% for member in members %}<tr>
-          <th scope="row"><a class="file-link" href="{% url 'platform-user' member.user_id %}">{{ member.user.username }}</a></th>
-          <td>{% translate member.get_role_display %}</td>
-          <td>{% if member.user.platformaccess %}{{ member.user.platformaccess.get_role_display }}{% else %}{% translate "User" %}{% endif %}</td>
-          <td>{% include 'register/administration/account_status.html' with account=member.user archived_at=target_company.archived_at only %}</td>
-        </tr>{% empty %}<tr><td class="empty" colspan="4">{% translate "No company members." %}</td></tr>{% endfor %}
+        {% for account in page %}<tr>
+          <th scope="row"><a class="file-link" href="{% url 'platform-user' account.pk %}">{{ account.username }}</a>
+            {% if account.email %}<small>{{ account.email }}</small>{% endif %}</th>
+          <td>{% translate account.membership.get_role_display %}</td>
+          <td>{% if account.platformaccess %}{{ account.platformaccess.get_role_display }}{% else %}{% translate "User" %}{% endif %}</td>
+          <td>{% include 'register/administration/account_status.html' with account=account archived_at=target_company.archived_at only %}</td>
+        </tr>{% empty %}<tr><td class="empty" colspan="4">{% if query or role or status %}{% translate "No accounts match these filters." %}{% else %}{% translate "No company members." %}{% endif %}</td></tr>{% endfor %}
       </tbody>
     </table>
   </div>
-  {% if members.has_other_pages %}
-  <nav class="pagination" aria-label='{% translate "Account pages" %}'>
-    {% if members.has_previous %}<a href="?page={{ members.previous_page_number }}">{% translate "Previous" %}</a>{% endif %}
-    <span>{% blocktranslate with page_number=members.number pages=members.paginator.num_pages %}Page {{ page_number }} of {{ pages }}{% endblocktranslate %}</span>
-    {% if members.has_next %}<a href="?page={{ members.next_page_number }}">{% translate "Next" %}</a>{% endif %}
-  </nav>
-  {% endif %}
+  {% include 'register/pagination.html' with items=page %}
+  </div>
 </section>
 
 {% if can_change_company %}
@@ -59,6 +67,13 @@
     {% endif %}
   </form>
   {% endif %}
+</section>
+{% endif %}
+{% if can_change_company and target_company.archived_at and not own_company %}
+<section class="card review-card" aria-labelledby="company-removal-title">
+  <h2 id="company-removal-title">{% translate "Permanent removal" %}</h2>
+  <p>{% translate "Review this company's records and confirm before removing the workspace." %}</p>
+  <div class="actions"><a class="button danger" href="{% url 'platform-company-remove' target_company.pk %}">{% translate "Review company removal" %}</a></div>
 </section>
 {% endif %}
 {% endblock %}

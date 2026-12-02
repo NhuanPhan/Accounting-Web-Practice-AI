@@ -1,0 +1,40 @@
+{% extends 'register/base.html' %}
+{% load i18n %}
+{% block title %}{% translate "Remove company" %}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'platform-company' target_company.pk %}">← {{ target_company.name }}</a>
+<div class="page-heading"><div><h1>{% translate "Remove company" %}</h1><p>{{ target_company.name }}</p></div></div>
+<section class="card review-card">
+  <p>{% translate "Permanent removal deletes the workspace and all its accounting records and files. Standard member accounts are locked and detached from the workspace." %}</p>
+  <dl class="field-grid">
+    <div><dt>{% translate "Documents" %}</dt><dd>{{ inventory.documents }}</dd></div>
+    <div><dt>{% translate "Uploaded batches" %}</dt><dd>{{ inventory.batches }}</dd></div>
+    <div><dt>{% translate "Excel exports" %}</dt><dd>{{ inventory.exports }}</dd></div>
+    <div><dt>{% translate "Saved comparisons" %}</dt><dd>{{ inventory.comparisons }}</dd></div>
+  </dl>
+  {% if contains_data and not confirmation %}
+  <h2>{% translate "Confirm backup" %}</h2>
+  <p>{% translate "Save a backup of the company data before continuing." %}</p>
+  <form method="post" class="delete-form">
+    {% csrf_token %}
+    <input type="hidden" name="step" value="backup">
+    <label class="check-option"><input type="checkbox" name="backup" value="yes" required> {% translate "I confirm that I have backed up the company data." %}</label>
+    <div class="actions"><button class="button primary" type="submit">{% translate "Continue" %}</button>
+      <a class="button outline" href="{% url 'platform-company' target_company.pk %}">{% translate "Cancel" %}</a></div>
+  </form>
+  {% else %}
+  <h2>{% translate "Confirm permanent removal" %}</h2>
+  {% if contains_data %}<p>{% translate "Backup confirmed. Review the company name before removing it permanently." %}</p>
+  {% else %}<p>{% translate "This company has no accounting records. Confirm that you want to remove it." %}</p>{% endif %}
+  <form method="post" class="delete-form">
+    {% csrf_token %}
+    <input type="hidden" name="step" value="remove">
+    <input type="hidden" name="confirmation" value="{{ confirmation }}">
+    <label for="confirm-company-name">{% translate "Type the company name to confirm" %}</label>
+    <input id="confirm-company-name" name="company_name" type="text" maxlength="150" autocomplete="off" required>
+    <div class="actions"><button class="button danger" type="submit">{% translate "Remove company permanently" %}</button>
+      <a class="button outline" href="{% url 'platform-company' target_company.pk %}">{% translate "Cancel" %}</a></div>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

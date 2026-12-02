@@ -5,8 +5,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% translate "Overview" %}{% endblock %} · SmartLedger</title>
-  <link rel="stylesheet" href="{% static 'register/register.css' %}?v=17">
-  <script src="{% static 'register/record-actions.js' %}" defer></script>
+  <link rel="stylesheet" href="{% static 'register/register.css' %}?v=25">
+  <script src="{% static 'register/record-actions.js' %}?v=2" defer></script>
+  <script src="{% static 'register/filter-controls.js' %}" defer></script>
   {% block scripts %}{% endblock %}
 </head>
 <body class="{% if company or system_panel %}app-page{% else %}auth-page{% endif %}">
@@ -20,7 +21,7 @@
         <a href="{% url 'register' %}" {% if view == 'register' %}aria-current="page"{% endif %}><span class="nav-icon overview-icon" aria-hidden="true"></span>{% translate "Overview" %}</a>
         <a href="{% url 'documents' %}" {% if view == 'documents' or view == 'review' or view == 'batch-review' or view == 'batch' or view == 'batch-calculations' or view == 'delete-document' %}aria-current="page"{% endif %}><span class="nav-icon documents-icon" aria-hidden="true"></span>{% translate "Documents" %}</a>
         <a href="{% url 'history' %}" {% if view == 'history' or view == 'delete-batch' or view == 'delete-export' %}aria-current="page"{% endif %}><span class="nav-icon history-icon" aria-hidden="true"></span>{% translate "History" %}</a>
-        {% if request.user.membership.can_process %}<a href="{% url 'reconcile' %}" {% if view == 'reconcile' %}aria-current="page"{% endif %}><span class="nav-icon reconcile-icon" aria-hidden="true"></span>{% translate "Reconcile" %}</a>{% endif %}
+        {% if request.user.membership.can_process %}<a href="{% url 'reconcile' %}" {% if view == 'reconcile' or view == 'reconcile-result' or view == 'reconcile-history' %}aria-current="page"{% endif %}><span class="nav-icon reconcile-icon" aria-hidden="true"></span>{% translate "Reconcile" %}</a>{% endif %}
         <a href="{% url 'profile' %}" {% if view == 'profile' or view == 'change-password' %}aria-current="page"{% endif %}><span class="nav-icon settings-icon" aria-hidden="true"></span>{% translate "Settings" %}</a>
         <a href="{% url 'utilities' %}" {% if view == 'utilities' %}aria-current="page"{% endif %}><span class="nav-icon utilities-icon" aria-hidden="true"></span>{% translate "Utilities" %}</a>
         {% if request.user.membership.can_manage %}<a href="{% url 'people' %}" {% if view == 'people' %}aria-current="page"{% endif %}><span class="nav-icon people-icon" aria-hidden="true"></span>{% translate "People" %}</a>{% endif %}
@@ -28,7 +29,7 @@
         <a href="{% url 'register' %}"><span class="nav-icon overview-icon" aria-hidden="true"></span>{% translate "Workspace" %}</a>
         {% endif %}
         {% if request.user.platformaccess.role == 'owner' or request.user.platformaccess.role == 'admin' %}
-        <a href="{% url 'platform-users' %}" {% if view == 'platform-users' or view == 'platform-user' or view == 'platform-company' %}aria-current="page"{% endif %}><span class="nav-icon people-icon" aria-hidden="true"></span>{% translate "User administration" %}</a>
+        <a href="{% url 'platform-users' %}" {% if view == 'platform-users' or view == 'platform-user' or view == 'platform-company' or view == 'platform-company-remove' %}aria-current="page"{% endif %}><span class="nav-icon people-icon" aria-hidden="true"></span>{% translate "User administration" %}</a>
         {% if system_panel %}<a href="{% url 'platform-audit' %}" {% if view == 'platform-audit' %}aria-current="page"{% endif %}><span class="nav-icon history-icon" aria-hidden="true"></span>{% translate "Audit log" %}</a>{% endif %}
         {% endif %}
         {% endwith %}

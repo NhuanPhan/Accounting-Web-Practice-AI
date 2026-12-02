@@ -13,9 +13,10 @@ Kế toán nhận hóa đơn và sổ từ nhiều nguồn, nhập lại thông 
 | Người dùng | Công việc cần hoàn thành |
 |---|---|
 | Người dùng kế toán | Đăng nhập, tải lô hóa đơn, xem kết quả và sửa ngoại lệ khi cần. Tải Excel do hệ thống tổng hợp và truy ngược về chứng từ. |
-| Quản trị viên | Tạo tài khoản và gán công ty trong pilot. |
+| Chủ công ty | Mời thành viên vào workspace và phân quyền xử lý hoặc chỉ xem. |
+| Quản trị hệ thống | Quản lý tài khoản chuẩn theo quyền được cấp. Chủ hệ thống quản lý vai trò quản trị và vòng đời công ty. |
 
-Pilot có thể dùng một công ty và hai tài khoản do quản trị viên tạo. Mỗi người thử cùng một quy trình từ đăng nhập đến tải kết quả.
+Pilot có thể dùng một công ty và hai tài khoản qua lời mời. Mỗi người có quyền xử lý thử cùng một quy trình từ đăng nhập đến tải kết quả.
 
 ### Mô-đun và phụ thuộc
 
@@ -61,9 +62,22 @@ Pilot có thể dùng một công ty và hai tài khoản do quản trị viên 
 | **Must Have** | Đăng nhập, nhập XML đơn lẻ hoặc theo lô, giữ tệp gốc, tự động đọc và chuẩn hóa, kiểm tra trùng và giá trị thiếu. Hiển thị lỗi từng tệp, cho phép sửa khi cần, tự động tổng hợp và áp dụng phép tính đã xác nhận, xuất và tải một workbook cho lô. |
 | **Should Have** | Tìm theo kỳ hoặc nhà cung cấp. Đối chiếu với một tệp XLSX độc lập cho cùng kỳ, hiển thị thiếu mỗi bên, trùng, sai ngày, sai tiền tệ hoặc sai tổng. |
 | **Could Have** | Đính kèm PDF cùng hóa đơn, mở rộng nhóm tổng hợp hoặc lưu một cấu hình cột xuất. Chọn dựa trên thời gian tiết kiệm trong pilot. |
-| **Future Enhancements** | PDF nhiều bố cục, OCR, nhiều mẫu XLSX/CSV/XLS, VAT và quy tắc tính có phiên bản, báo cáo công trình hoặc chuyến xe, đăng ký công khai, mở rộng nhiều công ty, tích hợp hệ thống hóa đơn. |
+| **Future Enhancements** | PDF nhiều bố cục, OCR, nhập Excel nhiều hóa đơn hoặc CSV/XLS, bộ quy tắc VAT có phiên bản, mở rộng báo cáo công trình và chuyến xe, triển khai dùng chung và tích hợp hệ thống hóa đơn. |
 
-Các giới hạn hiện có là 20 XML mỗi lô, 2 MiB mỗi tệp, 150 dòng hàng mỗi XML và 1.000 dòng mỗi sổ đối chiếu. Đây là giới hạn thử nghiệm của prototype. Số lượng thực tế và độ trễ chấp nhận được sẽ được đo trong pilot.
+Các giới hạn hiện có là 20 tệp mỗi lô, 2 MiB mỗi tệp, 150 dòng hàng mỗi hóa đơn và 1.000 dòng dữ liệu mỗi sổ đối chiếu. Đầu vào đã hỗ trợ XML theo cấu trúc đã thử, Excel một hóa đơn theo mẫu và PDF có văn bản theo bố cục hỗ trợ. Số lượng thực tế và độ trễ chấp nhận được sẽ được đo trong pilot.
+
+### Yêu cầu bổ sung đã chốt
+
+| Phần | Hành vi cần nghiệm thu |
+|---|---|
+| Giao diện | English và Tiếng Việt, Light và Dark, hướng dẫn mở theo từng mục, trang đổi mật khẩu riêng. Recent uploads thu gọn và hiển thị bốn lô gần nhất. |
+| Danh sách và bộ lọc | Documents, lịch sử lô, lịch sử xuất, lịch sử đối chiếu, danh sách công ty và thành viên hiển thị tối đa sáu mục mỗi trang. Tìm theo một phần giá trị. Nút × xóa riêng từ khóa, Clear filters xóa toàn bộ bộ lọc. Ở cột có sắp xếp, ba lần bấm lần lượt là tăng dần, giảm dần và về thứ tự mặc định. |
+| Tính toán và Excel | Xem riêng tổng lô, nhà cung cấp, thuế suất, kiểm tra hóa đơn và chi phí mua. Nhập mã công trình hoặc chuyến, nhóm chi phí và chi phí bổ sung. Phân bổ theo giá trị hoặc số lượng. Tiêu đề cột Excel dùng tiếng Việt. |
+| Đối chiếu | Hiển thị rõ nguồn SmartLedger, tệp Excel, trang tính và khoảng ngày. So theo mã số thuế bên bán, ký hiệu và số hóa đơn. Mở chi tiết để xem trường khớp hoặc lệch, vị trí ô và giá trị cột Excel bổ sung. Cột bổ sung cần quy tắc riêng mới tham gia so sánh. Lưu kết quả để mở lại và có bộ lọc lịch sử. |
+| Xóa dữ liệu nhập sai | Chỉ người có quyền mới thấy thao tác xóa. Phải xác nhận trước khi xóa chứng từ, lô hoặc bản Excel. Khi xóa chứng từ cần liệt kê lô bị ảnh hưởng. Bản Excel đã lưu có thao tác xóa riêng. |
+| Vai trò và trạng thái | Đăng ký mới có vai trò User ở cấp hệ thống. Chỉ System Owner cấp hoặc thu hồi System Admin. System Owner và System Admin có quyền quản lý trạng thái tài khoản chuẩn trong công ty đang hoạt động. Công ty lưu trữ chặn truy cập của thành viên chuẩn và phải được khôi phục trước khi đổi trạng thái khóa từng tài khoản. |
+| Quản lý công ty | Danh sách hiển thị chủ công ty, tổng thành viên và trạng thái. Trang chi tiết có số tài khoản đang hoạt động hoặc bị khóa. System Owner chỉ xóa công ty ngoài workspace của mình sau khi công ty được lưu trữ. Nếu có dữ liệu, cần xác nhận đã sao lưu trước bước cuối nhập tên công ty. Audit log lưu thao tác và hỗ trợ lọc theo người thực hiện. |
+| Kiểm thử và bằng chứng | Có ca thành công, lỗi nhập liệu và từ chối do phân quyền. Kiểm tra lô 20 XML và phân trang không mất bộ lọc. Lần chạy kiểm thử trước khi phát hành lưu log và ảnh chụp màn hình để rà soát. |
 
 ### Tiêu chí nghiệm thu đề xuất
 

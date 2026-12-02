@@ -9,7 +9,10 @@ from django.urls import reverse
 from django.utils import timezone
 
 from ..administration.access import platform_role
-from ..models import Document, Export, Invitation, Membership, PlatformAccess, PlatformAuditEvent
+from ..models import (
+    Company, Document, Export, Invitation, Membership, PlatformAccess, PlatformAuditEvent,
+    ReconciliationRun, RemovedCompanyFile,
+)
 from ..workspace.views import hash_code
 from .base import RegisterTestCase
 from .fixtures import SAMPLE
@@ -79,7 +82,9 @@ class PlatformAdministrationTests(RegisterTestCase):
         document = batch.items.get().document
         founder = self.open_as(self.owner)
         url = reverse("platform-users")
+        self.assertContains(founder.get(url), self.company.name)
         self.assertContains(founder.get(url), self.user.username)
+        self.assertNotContains(founder.get(url), self.reviewer.username)
         filtered = founder.get(url, {"company": self.outsider.membership.company_id, "role": Role.USER})
         self.assertEqual(list(filtered.context["page"].object_list), [self.outsider])
         csrf_client = Client(enforce_csrf_checks=True)
@@ -90,7 +95,7 @@ class PlatformAdministrationTests(RegisterTestCase):
                             status_code=403)
 
         admin = self.open_as(self.outsider)
-        self.assertContains(admin.get(url), self.user.username)
+        self.assertContains(admin.get(url), self.company.name)
         for target in (self.owner, self.outsider):
             self.assertEqual(self.update(admin, target, "lock", reason="Forbidden action").status_code, 403)
         self.assertContains(self.update(admin, self.reviewer, "grant"), "Only the system owner can perform this action.",
@@ -106,6 +111,117 @@ class PlatformAdministrationTests(RegisterTestCase):
             (Action.REVOKE_ADMIN, self.owner.pk, Role.ADMIN, Role.USER),
             (Action.GRANT_ADMIN, self.owner.pk, Role.USER, Role.ADMIN),
         ])
+
+    def test_company_directory_members_and_audit_filters(self):
+        for index in range(6):
+            member = User.objects.create_user(username=f"team-member-{index}")
+            Membership.objects.create(user=member, company=self.company)
+        founder = self.open_as(self.owner)
+        companies = founder.get(reverse("platform-users"), {"q": "am-m"})
+        self.assertEqual(list(companies.context["page"]), [self.company])
+        self.assertNotContains(companies, "team-member-1")
+        members_url = reverse("platform-company", args=[self.company.pk])
+        members = founder.get(members_url)
+        self.assertEqual((members.context["member_count"], len(members.context["page"])), (8, 6))
+        filtered = founder.get(members_url, {"q": "m-m", "sort": "username_desc"})
+        self.assertEqual(filtered.context["page"][0].username, "team-member-5")
+        self.update(founder, self.reviewer, "grant")
+        audit = founder.get(reverse("platform-audit"), {"user": "found", "action": Action.GRANT_ADMIN})
+        self.assertEqual(list(audit.context["page"].object_list)[0].actor_id, self.owner.id)
+        self.assertContains(audit, 'sort=user')
+
+    def test_company_owner_column_and_audit_sorting(self):
+        company = Company.objects.create(name="Sorting example")
+        new_owner = User.objects.create_user(username="alpha-owner")
+        Membership.objects.create(company=company, user=new_owner, role=Membership.Role.OWNER)
+        Membership.objects.filter(user=self.reviewer).update(role=Membership.Role.OWNER)
+        founder = self.open_as(self.owner)
+        users_url = reverse("platform-users")
+        result = founder.get(users_url, {"sort": "owner"})
+        self.assertEqual([row.pk for row in result.context["page"]][:2], [company.pk, self.company.pk])
+        self.assertContains(result, reverse("platform-user", args=[new_owner.pk]))
+        self.assertContains(result, reverse("platform-user", args=[self.reviewer.pk]))
+        self.assertContains(result, 'aria-sort="ascending"')
+        reverse_result = founder.get(users_url, {"sort": "-owner"})
+        self.assertEqual([row.pk for row in reverse_result.context["page"]][:2], [self.company.pk, company.pk])
+        self.assertContains(reverse_result, f'href="{users_url}?"')
+        default_result = founder.get(users_url)
+        self.assertEqual(default_result.context["sort"], "")
+        self.assertEqual([item.name for item in default_result.context["page"]],
+                         sorted(item.name for item in default_result.context["page"]))
+        self.assertNotContains(default_result, "aria-sort=")
+
+        for actor_name in ("zulu", "alpha"):
+            PlatformAuditEvent.objects.create(actor_name=actor_name, target_name="Sorting check",
+                                              action=Action.LOCK)
+        audit_url = reverse("platform-audit")
+        params = {"q": "Sorting check"}
+        for sort, names in (("user", ["alpha", "zulu"]), ("-user", ["zulu", "alpha"]),
+                            ("date", ["zulu", "alpha"]), ("-date", ["alpha", "zulu"])):
+            with self.subTest(sort=sort):
+                result = founder.get(audit_url, {**params, "sort": sort})
+                self.assertEqual([event.actor_name for event in result.context["page"]], names)
+        page = founder.get(audit_url, {**params, "sort": "user", "page": 2})
+        self.assertContains(page, f'href="{audit_url}?q=Sorting+check&amp;sort=-user"')
+        descending = founder.get(audit_url, {**params, "sort": "-user", "page": 2})
+        self.assertContains(descending, f'href="{audit_url}?q=Sorting+check"')
+        for sort in ("", "not-a-column"):
+            restored = founder.get(audit_url, {**params, "sort": sort})
+            self.assertEqual(restored.context["sort"], "")
+            self.assertEqual([event.actor_name for event in restored.context["page"]], ["alpha", "zulu"])
+            self.assertNotContains(restored, "aria-sort=")
+
+    def test_only_owner_can_remove_archived_empty_company(self):
+        founder = self.open_as(self.owner)
+        company = Company.objects.create(name="Empty workspace")
+        url = reverse("platform-company-remove", args=[company.pk])
+        self.assertEqual(founder.get(url).status_code, 403)
+        Company.objects.filter(pk=company.pk).update(archived_at=timezone.now())
+        self.assertEqual(self.client.get(url).status_code, 403)
+        page = founder.get(url)
+        self.assertFalse(page.context["contains_data"])
+        confirmation = page.context["confirmation"]
+        self.assertContains(founder.post(url, {
+            "step": "remove", "confirmation": confirmation, "company_name": "Wrong company",
+        }), "Enter the exact company name")
+        self.assertTrue(Company.objects.filter(pk=company.pk).exists())
+        self.assertRedirects(founder.post(url, {
+            "step": "remove", "confirmation": confirmation, "company_name": company.name,
+        }), reverse("platform-users"))
+        self.assertFalse(Company.objects.filter(pk=company.pk).exists())
+
+    def test_removal_with_data_requires_backup_then_final_confirmation(self):
+        _, batch = self.upload_batch(("company-original.xml", SAMPLE))
+        self.client.post(reverse("batch-export", args=[batch.pk])).close()
+        self.compare((110000, "2026-11-25", "0000000001", "VND", "C26DEMO", "0000123"))
+        original = Document.objects.get().original
+        export_file = Export.objects.get().file
+        founder = self.open_as(self.owner)
+        self.assertEqual(founder.post(reverse("platform-company-update", args=[self.company.pk]), {
+            "action": "archive", "confirm": "on", "reason": "Closed test workspace",
+        }).status_code, 302)
+        url = reverse("platform-company-remove", args=[self.company.pk])
+        page = founder.get(url)
+        self.assertEqual(page.context["inventory"], {"documents": 1, "batches": 1, "exports": 1, "comparisons": 1})
+        self.assertNotContains(page, "Remove company permanently")
+        self.assertContains(founder.post(url, {"step": "remove", "company_name": self.company.name}),
+                            "The removal confirmation expired")
+        confirmed = founder.post(url, {"step": "backup", "backup": "yes"})
+        self.assertContains(confirmed, "Remove company permanently")
+        self.assertTrue(Company.objects.filter(pk=self.company.pk).exists())
+        response = founder.post(url, {"step": "remove", "company_name": self.company.name,
+                                      "confirmation": confirmed.context["confirmation"]})
+        self.assertRedirects(response, reverse("platform-users"))
+        self.assertFalse(Company.objects.filter(pk=self.company.pk).exists())
+        self.assertTrue(Company.objects.filter(pk=self.outsider.membership.company_id).exists())
+        self.assertFalse(ReconciliationRun.objects.exists())
+        self.assertFalse(original.storage.exists(original.name))
+        self.assertFalse(export_file.storage.exists(export_file.name))
+        self.assertFalse(RemovedCompanyFile.objects.exists())
+        self.reviewer.refresh_from_db()
+        self.assertFalse(self.reviewer.is_active)
+        self.assertFalse(Membership.objects.filter(user=self.reviewer).exists())
+        self.assertTrue(PlatformAuditEvent.objects.filter(action=Action.REMOVE_COMPANY, target_name=self.company.name).exists())
 
     def test_lock_keeps_old_session_revoked_after_unlock(self):
         founder = self.open_as(self.owner)
@@ -243,7 +359,7 @@ class PlatformAdministrationTests(RegisterTestCase):
             (Action.ARCHIVE_COMPANY, self.owner.pk, self.company.name, "Contract ended"),
         ])
 
-    def test_archive_requires_owner_confirmation_and_restore_requires_active_company_owner(self):
+    def test_archive_requires_owner_confirmation_and_restore_requires_assigned_company_owner(self):
         founder = self.open_as(self.owner)
         self.update(founder, self.outsider, "grant")
         admin = self.open_as(self.outsider)
@@ -267,15 +383,61 @@ class PlatformAdministrationTests(RegisterTestCase):
         founder.post(update, payload)
         founder.post(update, payload)
         self.assertEqual(PlatformAuditEvent.objects.filter(company=self.company, action=Action.ARCHIVE_COMPANY).count(), 1)
-        self.assertContains(founder.get(reverse("platform-user", args=[self.user.pk])), "Lock account")
-        self.update(founder, self.user, "lock", reason="Company closed")
-        self.user.refresh_from_db()
-        self.assertFalse(self.user.is_active)
+        Membership.objects.filter(user=self.user).update(role=Membership.Role.PROCESSOR)
         denied = founder.post(update, {"action": "restore", "reason": "Contract returned"}, follow=True)
-        self.assertContains(denied, "Unlock or appoint a company owner before restoring this workspace.")
+        self.assertContains(denied, "Assign a company owner before restoring this workspace.")
         self.company.refresh_from_db()
         self.assertIsNotNone(self.company.archived_at)
         self.assertFalse(PlatformAuditEvent.objects.filter(company=self.company, action=Action.RESTORE_COMPANY).exists())
+
+    def test_archived_company_blocks_individual_status_changes_for_owner_and_admin(self):
+        founder = self.open_as(self.owner)
+        self.update(founder, self.outsider, "grant")
+        admin = self.open_as(self.outsider)
+        self.update(founder, self.reviewer, "lock", reason="Individual access review")
+        update_company = reverse("platform-company-update", args=[self.company.pk])
+        founder.post(update_company, {"action": "archive", "reason": "Contract ended", "confirm": "on"})
+
+        notice = "Restore this company before changing the account status."
+        for client in [founder, admin]:
+            for account, active, status, action in [
+                (self.user, True, "Locked by company archive", "lock"),
+                (self.reviewer, False, "Locked", "unlock"),
+            ]:
+                with self.subTest(client=client, account=account.username, action=action):
+                    detail = reverse("platform-user", args=[account.pk])
+                    page = client.get(detail)
+                    self.assertContains(page, status)
+                    self.assertContains(page, notice)
+                    self.assertNotContains(page, 'id="id_status_reason"')
+                    self.assertNotContains(page, 'value="lock"')
+                    self.assertNotContains(page, 'value="unlock"')
+                    update = reverse("platform-user-update", args=[account.pk])
+                    response = client.post(update, {"action": action, "reason": "Status review"}, follow=True)
+                    self.assertRedirects(response, detail)
+                    self.assertContains(response, notice)
+                    account.refresh_from_db()
+                    self.assertEqual(account.is_active, active)
+        self.assertEqual(PlatformAuditEvent.objects.filter(action__in=[Action.LOCK, Action.UNLOCK]).count(), 1)
+
+    def test_restore_archived_company_with_individually_locked_owner_then_unlock(self):
+        # Older versions allowed the last company owner to be locked after the company was archived.
+        Company.objects.filter(pk=self.company.pk).update(archived_at=timezone.now())
+        User.objects.filter(pk=self.user.pk).update(is_active=False)
+        founder = self.open_as(self.owner)
+        detail = reverse("platform-user", args=[self.user.pk])
+        self.assertNotContains(founder.get(detail), 'value="unlock"')
+
+        update_company = reverse("platform-company-update", args=[self.company.pk])
+        response = founder.post(update_company, {"action": "restore", "reason": "Contract renewed"}, follow=True)
+        self.assertContains(response, "Company restored.")
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.is_active)
+        self.assertContains(founder.get(detail), 'value="unlock"')
+        self.assertRedirects(self.update(founder, self.user, "unlock", reason="Access approved"), detail)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.is_active)
+        self.assertTrue(PlatformAuditEvent.objects.filter(action=Action.UNLOCK, target=self.user).exists())
 
     def test_founder_cannot_archive_own_workspace_and_can_restore_it_if_already_archived(self):
         Membership.objects.create(user=self.owner, company=self.company, role=Membership.Role.VIEWER)

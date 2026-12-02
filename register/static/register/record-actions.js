@@ -13,21 +13,20 @@ function placeRecordMenu(menu) {
   menu.style.left = Math.max(inset, Math.min(anchor.right - width, horizontalLimit - width - inset)) + "px";
 }
 
-document.querySelectorAll(".record-menu").forEach((menu) => {
-  menu.addEventListener("toggle", (event) => {
-    if (event.newState === "open") {
-      placeRecordMenu(menu);
-      menu.querySelector("a").focus({ preventScroll: true });
-    }
-  });
-});
+document.addEventListener("toggle", (event) => {
+  const menu = event.target;
+  if (menu instanceof HTMLElement && menu.matches(".record-menu") && event.newState === "open") {
+    placeRecordMenu(menu);
+    menu.querySelector("a").focus({ preventScroll: true });
+  }
+}, true);
 
 function repositionOpenMenu() {
   const menu = document.querySelector(".record-menu:popover-open");
   if (menu) placeRecordMenu(menu);
 }
 
-if ("showPopover" in HTMLElement.prototype && document.querySelector(".record-menu")) {
+if ("showPopover" in HTMLElement.prototype) {
   window.addEventListener("resize", repositionOpenMenu);
   window.addEventListener("scroll", repositionOpenMenu, true);
 }

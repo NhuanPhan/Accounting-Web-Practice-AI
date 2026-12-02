@@ -28,7 +28,7 @@ On macOS or Linux, use `python manage.py test --settings=tests.settings`, then `
 .\run-tests.ps1 -Browser -BrowserChannel msedge -EvidenceDir .local-data/test-results/screenshots
 ```
 
-Playwright saves screenshots of the mixed batch and totals, Excel history, excluded files in a partial export, reconciliation exceptions, the viewer's batch page, and the mobile documents page. The test log prints each screenshot name after capture. Set `SMARTLEDGER_TEST_EVIDENCE_DIR` to enable capture when running Playwright directly.
+Playwright saves screenshots of the mixed batch, 20-invoice batch, Documents pagination, Excel history, reconciliation details, company controls, and desktop or mobile workflows. The log prints each screenshot name after capture. Set `SMARTLEDGER_TEST_EVIDENCE_DIR` to enable capture when running Playwright directly.
 
 ## Save deployment test evidence
 
@@ -48,14 +48,14 @@ In GitHub, open **Actions → Deployment evidence**, select a run, and download 
 |---|---|
 | Registration, login and profile | Registration and sign-in, Settings on desktop and mobile, profile updates, the dedicated password change screen and session continuity. Negative checks cover invalid email, wrong current password, mismatched passwords and expired invitations. |
 | System user administration | Browser grant, revoke, lock and unlock flow. Negative checks cover unauthorized access, missing lock reason, locked-account sign-in, granting a locked account admin access and invalid company ownership transfers. The deployment evidence includes screenshots of the visible errors. |
-| Company archiving | Owner-only archive and restore, self-archive protection, required reason and confirmation, lockout of standard accounts and old sessions, invitation rejection, retained originals and Excel exports, and audit history. Browser evidence covers locking one member and restoring the workspace. |
+| Company lifecycle | Owner-only archive, restore and permanent removal. Tests cover self-archive protection, required reason and confirmation, blocked member sign-in and lock/unlock actions while archived, restored account controls, backup confirmation for removal, and retained audit history. |
 | Workspace permissions | Owner inviting and changing roles, viewer restrictions, download of a workspace's saved file, cross-company access returning 404, CSRF on upload. |
-| Documents and imports | Browser upload of a mixed XML, PDF and XLSX batch, original file downloads, search and date/status filters, unsupported inputs, duplicates and partial-export confirmation. |
+| Documents and imports | Browser upload of a mixed XML, PDF and XLSX batch, original file downloads, search and date/status filters, unsupported inputs, duplicates and partial-export confirmation. A synthetic batch of 20 XML invoices and 1,460 line items verifies upload and the four document pages. The browser logs elapsed time for this run. |
 | Review and calculations | Corrections and stale revisions, validation warnings, decimal and identifier preservation, source totals by currency and supplier, blank source tax handling. |
-| Excel export and History | Expected workbook data and worksheets, saved downloads, history search by batch ID, filename or username, date and status filters, and pagination that keeps the filters. |
+| Excel export and History | Vietnamese workbook headers and expected data, saved downloads, tab-specific searching and filters, pagination that keeps the filters, and the ascending, descending and reset sort cycle. |
 | Import cleanup | Owner-only document, batch and workbook deletion, confirmation and cancellation, CSRF and cross-company isolation, shared document protection, re-import, retained Excel snapshots and stale batch-impact confirmation. Browser evidence shows affected batches and desktop or mobile action menus. |
-| Reconciliation | Browser guide and display of missing records in either register, plus Django checks for mismatches, ambiguous keys, dates and invalid cells. |
+| Reconciliation | Preview of the selected invoices, missing records on both sides, matching and differing field details, extra Excel columns, invalid cells, and filtering and reopening saved results. |
 | Responsive layout | Browser navigation and upload controls at a 390-pixel viewport, with a full-width Recent uploads strip that collapses without reserving extra space. |
-| Utilities and appearance | Bilingual user guide, keyboard and single-section expansion, language selection, persistent Light and Dark themes, Vietnamese uploads and unchanged Excel headers. |
+| Utilities and appearance | Bilingual user guide, keyboard and single-section expansion, language selection, persistent Light and Dark themes, and Vietnamese uploads. |
 
 These suites exercise currently supported input layouts. Tests for OCR, additional invoice layouts and a deployed environment will use separate fixtures when those capabilities are introduced.

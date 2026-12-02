@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models import Exists, OuterRef
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
@@ -45,6 +46,7 @@ def unshared_documents(batch):
 def delete_record(request, record_id, kind):
     company = company_for(request, owner=True)
     model, title, success, return_view = RECORDS[kind]
+    return_url = reverse(return_view, query={"section": "exports"} if kind == "export" else None)
     posted = request.method == "POST"
     records = model.objects.select_for_update() if posted else model.objects
     record = get_object_or_404(records, pk=record_id, company=company)
@@ -68,10 +70,10 @@ def delete_record(request, record_id, kind):
             record.deleted_by = request.user
             record.save(update_fields=["deleted_at", "deleted_by"])
             messages.success(request, success)
-            return redirect(return_view)
+            return redirect(return_url)
     return render(request, "register/delete_import.html", {
         "company": company, "title": title, "kind": kind, "record": record,
-        "candidates": candidates, "form": form, "return_view": return_view,
+        "candidates": candidates, "form": form, "return_url": return_url,
         "related_batches": affected_batches,
         "document_exportable": kind == "document" and record.status in EXPORTABLE_STATUSES,
     })

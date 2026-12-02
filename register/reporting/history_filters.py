@@ -9,7 +9,7 @@ from ..models import UploadBatchItem
 class HistoryFilters(forms.Form):
     q = forms.CharField(
         label=_("Search history"), required=False, max_length=150,
-        widget=forms.TextInput(attrs={"type": "search", "placeholder": _("Batch ID, filename, or username")}),
+        widget=forms.TextInput(attrs={"type": "search"}),
     )
     start = forms.DateField(
         label=_("Activity from"), required=False, widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
@@ -49,14 +49,14 @@ class HistoryFilters(forms.Form):
         query = self.cleaned_data["q"]
         if query:
             items = UploadBatchItem.objects.filter(filename__icontains=query)
-            batch_match = Q(uploaded_by__username__icontains=query) | Q(Exists(items.filter(batch_id=OuterRef("pk"))))
+            batch_match = Q(Exists(items.filter(batch_id=OuterRef("pk"))))
             export_match = Q(actor__username__icontains=query) | Q(Exists(items.filter(batch_id=OuterRef("batch_id"))))
             reference = query.removeprefix("#").replace("-", "")
             if reference and all(char in "0123456789abcdefABCDEF" for char in reference):
                 batches = batches.alias(code=compact_batch_id("pk"))
                 exports = exports.alias(code=compact_batch_id("batch_id"))
-                batch_match |= Q(code__istartswith=reference)
-                export_match |= Q(code__istartswith=reference)
+                batch_match |= Q(code__icontains=reference)
+                export_match |= Q(code__icontains=reference)
             batches = batches.filter(batch_match)
             exports = exports.filter(export_match)
         return batches, exports

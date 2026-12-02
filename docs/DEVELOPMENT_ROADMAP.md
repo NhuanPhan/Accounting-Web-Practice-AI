@@ -1,16 +1,17 @@
 # Roadmap triển khai
 
-*Phase 6 · Bản dự thảo để duyệt*
+*Phase 6 · Tiến độ triển khai và nghiệm thu*
 
 ## Baseline
 
 | Phần | Trạng thái |
 |---|---|
-| Nhập XML, lưu bản gốc, rà soát và xuất Excel | Có trên [nhánh prototype](https://github.com/NhuanPhan/Accounting-Web-Practice-AI/tree/codex/xml-purchase-register) ở commit `1b56948`. |
-| Đối chiếu một workbook XLSX với hóa đơn đã duyệt | Có trong workspace ở commit `694d747`. Commit này cần xác thực Git khi đưa lên nhánh remote. |
-| Chất lượng đã kiểm tra | Bộ 10 kiểm thử tự động chạy qua trên dữ liệu giả lập. Kết quả thử với chứng từ thực tế và hai người dùng được ghi ở mốc pilot. |
+| Luồng nhập theo lô đến xuất Excel | Chạy local với XML, PDF có văn bản theo bố cục hỗ trợ và Excel một hóa đơn theo mẫu. Lô hợp lệ xuất được ngay. Lô hỗn hợp hiển thị tệp cần xử lý và yêu cầu xác nhận khi xuất phần hợp lệ. |
+| Đối chiếu và quản trị | Có xem trước nguồn, xem chi tiết chênh lệch và mở lại kết quả đã lưu. Có phân quyền, audit, lưu trữ, khôi phục và xóa công ty theo xác nhận. |
+| Kiểm thử trước phát hành | Django và Playwright kiểm tra quy tắc, quyền, luồng trên trình duyệt và lô 20 XML. GitHub Actions cấu hình lưu log cùng ảnh chụp màn hình. |
+| Nghiệm thu pilot | Cần thử trên chứng từ thực tế đã ẩn thông tin với hai người dùng và diễn tập khôi phục dữ liệu. Cấu hình triển khai web dùng chung đã được chuẩn bị. |
 
-Prototype hiện chuyển hóa đơn qua bước duyệt trước khi xuất. Mục tiêu MVP đã cập nhật là một người tự hoàn thành luồng theo lô. Hệ thống tự chuyển dữ liệu vượt kiểm tra đến khâu tổng hợp và đưa ngoại lệ ra để người dùng xử lý.
+Các yêu cầu bổ sung cho bản hiện tại nằm trong [phạm vi MVP](PRD.md#yêu-cầu-bổ-sung-đã-chốt).
 
 ## Mốc thực hiện
 
@@ -24,9 +25,9 @@ Prototype hiện chuyển hóa đơn qua bước duyệt trước khi xuất. M�
 | **Pilot với hai tài khoản thử** | Chuẩn bị dữ liệu riêng, tài khoản và sao lưu. Chạy local hoặc triển khai demo từ xa theo lựa chọn đã chốt. | Bản MVP đạt kiểm thử và quyết định cách hai người truy cập. | Mỗi người đi hết luồng độc lập. Diễn tập khôi phục DB và bản gốc. Đo thời gian thao tác, số trường phải sửa và lỗi phát hiện so với quy trình cũ. | 1–3 ngày chuẩn bị, rồi thử trong một kỳ mẫu. |
 | **Chọn phần mở rộng** | Chọn vấn đề có tần suất và chi phí xử lý cao nhất từ pilot. Đánh giá PDF/OCR, nhiều mẫu Excel, công trình hoặc logistics theo dữ liệu. | Có phản hồi của hai người và chỉ số pilot. | Quyết định mở rộng kèm mẫu đầu vào, tiêu chí đạt, ảnh hưởng tới chi phí, kiến trúc và kiểm thử. | 0,5–1 ngày để quyết định. |
 
-## Điều kiện mở Phase 7
+## Điều kiện nghiệm thu pilot
 
-Việc triển khai tiếp theo bắt đầu sau khi bạn duyệt năm mục dưới đây. [Thiết kế kỹ thuật và kiểm thử](TECHNICAL_DESIGN.md) hỗ trợ review các mục và làm căn cứ kiểm tra khi bắt đầu Phase 7.
+Dùng các mục dưới đây để chốt mẫu nghiệp vụ và tiêu chí trước khi nghiệm thu với người dùng thử. [Thiết kế kỹ thuật và kiểm thử](TECHNICAL_DESIGN.md) ghi các kịch bản dùng để xác minh.
 
 | Nội dung cần duyệt | Tài liệu | Trạng thái |
 |---|---|---|

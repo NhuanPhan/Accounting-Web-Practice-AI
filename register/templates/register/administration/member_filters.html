@@ -1,0 +1,21 @@
+{% load i18n %}
+<form method="get" action="{{ filter_url }}" class="filters admin-table-filters" data-live-filter data-clear-search="{% translate 'Clear search' %}">
+  <input type="hidden" name="sort" value="{{ sort }}">
+  {% if unassigned %}<input type="hidden" name="company" value="unassigned">{% endif %}
+  <div><label for="account-search">{% translate "Search" %}</label>
+    <input id="account-search" name="q" type="search" value="{{ query }}" placeholder="{% translate 'Username or email' %}"></div>
+  <label>{% translate "System role" %}<select name="role">
+    <option value="">{% translate "All roles" %}</option>
+    {% for value, label in roles %}<option value="{{ value }}"{% if value == role %} selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select></label>
+  <label>{% translate "Status" %}<select name="status">
+    <option value="">{% translate "All statuses" %}</option>
+    <option value="active"{% if status == 'active' %} selected{% endif %}>{% translate "Active" %}</option>
+    <option value="locked"{% if status == 'locked' %} selected{% endif %}>{% translate "Locked" %}</option>
+  </select></label>
+  <div class="record-controls"><button type="submit" class="button outline">{% translate "Filter" %}</button>
+    <span id="member-filter-clear" data-filter-region>{% if query or role or status %}
+      <a class="utility-link" href="{{ filter_url }}?sort={{ sort|urlencode }}{% if unassigned %}&amp;company=unassigned{% endif %}">{% translate "Clear filters" %}</a>
+    {% endif %}</span>
+  </div>
+</form>

@@ -64,6 +64,7 @@ class PlatformAuditEvent(models.Model):
         TRANSFER = "transfer", _("Transferred company ownership")
         ARCHIVE_COMPANY = "archive_company", _("Archived company")
         RESTORE_COMPANY = "restore_company", _("Restored company")
+        REMOVE_COMPANY = "remove_company", _("Removed company")
 
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
     target = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
@@ -220,3 +221,27 @@ class Export(ImportRecord):
     calculation_options = models.JSONField(default=dict)
     file = models.FileField(upload_to=export_path, blank=True)
     documents = models.JSONField()
+
+
+class ReconciliationRun(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    company = models.ForeignKey(Company, on_delete=models.PROTECT)
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    created_at = models.DateTimeField(auto_now_add=True)
+    invoice_date_from = models.DateField()
+    invoice_date_to = models.DateField()
+    workbook_name = models.CharField(max_length=255)
+    worksheet = models.CharField(max_length=31)
+    matched_count = models.PositiveIntegerField()
+    exception_count = models.PositiveIntegerField()
+    snapshot = models.JSONField()
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        indexes = [models.Index(fields=["company", "-created_at", "-id"], name="reconcile_company_recent_idx")]
+
+
+class RemovedCompanyFile(models.Model):
+    company_reference = models.PositiveBigIntegerField(db_index=True)
+    kind = models.CharField(max_length=12)
+    name = models.CharField(max_length=255)

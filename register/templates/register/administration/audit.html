@@ -4,11 +4,28 @@
 {% block content %}
 <div class="page-heading"><div><h1>{% translate "Audit log" %}</h1></div></div>
 <section class="card document-card" aria-label='{% translate "Account activity" %}'>
+  <form method="get" action="{% url 'platform-audit' %}" class="filters admin-table-filters" data-live-filter data-clear-search="{% translate 'Clear search' %}">
+    <input type="hidden" name="sort" value="{{ sort }}">
+    <div><label for="audit-search">{% translate "Search" %}</label><input id="audit-search" type="search" name="q" value="{{ query }}" placeholder="{% translate 'User, account, or company' %}"></div>
+    <div><label for="audit-user">{% translate "User" %}</label><input id="audit-user" type="search" name="user" value="{{ audit_user }}" placeholder="{% translate 'Username' %}"></div>
+    <label>{% translate "Action" %}<select name="action">
+      <option value="">{% translate "All actions" %}</option>
+      {% for value, label in actions %}<option value="{{ value }}"{% if action == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></label>
+    <div class="record-controls"><button type="submit" class="button outline">{% translate "Filter" %}</button>
+      <span id="audit-clear" data-filter-region>{% if query or audit_user or action %}<a class="utility-link" href="?sort={{ sort|urlencode }}">{% translate "Clear filters" %}</a>{% endif %}</span>
+    </div>
+  </form>
+  <div id="audit-results" data-filter-region aria-live="polite">
   <div class="table-scroll">
     <table>
-      <thead><tr><th scope="col">{% translate "Date" %}</th><th scope="col">{% translate "By" %}</th>
-        <th scope="col">{% translate "Account or company" %}</th><th scope="col">{% translate "Action" %}</th>
-        <th scope="col">{% translate "Reason" %}</th></tr></thead>
+      <thead><tr>
+        {% include 'register/sort_header.html' with column="date" label="Date" %}
+        {% include 'register/sort_header.html' with column="user" label="User" %}
+        {% include 'register/sort_header.html' with column="target" label="Account or company" %}
+        {% include 'register/sort_header.html' with column="action" label="Action" %}
+        {% include 'register/sort_header.html' with column="reason" label="Reason" %}
+      </tr></thead>
       <tbody>
         {% for event in page %}<tr>
           <td>{{ event.created_at|date:"Y-m-d H:i" }}</td>
@@ -17,16 +34,11 @@
           <td>{{ event.get_action_display }}
             {% if event.action == 'transfer' %}<small>{{ event.before }} → {{ event.after }}</small>{% endif %}</td>
           <td>{{ event.reason|default:"—" }}</td>
-        </tr>{% empty %}<tr><td colspan="5" class="empty">{% translate "No account activity yet." %}</td></tr>{% endfor %}
+        </tr>{% empty %}<tr><td colspan="5" class="empty">{% if query or audit_user or action %}{% translate "No activity matches these filters." %}{% else %}{% translate "No account activity yet." %}{% endif %}</td></tr>{% endfor %}
       </tbody>
     </table>
   </div>
-  {% if page.has_other_pages %}
-  <nav class="pagination" aria-label='{% translate "Audit log pages" %}'>
-    {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">{% translate "Previous" %}</a>{% endif %}
-    <span>{% blocktranslate with page_number=page.number pages=page.paginator.num_pages %}Page {{ page_number }} of {{ pages }}{% endblocktranslate %}</span>
-    {% if page.has_next %}<a href="?page={{ page.next_page_number }}">{% translate "Next" %}</a>{% endif %}
-  </nav>
-  {% endif %}
+  {% include 'register/pagination.html' with items=page %}
+  </div>
 </section>
 {% endblock %}

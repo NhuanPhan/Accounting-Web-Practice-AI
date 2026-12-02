@@ -14,6 +14,18 @@ from .fixtures import SAMPLE
 
 
 class WorkspaceTests(RegisterTestCase):
+    def test_people_search_and_pagination_are_limited_to_the_workspace(self):
+        self.user.membership.role = Membership.Role.OWNER
+        self.user.membership.save(update_fields=["role"])
+        for index in range(7):
+            user = get_user_model().objects.create_user(username=f"local-worker-{index}")
+            Membership.objects.create(company=self.company, user=user)
+        response = self.client.get(reverse("people"), {"q": "worker", "sort": "username_desc"})
+        self.assertEqual(response.context["member_count"], 9)
+        self.assertEqual(len(response.context["members"]), 6)
+        self.assertContains(response, "local-worker-6")
+        self.assertNotContains(response, self.outsider.username + "</td>")
+
     def test_theme_preference_requires_a_valid_post_and_applies_across_pages(self):
         url = reverse("set-theme")
         self.assertContains(self.client.get(reverse("utilities")), 'data-theme="light"')
@@ -51,7 +63,7 @@ class WorkspaceTests(RegisterTestCase):
         self.assertContains(review, 'value="2026-11-25"')
         exported = self.client.post(reverse("batch-export", args=[batch.pk]))
         workbook = load_workbook(BytesIO(b"".join(exported.streaming_content)))
-        self.assertEqual(workbook["Invoices"]["B1"].value, "Invoice number")
+        self.assertEqual(workbook["Invoices"]["B1"].value, "Số hóa đơn")
 
         membership = self.user.membership
         membership.role = Membership.Role.VIEWER

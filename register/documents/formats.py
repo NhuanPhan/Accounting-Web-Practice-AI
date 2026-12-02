@@ -7,6 +7,7 @@ from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
 from .invoice import HEADER_LABELS, LINE_LABELS, MAX_LINES, MONEY_FIELDS, UnsupportedInvoice, parse_invoice
+from ..excel.labels import INVOICE_COLUMNS_VI, LINE_COLUMNS_VI, column_keys
 from ..excel.reader import InvalidWorkbook, open_workbook
 
 INPUT_TYPES = (".xml", ".pdf", ".xlsx")
@@ -75,8 +76,8 @@ def parse_pdf_invoice(raw):
     return {"header": {key: header.get(key, "") for key in HEADER_LABELS}, "lines": lines}
 
 
-def columns_for(cells, labels):
-    expected = {label.casefold(): key for key, label in labels.items()}
+def columns_for(cells, labels, translated_labels):
+    expected = column_keys(labels, translated_labels)
     result = {}
     for index, cell in enumerate(cells):
         value = cell.value
@@ -90,10 +91,10 @@ def columns_for(cells, labels):
     return result
 
 
-def invoice_rows(sheet, labels, limit):
+def invoice_rows(sheet, labels, translated_labels, limit):
     sheet.reset_dimensions()
     rows = sheet.iter_rows(max_col=30)
-    columns = columns_for(next(rows, ()), labels)
+    columns = columns_for(next(rows, ()), labels, translated_labels)
     result = []
     for position, cells in enumerate(rows, start=1):
         if position > MAX_LINES + 1:
@@ -132,10 +133,13 @@ def parse_xlsx_invoice(raw):
             if not sheets:
                 raise UnsupportedInvoice("Use a workbook with an Invoices worksheet.")
             header_sheet = sheets.get("Invoices") or next(iter(sheets.values()))
-            headers = invoice_rows(header_sheet, HEADER_LABELS, 1)
+            headers = invoice_rows(header_sheet, HEADER_LABELS, INVOICE_COLUMNS_VI, 1)
             if not headers:
                 raise UnsupportedInvoice("Enter one invoice below the Excel header.")
-            lines = invoice_rows(sheets["Line items"], LINE_LABELS, MAX_LINES) if "Line items" in sheets else []
+            lines = (
+                invoice_rows(sheets["Line items"], LINE_LABELS, LINE_COLUMNS_VI, MAX_LINES)
+                if "Line items" in sheets else []
+            )
             return {"header": headers[0], "lines": lines}
     except InvalidWorkbook as error:
         raise UnsupportedInvoice(str(error)) from error

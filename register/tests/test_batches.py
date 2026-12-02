@@ -41,12 +41,15 @@ class BatchesTests(RegisterTestCase):
         UploadBatch.objects.create(company=self.outsider.membership.company, uploaded_by=self.outsider)
         history = reverse("history")
 
-        for query in ("transport", str(batch.pk), str(batch.pk)[:8], self.user.username):
+        for query in ("transport", str(batch.pk), str(batch.pk)[:8], str(batch.pk)[2:4]):
             result = self.client.get(history, {"q": query, "start": "2026-12-01", "end": "2026-12-01",
                                                "status": "processed"})
             self.assertEqual(list(result.context["batches"]), [batch])
             self.assertEqual(result.context["batches"][0].file_count, 2)
             self.assertEqual(list(result.context["exports"]), [export])
+        by_user = self.client.get(history, {"section": "exports", "q": self.user.username[:2]})
+        self.assertFalse(list(by_user.context["batches"]))
+        self.assertEqual(list(by_user.context["exports"]), [export])
 
         waiting = self.client.get(history, {"status": "awaiting"})
         self.assertEqual(list(waiting.context["batches"]), [awaiting])
@@ -59,13 +62,38 @@ class BatchesTests(RegisterTestCase):
 
     def test_history_pagination_preserves_filters(self):
         UploadBatch.objects.bulk_create([UploadBatch(company=self.company, uploaded_by=self.user) for _ in range(21)])
+        Export.objects.bulk_create([
+            Export(company=self.company, actor=self.user, template_version="test", documents=[]) for _ in range(9)
+        ])
+        Export.objects.create(company=self.company, actor=self.reviewer, template_version="test", documents=[])
         history = reverse("history")
-        params = {"q": self.user.username, "status": "awaiting"}
+        params = {"status": "awaiting"}
         first = self.client.get(history, params)
-        self.assertContains(first, f"q={self.user.username}&amp;status=awaiting&amp;batches=2")
+        self.assertContains(first, "status=awaiting&amp;section=batches&amp;batches=2")
+        self.assertContains(first, "Showing 1–6 of 21")
+        self.assertNotContains(first, 'id="excel-exports"')
         second = self.client.get(history, {**params, "batches": 2})
         self.assertEqual(second.context["batches"].paginator.count, 21)
-        self.assertEqual(len(second.context["batches"]), 1)
+        self.assertEqual(len(second.context["batches"]), 6)
+        self.assertContains(second, "Showing 7–12 of 21")
+        exports = self.client.get(history, {**params, "q": self.user.username[:2], "section": "exports", "exports": 2})
+        self.assertEqual(len(exports.context["exports"]), 3)
+        self.assertContains(exports, "Showing 7–9 of 9")
+        self.assertNotContains(exports, 'id="uploaded-batches"')
+
+    def test_history_can_order_export_rows_by_invoice_count(self):
+        smaller = Export.objects.create(company=self.company, actor=self.user, template_version="test",
+                                        documents=[{"id": "one"}])
+        larger = Export.objects.create(company=self.company, actor=self.user, template_version="test",
+                                       documents=[{"id": "one"}, {"id": "two"}])
+        for sort, expected, counts in (
+            ("invoices", [smaller, larger], [1, 2]), ("-invoices", [larger, smaller], [2, 1]),
+        ):
+            response = self.client.get(reverse("history"), {"section": "exports", "sort": sort})
+            entries = list(response.context["exports"])
+            self.assertEqual(entries, expected)
+            self.assertEqual([entry.invoice_count for entry in entries], counts)
+            self.assertTrue(all("documents" in entry.get_deferred_fields() for entry in entries))
 
     def test_one_user_can_sign_in_process_and_download_batch_totals(self):
         self.client.logout()
@@ -90,6 +118,10 @@ class BatchesTests(RegisterTestCase):
             "Purchase costs", "Cost allocations",
         ])
         self.assertEqual(list(workbook["Summary"].values)[1:], [("USD", 1, 110000), ("VND", 1, 110000)])
+        self.assertEqual(tuple(cell.value for cell in workbook["Summary"][1]),
+                         ("Tiền tệ", "Số lượng hóa đơn", "Tổng thanh toán"))
+        self.assertEqual(workbook["Invoices"]["E1"].value, "Mã số thuế bên bán")
+        self.assertEqual(workbook["Line items"]["D1"].value, "Tên hàng hóa, dịch vụ")
         self.assertEqual([row[1] for row in list(workbook["Invoices"].values)[1:]], ["0000124", "0000125"])
         self.assertEqual(workbook["Line items"].max_row, 4)
         self.assertEqual(Export.objects.get().batch, batch)
@@ -115,7 +147,7 @@ class BatchesTests(RegisterTestCase):
         response = self.client.post(url, {"allow_partial": "yes"})
         workbook = load_workbook(BytesIO(b"".join(response.streaming_content)))
         self.assertEqual([row[:2] for row in list(workbook["File results"].values)[1:]], [
-            ("ok.xml", "Yes"), ("copy.xml", "No"), ("broken.xml", "No"), ("unsupported.csv", "No"),
+            ("ok.xml", "Có"), ("copy.xml", "Không"), ("broken.xml", "Không"), ("unsupported.csv", "Không"),
         ])
         self.assertEqual(workbook["Invoices"].max_row, 2)
         self.assertEqual(Document.objects.count(), 2)
@@ -171,7 +203,7 @@ class BatchesTests(RegisterTestCase):
         output = b"".join(response.streaming_content)
         self.assertEqual(load_workbook(BytesIO(output))["Summary"]["C2"].value, 330000)
         export = Export.objects.get(batch=batch)
-        history = self.client.get(reverse("history"))
+        history = self.client.get(reverse("history"), {"section": "exports"})
         self.assertContains(history, reverse("download-export", args=[export.pk]))
         reply = self.client.get(reverse("download-export", args=[export.pk]))
         self.assertEqual(b"".join(reply.streaming_content), output)
@@ -194,6 +226,23 @@ class BatchesTests(RegisterTestCase):
         self.assertEqual(sheet.column_dimensions["B"].number_format, "@")
         response = self.client.generic("POST", reverse("import-batch"), b"", CONTENT_LENGTH=str(43 * 1024 * 1024))
         self.assertEqual(response.status_code, 413)
+
+    def test_vietnamese_invoice_template_accepts_an_invoice_and_its_line_items(self):
+        response = self.client.get(reverse("invoice-template"))
+        workbook = load_workbook(BytesIO(b"".join(response.streaming_content)))
+        workbook["Invoices"].append([
+            None, "0000123", "C26DEMO", "2026-11-25", "0000000001", "Nhà cung cấp mẫu", None, None,
+            "VND", 100000, 10000, 110000,
+        ])
+        workbook["Line items"].append([None, "0000123", 1, "Vận chuyển", "chuyến", 2, 50000, 100000, "10%"])
+        output = BytesIO()
+        workbook.save(output)
+        page, batch = self.upload_batch(("hoa-don.xlsx", output.getvalue()))
+        self.assertEqual(page.context["included_count"], 1)
+        invoice = batch.items.get().document.current
+        self.assertEqual(invoice["header"]["number"], "0000123")
+        self.assertEqual(invoice["lines"][0]["description"], "Vận chuyển")
+        self.assertEqual(invoice["lines"][0]["amount"], "100000")
 
     def test_batch_upload_post_requires_csrf(self):
         client = Client(enforce_csrf_checks=True)

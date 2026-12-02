@@ -8,7 +8,10 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model, login, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm, UserCreationForm
+from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
+from django.db.models import Q
+from django.db.models.functions import Lower
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.translation import gettext as _, gettext_lazy
@@ -18,6 +21,7 @@ from django.views.decorators.http import require_GET, require_POST, require_http
 
 from ..administration.access import platform_role
 from ..models import Company, Invitation, Membership, PlatformAccess
+from ..table_sort import sort_table
 from .access import company_for
 
 MEMBER_ROLES = [(Membership.Role.PROCESSOR, gettext_lazy("Processor")),
@@ -174,9 +178,22 @@ def people(request):
         code = token_urlsafe(24)
         Invitation.objects.create(company=company, role=form.cleaned_data["role"],
                                   code_hash=hash_code(code), expires_at=timezone.now() + timedelta(days=7))
-    members = Membership.objects.filter(company=company).select_related("user").order_by("user__username")
+    members = Membership.objects.filter(company=company).select_related("user")
+    member_count = members.count()
+    query = request.GET.get("q", "").strip()[:150]
+    role = request.GET.get("role", "")
+    if query:
+        members = members.filter(Q(user__username__icontains=query) | Q(user__email__icontains=query))
+    if role in Membership.Role.values:
+        members = members.filter(role=role)
+    members, sort = sort_table(
+        members, request.GET.get("sort", ""), {"username": Lower("user__username"), "role": "role"},
+        default="username", aliases={"username_desc": "-username"},
+    )
     return render(request, "register/people.html", {
-        "company": company, "members": members, "role_choices": MEMBER_ROLES, "form": form, "code": code,
+        "company": company, "members": Paginator(members, 6).get_page(request.GET.get("page")),
+        "role_choices": MEMBER_ROLES, "member_roles": Membership.Role.choices, "form": form, "code": code,
+        "member_count": member_count, "query": query, "role": role, "sort": sort,
     })
 
 

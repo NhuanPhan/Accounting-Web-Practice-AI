@@ -73,15 +73,18 @@
 
 <section class="card document-card" aria-labelledby="document-title">
   <h2 id="document-title">{% if documents_only %}{% translate "Invoice files" %}{% else %}{% translate "Documents" %}{% endif %}</h2>
-  <form method="get" class="filters">
-    <label>{% translate "Search" %}<input name="q" type="search" value="{{ query }}" placeholder='{% translate "Supplier, invoice number, or file" %}'></label>
+  <form method="get" class="filters" data-live-filter data-clear-search="{% translate 'Clear search' %}">
+    <div><label for="document-search">{% translate "Search" %}</label><input id="document-search" name="q" type="search" value="{{ query }}" placeholder='{% translate "Supplier, invoice number, or file" %}'></div>
     <label>{% translate "Status" %}<select name="status"><option value="">{% translate "All statuses" %}</option>
       {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{% translate label %}</option>{% endfor %}
     </select></label>
     <label>{% translate "Invoice date from" %}<input name="from" type="date" value="{{ date_from }}"></label>
     <label>{% translate "Invoice date to" %}<input name="to" type="date" value="{{ date_to }}"></label>
-    <button type="submit" class="button outline">{% translate "Filter" %}</button>
+    <div class="record-controls"><button type="submit" class="button outline">{% translate "Filter" %}</button>
+      <span id="document-clear" data-filter-region>{% if has_filters %}<a class="utility-link" href="{{ request.path }}">{% translate "Clear filters" %}</a>{% endif %}</span>
+    </div>
   </form>
+  <div id="document-results" data-filter-region aria-live="polite">
   <div class="table-scroll">
     <table>
       <thead><tr><th scope="col">{% translate "File" %}</th><th scope="col">{% translate "Invoice" %}</th><th scope="col">{% translate "Supplier" %}</th><th scope="col">{% translate "Invoice date" %}</th><th scope="col">{% translate "Status" %}</th>
@@ -96,16 +99,11 @@
         <td><span class="status {{ item.status }}">{% translate item.get_status_display %}</span></td>
         <td class="record-action-cell">{% include 'register/record_actions.html' with kind='document' record=item %}</td>
       </tr>
-      {% empty %}<tr><td colspan="6" class="empty">{% if filters %}{% translate "No documents match these filters." %}{% else %}{% translate "Uploaded invoices will appear here." %}{% endif %}</td></tr>{% endfor %}
+      {% empty %}<tr><td colspan="6" class="empty">{% if has_filters %}{% translate "No documents match these filters." %}{% else %}{% translate "Uploaded invoices will appear here." %}{% endif %}</td></tr>{% endfor %}
       </tbody>
     </table>
   </div>
-  {% if page.has_other_pages %}
-  <nav class="pagination" aria-label='{% translate "Document pages" %}'>
-    {% if page.has_previous %}<a href="?{{ filters }}&amp;page={{ page.previous_page_number }}">{% translate "Previous" %}</a>{% endif %}
-    <span>{% blocktranslate with page_number=page.number pages=page.paginator.num_pages %}Page {{ page_number }} of {{ pages }}{% endblocktranslate %}</span>
-    {% if page.has_next %}<a href="?{{ filters }}&amp;page={{ page.next_page_number }}">{% translate "Next" %}</a>{% endif %}
-  </nav>
-  {% endif %}
+  {% include 'register/pagination.html' with items=page page_anchor='document-title' %}
+  </div>
 </section>
 {% endblock %}

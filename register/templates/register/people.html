@@ -14,9 +14,25 @@
   </form>
 </section>
 <section class="card document-card">
-  <h2>{% translate "Workspace members" %}</h2>
+  <h2>{% translate "Workspace members" %} · {{ member_count }}</h2>
+  <form method="get" action="{% url 'people' %}" class="filters company-directory-filters" data-live-filter data-clear-search="{% translate 'Clear search' %}">
+    <input type="hidden" name="sort" value="{{ sort }}">
+    <div><label for="people-search">{% translate "Search" %}</label>
+      <input id="people-search" name="q" type="search" value="{{ query }}" placeholder="{% translate 'Username or email' %}"></div>
+    <label>{% translate "Role" %}<select name="role">
+      <option value="">{% translate "All roles" %}</option>
+      {% for value, label in member_roles %}<option value="{{ value }}"{% if role == value %} selected{% endif %}>{% translate label %}</option>{% endfor %}
+    </select></label>
+    <div class="record-controls"><button type="submit" class="button outline">{% translate "Filter" %}</button>
+      <span id="people-clear" data-filter-region>{% if query or role %}<a class="utility-link" href="?sort={{ sort|urlencode }}">{% translate "Clear filters" %}</a>{% endif %}</span>
+    </div>
+  </form>
+  <div id="people-results" data-filter-region aria-live="polite">
   <div class="table-scroll"><table>
-    <thead><tr><th scope="col">{% translate "Username" %}</th><th scope="col">{% translate "Role" %}</th></tr></thead>
+    <thead><tr>
+      {% include 'register/sort_header.html' with column="username" label="Username" %}
+      {% include 'register/sort_header.html' with column="role" label="Role" %}
+    </tr></thead>
     <tbody>{% for member in members %}<tr><td>{{ member.user.username }}</td><td>
       {% if member.can_manage or member.user_id == request.user.id %}{% translate member.get_role_display %}
       {% else %}<form class="role-form" method="post" action="{% url 'change-role' member.id %}">{% csrf_token %}
@@ -24,7 +40,9 @@
         <select id="role-{{ member.id }}" name="role">{% for value, label in role_choices %}
           <option value="{{ value }}" {% if member.role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
         <button class="button outline" type="submit">{% translate "Save role" %}</button></form>{% endif %}
-    </td></tr>{% endfor %}</tbody>
+    </td></tr>{% empty %}<tr><td class="empty" colspan="2">{% translate "No accounts match these filters." %}</td></tr>{% endfor %}</tbody>
   </table></div>
+  {% include 'register/pagination.html' with items=members %}
+  </div>
 </section>
 {% endblock %}

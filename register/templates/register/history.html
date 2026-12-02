@@ -3,27 +3,41 @@
 {% block title %}{% translate "Processing history" %}{% endblock %}
 {% block content %}
 <div class="page-heading"><h1>{% translate "Processing history" %}</h1></div>
-<form class="card history-filters" method="get" action="{% url 'history' %}" aria-label="{% translate 'History filters' %}">
+<div class="card document-card history-card">
+<nav id="history-tabs" data-filter-region class="history-tabs" aria-label="{% translate 'History sections' %}">
+  <a href="?section=batches{% if filter_query %}&amp;{{ filter_query }}{% endif %}" {% if section == 'batches' %}aria-current="page"{% endif %}>
+    {% translate "Uploaded batches" %} <span>{{ batches.paginator.count }}</span></a>
+  <a href="?section=exports{% if filter_query %}&amp;{{ filter_query }}{% endif %}" {% if section == 'exports' %}aria-current="page"{% endif %}>
+    {% translate "Excel exports" %} <span>{{ exports.paginator.count }}</span></a>
+</nav>
+<form class="history-filters" method="get" action="{% url 'history' %}" aria-label="{% translate 'History filters' %}" data-live-filter data-clear-search="{% translate 'Clear search' %}">
+  <input type="hidden" name="section" value="{{ section }}">
+  <input type="hidden" name="sort" value="{{ sort }}">
   {{ filters.non_field_errors }}
-  <div class="history-filter-fields">
+  <div class="history-filter-fields {% if section == 'exports' and not filters.status.errors %}history-export-filters{% endif %}">
     <div class="history-search">{{ filters.q.label_tag }}{{ filters.q }}{{ filters.q.errors }}</div>
     <div>{{ filters.start.label_tag }}{{ filters.start }}{{ filters.start.errors }}</div>
     <div>{{ filters.end.label_tag }}{{ filters.end }}{{ filters.end.errors }}</div>
+    {% if section == 'batches' or filters.status.errors %}
     <div>{{ filters.status.label_tag }}{{ filters.status }}{{ filters.status.errors }}</div>
+    {% else %}
+    {{ filters.status.as_hidden }}
+    {% endif %}
     <div class="record-controls">
       <button class="button outline" type="submit">{% translate "Filter" %}</button>
-      {% if filter_query %}<a class="utility-link" href="{% url 'history' %}">{% translate "Clear filters" %}</a>{% endif %}
+      <span id="history-clear" data-filter-region>{% if filter_query %}<a class="utility-link" href="?section={{ section }}&amp;sort={{ sort|urlencode }}">{% translate "Clear filters" %}</a>{% endif %}</span>
     </div>
   </div>
 </form>
-<nav class="history-jump" aria-label="{% translate 'History sections' %}">
-  <a href="#uploaded-batches">{% translate "Uploaded batches" %} <span>{{ batches.paginator.count }}</span></a>
-  <a href="#excel-exports">{% translate "Excel exports" %} <span>{{ exports.paginator.count }}</span></a>
-</nav>
-<section class="card document-card history-card" id="uploaded-batches" aria-labelledby="uploaded-batches-title">
-  <h2 id="uploaded-batches-title">{% translate "Uploaded batches" %}</h2>
+<div id="history-results" data-filter-region aria-live="polite">
+{% if section == 'batches' %}
+<section id="uploaded-batches" aria-label="{% translate 'Uploaded batches' %}">
   <div class="table-scroll"><table>
-    <thead><tr><th scope="col">{% translate "Batch" %}</th><th scope="col">{% translate "Uploaded" %}</th><th scope="col">{% translate "Files" %}</th><th scope="col">{% translate "Status" %}</th>
+    <thead><tr>
+      {% include 'register/sort_header.html' with column="batch" label="Batch" %}
+      {% include 'register/sort_header.html' with column="date" label="Uploaded" %}
+      {% include 'register/sort_header.html' with column="files" label="Files" %}
+      {% include 'register/sort_header.html' with column="status" label="Status" %}
       <th scope="col" class="record-action-cell">{% translate "Actions" %}</th></tr></thead>
     <tbody>{% for batch in batches %}<tr>
       <th scope="row"><a class="record-reference" href="{% url 'batch' batch.id %}">{{ batch.id|stringformat:"s"|slice:":8" }}</a></th>
@@ -38,20 +52,19 @@
       </div></td>
     </tr>{% empty %}<tr><td colspan="5" class="empty">{% if filter_query %}{% translate "No batches match these filters." %}{% else %}{% translate "No batches yet." %}{% endif %}</td></tr>{% endfor %}</tbody>
   </table></div>
-  {% if batches.has_other_pages %}<nav class="pagination" aria-label='{% translate "Batch history pages" %}'>
-    {% if batches.has_previous %}<a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}batches={{ batches.previous_page_number }}&amp;exports={{ exports.number }}#uploaded-batches">{% translate "Previous" %}</a>{% endif %}
-    <span>{% blocktranslate with page_number=batches.number pages=batches.paginator.num_pages %}Page {{ page_number }} of {{ pages }}{% endblocktranslate %}</span>
-    {% if batches.has_next %}<a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}batches={{ batches.next_page_number }}&amp;exports={{ exports.number }}#uploaded-batches">{% translate "Next" %}</a>{% endif %}
-  </nav>{% endif %}
 </section>
-<section class="card document-card history-card" id="excel-exports" aria-labelledby="excel-exports-title">
-  <h2 id="excel-exports-title">{% translate "Excel exports" %}</h2>
+{% else %}
+<section id="excel-exports" aria-label="{% translate 'Excel exports' %}">
   <div class="table-scroll"><table>
-    <thead><tr><th scope="col">{% translate "Exported" %}</th><th scope="col">{% translate "By" %}</th><th scope="col">{% translate "Invoices" %}</th><th scope="col">{% translate "Source batch" %}</th>
+    <thead><tr>
+      {% include 'register/sort_header.html' with column="date" label="Exported" %}
+      {% include 'register/sort_header.html' with column="user" label="User" %}
+      {% include 'register/sort_header.html' with column="invoices" label="Invoices" %}
+      {% include 'register/sort_header.html' with column="batch" label="Source batch" %}
       <th scope="col" class="record-action-cell">{% translate "Actions" %}</th></tr></thead>
     <tbody>{% for entry in exports %}<tr>
       <th scope="row" class="record-date">{{ entry.created_at|date:"Y-m-d H:i" }}</th><td>{{ entry.actor.username|default:_("Former user") }}</td>
-      <td>{{ entry.documents|length }}</td>
+      <td>{{ entry.invoice_count }}</td>
       <td>{% if entry.batch_id and not entry.batch.deleted_at %}
         <a class="record-reference" href="{% url 'batch' entry.batch_id %}">{{ entry.batch_id|stringformat:"s"|slice:":8" }}</a>
       {% elif entry.batch_id %}<span class="status neutral">{% translate "Deleted batch" %}</span>
@@ -65,10 +78,32 @@
       </div></td>
     </tr>{% empty %}<tr><td colspan="5" class="empty">{% if filter_query %}{% translate "No Excel exports match these filters." %}{% else %}{% translate "Excel downloads will appear here." %}{% endif %}</td></tr>{% endfor %}</tbody>
   </table></div>
-  {% if exports.has_other_pages %}<nav class="pagination" aria-label='{% translate "Excel history pages" %}'>
-    {% if exports.has_previous %}<a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}batches={{ batches.number }}&amp;exports={{ exports.previous_page_number }}#excel-exports">{% translate "Previous" %}</a>{% endif %}
-    <span>{% blocktranslate with page_number=exports.number pages=exports.paginator.num_pages %}Page {{ page_number }} of {{ pages }}{% endblocktranslate %}</span>
-    {% if exports.has_next %}<a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}batches={{ batches.number }}&amp;exports={{ exports.next_page_number }}#excel-exports">{% translate "Next" %}</a>{% endif %}
-  </nav>{% endif %}
 </section>
+{% endif %}
+{% if active_page.object_list %}
+<div class="history-footer">
+  <p>{% blocktranslate with first=active_page.start_index last=active_page.end_index total=active_page.paginator.count %}Showing {{ first }}–{{ last }} of {{ total }}{% endblocktranslate %}</p>
+  {% if active_page.has_other_pages %}
+  <nav class="history-pages" aria-label="{% translate 'History pages' %}">
+    {% if active_page.has_previous %}
+    <a href="?{{ page_query }}&amp;{{ section }}={{ active_page.previous_page_number }}" aria-label="{% translate 'Previous' %}">‹</a>
+    {% endif %}
+    {% for number in page_numbers %}
+      {% if number == active_page.number %}
+        <span aria-current="page">{{ number }}</span>
+      {% elif number == active_page.paginator.ELLIPSIS %}
+        <span>{{ number }}</span>
+      {% else %}
+        <a href="?{{ page_query }}&amp;{{ section }}={{ number }}">{{ number }}</a>
+      {% endif %}
+    {% endfor %}
+    {% if active_page.has_next %}
+    <a href="?{{ page_query }}&amp;{{ section }}={{ active_page.next_page_number }}" aria-label="{% translate 'Next' %}">›</a>
+    {% endif %}
+  </nav>
+  {% endif %}
+</div>
+{% endif %}
+</div>
+</div>
 {% endblock %}
