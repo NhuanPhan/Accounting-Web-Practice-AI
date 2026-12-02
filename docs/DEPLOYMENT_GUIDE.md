@@ -25,6 +25,14 @@ Use a single migration job when your host separates build and deployment steps. 
 
 ## Release checks
 
+Use this branch order for a release.
+
+1. Open the feature branch pull request against `staging`. In the description, list the affected modules, any database migrations, and where to find the test evidence.
+2. Review the changes and check **Deployment evidence** on the proposed commit before merging into `staging`. Test the staging build with sample data, including upload, Excel download and cross-company access.
+3. After staging verification, open a pull request from `staging` to `main`. Use the staging test results to decide whether to approve the release.
+
+Database backups and uploaded files belong in private storage outside the application branches.
+
 - The **Deployment evidence** workflow runs Django and Playwright on every branch push and can also be run from GitHub Actions. After pushing the workflow, set the Render service's **Auto-Deploy** to **After CI Checks Pass**. Render then uses the check result when deciding whether to auto-deploy each new commit on its linked branch. [Render CI integration](https://render.com/docs/deploys#integrating-with-ci)
 - For a dashboard-initiated manual deploy, first run the workflow on the branch or commit you will deploy and check that the evidence passed. Render treats dashboard manual deploys independently of the auto-deploy checks. [Test evidence instructions](TEST_AUTOMATION.md#save-deployment-test-evidence)
 - Create two test companies. Verify that an unrelated account receives 404 for another company's batch, original file and saved export links. Confirm that a viewer can read its company's history and receives 403 for mutation requests.
