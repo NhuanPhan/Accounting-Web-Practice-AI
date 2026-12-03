@@ -22,4 +22,6 @@ class SmartLedgerLoginView(LoginView):
     def get_default_redirect_url(self):
         if platform_role(self.request.user) != PlatformAccess.Role.USER:
             return reverse("platform-users")
+        if not hasattr(self.request.user, "membership") and hasattr(self.request.user, "join_request"):
+            return reverse("join-status")
         return super().get_default_redirect_url()

@@ -1,4 +1,5 @@
 import os
+from datetime import timedelta
 from io import StringIO
 from pathlib import Path
 from wsgiref.simple_server import WSGIRequestHandler, make_server
@@ -7,6 +8,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.staticfiles.handlers import StaticFilesHandler
 from django.core.management import call_command
 from django.core.wsgi import get_wsgi_application
+from django.utils import timezone
 
 
 class QuietRequestHandler(WSGIRequestHandler):
@@ -19,8 +21,9 @@ def main():
     application = StaticFilesHandler(get_wsgi_application())
     call_command("migrate", interactive=False, verbosity=0)
 
-    from register.models import Company, Membership
+    from register.models import Company, CompanyCreationCode, Membership
     from register.tests.fixtures import reconciliation_sample_xlsx, sample_xlsx
+    from register.workspace.registration import hash_code
 
     user_model = get_user_model()
     founder = user_model.objects.create_user(
@@ -29,6 +32,13 @@ def main():
     )
     member = user_model.objects.create_user(username="evidence-standard-user", password="Synthetic-browser-test-only-2026")
     call_command("platform_owner", founder.username, verbosity=0, stdout=StringIO())
+    expires_at = timezone.now() + timedelta(days=7)
+    CompanyCreationCode.objects.bulk_create([
+        CompanyCreationCode(
+            code_hash=hash_code(f"synthetic-browser-company-{index}"), issued_by=founder, expires_at=expires_at,
+        )
+        for index in range(1, 51)
+    ])
 
     company = Company.objects.create(name="Example Logistics")
     Membership.objects.create(user=founder, company=company, role=Membership.Role.OWNER)

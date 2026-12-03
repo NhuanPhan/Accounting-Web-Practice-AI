@@ -16,6 +16,9 @@
   <div><span>{% translate "Active accounts" %}</span><strong>{{ active_count }}</strong></div>
   <div><span>{% translate "Locked accounts" %}</span><strong>{{ locked_count }}</strong></div>
 </div>
+{% if pending_count %}
+<div class="actions"><a class="button outline" href="{% url 'platform-users' %}?company=unassigned&amp;status=pending&amp;requested_company={{ target_company.pk }}">{% translate "Join requests" %} · {{ pending_count }}</a></div>
+{% endif %}
 <section class="card document-card company-members" aria-labelledby="members-heading">
   <h2 id="members-heading">{% translate "Company members" %}</h2>
   {% url 'platform-company' target_company.pk as members_url %}
@@ -45,16 +48,37 @@
 </section>
 
 {% if can_change_company %}
+<section class="card review-card" aria-labelledby="member-limit-heading">
+  <h2 id="member-limit-heading">{% translate "Member limit" %}</h2>
+  <p>{% blocktranslate with used=member_count limit=target_company.max_members %}Member slots used: {{ used }} of {{ limit }}.{% endblocktranslate %}</p>
+  {% if over_member_limit and not target_company.archived_at %}
+  <p class="notice review-notice">{% blocktranslate with required=member_count %}This company exceeds its member limit. Set the limit to at least {{ required }} to cover its existing members.{% endblocktranslate %}</p>
+  {% endif %}
+  <form method="post" action="{% url 'platform-company-member-limit' target_company.pk %}">
+    {% csrf_token %}{{ member_limit_form.as_p }}
+    <div class="actions">
+      <button class="button outline" type="submit">{% translate "Save member limit" %}</button>
+      <a class="button outline" href="{% url 'platform-company-activity' target_company.pk %}">{% translate "Activity history" %}</a>
+    </div>
+  </form>
+</section>
 <section class="card review-card" aria-labelledby="workspace-access-heading">
   <h2 id="workspace-access-heading">{% translate "Workspace access" %}</h2>
   {% if own_company and not target_company.archived_at %}
   <p>{% translate "You cannot archive a company you belong to." %}</p>
   {% else %}
   {% if target_company.archived_at %}
-  <p>{% translate "Restoring this company returns workspace access to members with active accounts." %}</p>
+  <p>{% blocktranslate count count=restored_active_count %}After restoration, {{ count }} account will have workspace access.{% plural %}After restoration, {{ count }} accounts will have workspace access.{% endblocktranslate %} {% translate "Individually locked accounts stay locked and still use a member slot." %}</p>
   {% else %}
   <p>{% translate "Archiving blocks workspace access and locks member sign-in for standard accounts. Invoices, files and processing history are retained." %}</p>
   {% endif %}
+  {% if target_company.archived_at and over_member_limit %}
+  <p class="notice review-notice" id="restore-limit-notice">{% blocktranslate with limit=target_company.max_members required=member_count %}Increase the member limit from {{ limit }} to at least {{ required }} before restoring this company.{% endblocktranslate %}</p>
+  <div class="actions">
+    <button class="button primary" type="button" disabled aria-describedby="restore-limit-notice">{% translate "Restore company" %}</button>
+    <a class="button outline" href="#id_max_members">{% translate "Update member limit" %}</a>
+  </div>
+  {% else %}
   <form method="post" action="{% url 'platform-company-update' target_company.pk %}">
     {% csrf_token %}
     <div class="actions"><label for="company-status-reason">{% translate "Reason" %}</label></div>
@@ -66,6 +90,7 @@
     <div class="actions"><button class="button outline" type="submit" name="action" value="archive">{% translate "Archive company" %}</button></div>
     {% endif %}
   </form>
+  {% endif %}
   {% endif %}
 </section>
 {% endif %}

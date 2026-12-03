@@ -780,8 +780,8 @@ msgstr "Quản lý quyền truy cập vào %(company_name)s."
 msgid "Manage company"
 msgstr "Quản lý công ty"
 
-msgid "Manages company members in People, configures calculation settings, and confirms cleanup."
-msgstr "Quản lý thành viên trong mục Thành viên, chỉnh cài đặt tính toán và xác nhận xóa dữ liệu."
+msgid "Manages members in Company administration, configures calculation settings, and confirms cleanup."
+msgstr "Quản lý thành viên trong mục Quản trị công ty, chỉnh cài đặt tính toán và xác nhận xóa dữ liệu."
 
 msgid "Matched"
 msgstr "Đã khớp"
@@ -1888,3 +1888,415 @@ msgstr "Sắp xếp giảm dần"
 
 msgid "Reset sorting"
 msgstr "Về thứ tự mặc định"
+
+msgid "Confirm that you want to permanently remove this company."
+msgstr "Hãy xác nhận bạn muốn xóa vĩnh viễn công ty này."
+
+msgid "I confirm that I want to permanently remove this company."
+msgstr "Tôi xác nhận muốn xóa vĩnh viễn công ty này."
+
+msgid "Company admin"
+msgstr "Quản trị viên công ty"
+
+msgid "In progress"
+msgstr "Đang chờ duyệt"
+
+msgid "Declined"
+msgstr "Đã từ chối"
+
+msgid "Changed company role"
+msgstr "Đã đổi vai trò trong công ty"
+
+msgid "Approved join request"
+msgstr "Đã duyệt yêu cầu gia nhập"
+
+msgid "Declined join request"
+msgstr "Đã từ chối yêu cầu gia nhập"
+
+msgid "Restore this company before updating member roles."
+msgstr "Hãy khôi phục công ty trước khi cập nhật vai trò thành viên."
+
+msgid "Restore this company before reviewing join requests."
+msgstr "Hãy khôi phục công ty trước khi xử lý yêu cầu gia nhập."
+
+msgid "This join request has already been reviewed."
+msgstr "Yêu cầu gia nhập này đã được xử lý."
+
+msgid "This account cannot join the company."
+msgstr "Tài khoản này chưa thể gia nhập công ty."
+
+msgid "More than one company uses this name. Ask for an invitation code."
+msgstr "Có nhiều công ty sử dụng tên này. Hãy xin mã mời."
+
+msgid "This company is archived and cannot accept join requests."
+msgstr "Công ty này đã được lưu trữ và hiện không nhận yêu cầu gia nhập."
+
+msgid "Confirm that you want to send a join request."
+msgstr "Hãy xác nhận bạn muốn gửi yêu cầu gia nhập."
+
+msgid "The company changed. Check the name and submit again."
+msgstr "Thông tin công ty đã thay đổi. Hãy kiểm tra tên và gửi lại."
+
+msgid "Create a company workspace, use an invitation code, or request to join an existing company."
+msgstr "Tạo không gian công ty, dùng mã mời hoặc gửi yêu cầu gia nhập công ty hiện có."
+
+msgid "This company already exists. A company owner or admin must approve access."
+msgstr "Công ty này đã tồn tại. Chủ công ty hoặc quản trị viên công ty cần duyệt quyền truy cập."
+
+msgid "I want to send a request to join this company."
+msgstr "Tôi muốn gửi yêu cầu gia nhập công ty này."
+
+msgid "Send join request"
+msgstr "Gửi yêu cầu gia nhập"
+
+msgid "Join request"
+msgstr "Yêu cầu gia nhập"
+
+msgid "Join requests"
+msgstr "Yêu cầu gia nhập"
+
+msgid "Your request is waiting for a company owner or admin to review it."
+msgstr "Yêu cầu của bạn đang chờ chủ công ty hoặc quản trị viên công ty xem xét."
+
+msgid "This company is currently unavailable."
+msgstr "Công ty này hiện không khả dụng."
+
+msgid "The company declined your join request. Contact the company if you need access."
+msgstr "Công ty đã từ chối yêu cầu gia nhập của bạn. Hãy liên hệ công ty nếu bạn cần quyền truy cập."
+
+msgid "Refresh status"
+msgstr "Cập nhật trạng thái"
+
+msgid "Manage access"
+msgstr "Quản lý truy cập"
+
+msgid "Approved applicants can process invoices in this company."
+msgstr "Người được duyệt có thể xử lý hóa đơn trong công ty này."
+
+msgid "Approve request"
+msgstr "Duyệt yêu cầu"
+
+msgid "Decline request"
+msgstr "Từ chối yêu cầu"
+
+msgid "No join requests are waiting for review."
+msgstr "Hiện không có yêu cầu gia nhập nào chờ duyệt."
+
+msgid "Choose Lock or Unlock and enter a reason."
+msgstr "Hãy chọn Khóa hoặc Mở khóa và nhập lý do."
+
+msgid "Join request approved."
+msgstr "Đã duyệt yêu cầu gia nhập."
+
+msgid "Join request declined."
+msgstr "Đã từ chối yêu cầu gia nhập."
+
+msgid "A join applicant must be approved before receiving admin access."
+msgstr "Người gửi yêu cầu gia nhập phải được duyệt trước khi có thể nhận quyền quản trị."
+
+msgid "Company admin access"
+msgstr "Quyền quản trị công ty"
+
+msgid "Company admins manage members and join requests for this company."
+msgstr "Quản trị viên công ty quản lý thành viên và yêu cầu gia nhập của công ty này."
+
+msgid "Set role to Processor"
+msgstr "Chuyển về vai trò Người xử lý"
+
+msgid "Grant company admin access"
+msgstr "Cấp quyền quản trị công ty"
+
+msgid "Company unavailable"
+msgstr "Công ty không khả dụng"
+
+msgid "Register with a new company name, use an invitation code, or confirm a request to join an existing company. Join requests wait for approval in Company administration."
+msgstr "Đăng ký với tên công ty mới, dùng mã mời hoặc xác nhận gửi yêu cầu gia nhập công ty hiện có. Yêu cầu chờ duyệt trong mục Quản trị công ty."
+
+msgid "Reviews join requests and manages eligible member accounts in this company."
+msgstr "Duyệt yêu cầu gia nhập và quản lý tài khoản thành viên đủ điều kiện trong công ty này."
+
+msgid "Review request"
+msgstr "Xem yêu cầu"
+
+msgid "Username, email, or company"
+msgstr "Tên đăng nhập, email hoặc công ty"
+
+msgid "Unlock the applicant's account before approving this request."
+msgstr "Hãy mở khóa tài khoản người đăng ký trước khi duyệt yêu cầu."
+
+msgid "A company owner or company admin from this company can review the request in Company administration → Join requests."
+msgstr "Chủ công ty hoặc quản trị viên của công ty này có thể xử lý yêu cầu trong Quản trị công ty → Yêu cầu gia nhập."
+
+msgid "System admin access"
+msgstr "Quyền quản trị hệ thống"
+
+msgid "Grant system admin access"
+msgstr "Cấp quyền quản trị hệ thống"
+
+msgid "Revoke system admin access"
+msgstr "Thu hồi quyền quản trị hệ thống"
+
+msgid "As the owner of %(company_name)s, this account already has company administration access. Company owners can grant Company Admin to eligible members in Company administration."
+msgstr "Tài khoản này là chủ của %(company_name)s và đã có quyền quản trị công ty. Chủ công ty có thể cấp quyền quản trị công ty cho thành viên đủ điều kiện trong mục Quản trị công ty."
+
+msgid "Manage company members"
+msgstr "Quản lý thành viên công ty"
+
+msgid "Company administration"
+msgstr "Quản trị công ty"
+
+msgid "Pending join requests"
+msgstr "Yêu cầu gia nhập đang chờ"
+
+msgid "Submitted join request"
+msgstr "Đã gửi yêu cầu gia nhập"
+
+msgid "Created company"
+msgstr "Đã tạo công ty"
+
+msgid "Renamed company"
+msgstr "Đã đổi tên công ty"
+
+msgid "Changed member limit"
+msgstr "Đã đổi giới hạn thành viên"
+
+msgid "Restore this company before changing its name."
+msgstr "Hãy khôi phục công ty trước khi đổi tên."
+
+msgid "This company name is already in use."
+msgstr "Tên công ty này đã được sử dụng."
+
+msgid "The company has reached its member limit. Ask the system owner to increase it."
+msgstr "Công ty đã đạt giới hạn thành viên. Hãy yêu cầu chủ hệ thống tăng giới hạn."
+
+msgid "Company creation code"
+msgstr "Mã tạo công ty"
+
+msgid "A code from the system owner is required to create a company."
+msgstr "Cần mã từ chủ hệ thống để tạo công ty."
+
+msgid "This company creation code is invalid, expired, or already used."
+msgstr "Mã tạo công ty không hợp lệ, đã hết hạn hoặc đã được sử dụng."
+
+msgid "Company name"
+msgstr "Tên công ty"
+
+msgid "Enter a company name of up to 150 characters."
+msgstr "Hãy nhập tên công ty tối đa 150 ký tự."
+
+msgid "Company name updated."
+msgstr "Đã cập nhật tên công ty."
+
+msgid "Maximum members"
+msgstr "Số thành viên tối đa"
+
+msgid "Member limit updated."
+msgstr "Đã cập nhật giới hạn thành viên."
+
+msgid "Company settings"
+msgstr "Cài đặt công ty"
+
+msgid "Member slots used: %(used)s of %(limit)s."
+msgstr "Đã dùng %(used)s trong số %(limit)s chỗ thành viên."
+
+msgid "Save company name"
+msgstr "Lưu tên công ty"
+
+msgid "The company owner reviews applications. Approved applicants receive the role shown below."
+msgstr "Chủ công ty duyệt yêu cầu gia nhập. Người được duyệt sẽ nhận vai trò hiển thị bên dưới."
+
+msgid "Requested role"
+msgstr "Vai trò đề nghị"
+
+msgid "Creating a company requires a code from the system owner. Joining an existing company requires its owner's approval."
+msgstr "Để tạo công ty cần có mã của chủ hệ thống. Để gia nhập công ty hiện có cần được chủ công ty duyệt."
+
+msgid "This company already exists. Its owner must approve access."
+msgstr "Công ty này đã tồn tại. Chủ công ty cần duyệt quyền truy cập."
+
+msgid "Your request is waiting for the company owner to review it."
+msgstr "Yêu cầu của bạn đang chờ chủ công ty xem xét."
+
+msgid "Company creation codes"
+msgstr "Mã tạo công ty"
+
+msgid "Give this code to the person who will register and own a new company. Each code can be used once within seven days."
+msgstr "Gửi mã cho người sẽ đăng ký và sở hữu công ty mới. Mỗi mã dùng một lần trong vòng 7 ngày."
+
+msgid "Copy this code before leaving the page."
+msgstr "Sao chép mã trước khi rời trang."
+
+msgid "Generate company code"
+msgstr "Tạo mã công ty"
+
+msgid "Member limit"
+msgstr "Giới hạn thành viên"
+
+msgid "Save member limit"
+msgstr "Lưu giới hạn thành viên"
+
+msgid "Activity history"
+msgstr "Lịch sử hoạt động"
+
+msgid "The company owner can review the request in Company administration → Join requests."
+msgstr "Chủ công ty có thể xử lý yêu cầu trong Quản trị công ty → Yêu cầu gia nhập."
+
+msgid "Company admins manage member accounts and can view pending join requests."
+msgstr "Quản trị viên công ty quản lý tài khoản thành viên và xem được yêu cầu gia nhập đang chờ."
+
+msgid "Ask the system owner for a company creation code. To join an existing company, use an invitation or submit a join request for its owner to approve."
+msgstr "Xin mã tạo công ty từ chủ hệ thống. Để gia nhập công ty hiện có, hãy dùng lời mời hoặc gửi yêu cầu để chủ công ty duyệt."
+
+msgid "Increase the member limit from %(limit)s to at least %(required)s before restoring this company."
+msgstr "Hãy tăng giới hạn thành viên từ %(limit)s lên ít nhất %(required)s trước khi khôi phục công ty."
+
+msgid "This company exceeds its member limit. Set the limit to at least %(required)s to cover its existing members."
+msgstr "Công ty đang vượt giới hạn thành viên. Hãy đặt giới hạn ít nhất %(required)s để đủ chỗ cho các thành viên hiện có."
+
+msgid "After restoration, %(count)s account will have workspace access."
+msgid_plural "After restoration, %(count)s accounts will have workspace access."
+msgstr[0] "Sau khi khôi phục, %(count)s tài khoản sẽ có quyền truy cập không gian làm việc."
+
+msgid "Individually locked accounts stay locked and still use a member slot."
+msgstr "Tài khoản bị khóa riêng vẫn giữ trạng thái khóa và vẫn chiếm chỗ thành viên."
+
+msgid "Update member limit"
+msgstr "Đi tới giới hạn thành viên"
+
+msgid "For companies new to SmartLedger."
+msgstr "Dành cho công ty chưa có trên SmartLedger."
+
+msgid "Joining an existing company? Enter its name or use your invitation code."
+msgstr "Để gia nhập công ty hiện có, hãy nhập tên công ty hoặc dùng mã mời."
+
+msgid "Request a company creation code"
+msgstr "Yêu cầu mã tạo công ty"
+
+msgid "Back to registration"
+msgstr "Quay lại đăng ký"
+
+msgid "The system team will review your request. Use the same company name and username when you register with the code."
+msgstr "Bộ phận quản trị sẽ xem xét yêu cầu. Khi có mã, hãy đăng ký bằng đúng tên công ty và tên đăng nhập đã gửi."
+
+msgid "Desired username"
+msgstr "Tên đăng nhập dự kiến"
+
+msgid "Contact email"
+msgstr "Email liên hệ"
+
+msgid "gmail.co does not accept email. If you use Gmail, check for @gmail.com."
+msgstr "Tên miền gmail.co không nhận thư. Nếu bạn dùng Gmail, hãy kiểm tra lại đuôi @gmail.com."
+
+msgid "Send code request"
+msgstr "Gửi yêu cầu cấp mã"
+
+msgid "I already have a company creation code"
+msgstr "Tôi đã có mã tạo công ty"
+
+msgid "This company already exists. Send a join request from Create an account."
+msgstr "Công ty này đã tồn tại. Hãy gửi yêu cầu gia nhập từ trang Tạo tài khoản."
+
+msgid "This username is already in use. Choose another username."
+msgstr "Tên đăng nhập này đã được sử dụng. Hãy chọn tên đăng nhập khác."
+
+msgid "Code request sent. Return here with the code the system owner gives you."
+msgstr "Đã gửi yêu cầu cấp mã. Hãy quay lại trang này khi nhận được mã từ chủ hệ thống."
+
+msgid "This company creation code is invalid for this company and username, expired, or already used."
+msgstr "Mã tạo công ty không hợp lệ với tên công ty và tên đăng nhập này, đã hết hạn hoặc đã được sử dụng."
+
+msgid "Company and owner account created successfully. Sign in to open your workspace."
+msgstr "Đã tạo công ty và tài khoản chủ công ty. Hãy đăng nhập để mở không gian làm việc."
+
+msgid "Company code requests"
+msgstr "Yêu cầu mã tạo công ty"
+
+msgid "Review requests from people registering a new company."
+msgstr "Xem yêu cầu cấp mã của người đăng ký công ty mới."
+
+msgid "Requested"
+msgstr "Ngày gửi yêu cầu"
+
+msgid "No company code requests yet."
+msgstr "Chưa có yêu cầu cấp mã tạo công ty."
+
+msgid "Company created"
+msgstr "Đã tạo công ty"
+
+msgid "Code issued"
+msgstr "Đã cấp mã"
+
+msgid "Code expired"
+msgstr "Mã đã hết hạn"
+
+msgid "Awaiting code"
+msgstr "Chờ cấp mã"
+
+msgid "Request details"
+msgstr "Chi tiết yêu cầu"
+
+msgid "Code expires"
+msgstr "Mã hết hạn lúc"
+
+msgid "Company creation code generated"
+msgstr "Đã tạo mã công ty"
+
+msgid "Copy this code before leaving the page and share it with the requester."
+msgstr "Sao chép mã trước khi rời trang và gửi cho người yêu cầu."
+
+msgid "A replacement code disables the previous code."
+msgstr "Khi cấp mã thay thế, mã trước đó sẽ hết hiệu lực."
+
+msgid "Generate replacement code"
+msgstr "Tạo mã thay thế"
+
+msgid "Generate a code after confirming your agreement with this company. The code can be used once within seven days."
+msgstr "Tạo mã sau khi xác nhận thỏa thuận với công ty. Mã dùng được một lần trong vòng 7 ngày."
+
+msgid "The system owner can issue a code for this request."
+msgstr "Chủ hệ thống có thể cấp mã cho yêu cầu này."
+
+msgid "This request has already been used to create a company."
+msgstr "Yêu cầu này đã được dùng để tạo công ty."
+
+msgid "A valid code has already been issued for this request."
+msgstr "Yêu cầu này đã có mã còn hiệu lực."
+
+msgid "The company name or username is already in use."
+msgstr "Tên công ty hoặc tên đăng nhập đã được sử dụng."
+
+msgid "Issued company creation code"
+msgstr "Đã cấp mã tạo công ty"
+
+msgid "Notifications"
+msgstr "Thông báo"
+
+msgid "Unread notifications"
+msgstr "Thông báo chưa đọc"
+
+msgid "Mark all as read"
+msgstr "Đánh dấu tất cả là đã đọc"
+
+msgid "New join request"
+msgstr "Yêu cầu gia nhập mới"
+
+msgid "New company code request"
+msgstr "Yêu cầu cấp mã công ty mới"
+
+msgid "No unread notifications."
+msgstr "Không có thông báo chưa đọc."
+
+msgid "All join requests"
+msgstr "Tất cả yêu cầu gia nhập"
+
+msgid "Generated company invitation"
+msgstr "Đã tạo lời mời gia nhập công ty"
+
+msgid "Showing %(shown)s of %(total)s unread notifications."
+msgstr "Đang hiển thị %(shown)s trong số %(total)s thông báo chưa đọc."
+
+msgid "Could not update notifications. Please try again."
+msgstr "Chưa cập nhật được thông báo. Hãy thử lại."
+
+msgid "On Create an account, select Request a company creation code for a new company. Enter the code the system owner shares with you, create the account, then sign in. To join an existing company, use an invitation or submit a join request for its owner to approve."
+msgstr "Trên trang Tạo tài khoản, chọn Yêu cầu mã tạo công ty để đăng ký công ty mới. Khi nhận mã từ chủ hệ thống, hãy nhập mã, tạo tài khoản rồi đăng nhập. Để gia nhập công ty hiện có, dùng lời mời hoặc gửi yêu cầu cho chủ công ty duyệt."

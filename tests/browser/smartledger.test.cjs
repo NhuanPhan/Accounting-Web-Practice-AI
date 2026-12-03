@@ -96,10 +96,18 @@ async function openPage(t, options = {}) {
   return page;
 }
 
-async function register(page, prefix, invite = "") {
+let creationCodeIndex = 0;
+
+function newRegistration(prefix) {
   const suffix = randomBytes(5).toString("hex");
-  const username = `${prefix}-${suffix}`;
-  const password = "Browser-test-" + randomBytes(12).toString("hex");
+  return {
+    username: `${prefix}-${suffix}`,
+    password: "Browser-test-" + randomBytes(12).toString("hex"),
+    company: `Workspace ${suffix}`,
+  };
+}
+
+async function fillRegistration(page, { username, password, company }, invite, creationCode) {
   await page.goto("/sign-up/");
   await page.getByLabel("Username:", { exact: true }).fill(username);
   await page.getByLabel("Password:", { exact: true }).fill(password);
@@ -107,11 +115,32 @@ async function register(page, prefix, invite = "") {
   if (invite) {
     await page.getByLabel("Invitation code:", { exact: true }).fill(invite);
   } else {
-    await page.getByLabel("New company name:", { exact: true }).fill(`Workspace ${suffix}`);
+    await page.getByLabel("Company name:", { exact: true }).fill(company);
+    await page.getByText("I already have a company creation code", { exact: true }).click();
+    await page.getByLabel("Company creation code:", { exact: true }).fill(creationCode);
   }
   await page.getByRole("button", { name: "Create account", exact: true }).click();
-  await page.getByRole("heading", { name: "Supplier invoices", exact: true }).waitFor();
-  return { username, password, company: invite ? null : `Workspace ${suffix}` };
+}
+
+async function register(page, prefix, invite = "", { account = newRegistration(prefix), code = "" } = {}) {
+  await fillRegistration(page, account, invite, invite ? "" : code || `synthetic-browser-company-${++creationCodeIndex}`);
+  if (!invite) {
+    await page.getByText("Company and owner account created successfully. Sign in to open your workspace.", { exact: true }).waitFor();
+    if (code) await captureEvidence(page, "87-company-created-sign-in");
+    await signIn(page, account.username, account.password);
+  }
+  await page.getByRole("heading", { name: invite ? "Join request" : "Supplier invoices", exact: true }).waitFor();
+  return { ...account, company: invite ? null : account.company };
+}
+
+async function approveInvited(owner, applicant, username) {
+  await owner.goto("/people/requests/");
+  await owner.getByRole("row").filter({ hasText: username })
+    .getByRole("button", { name: "Approve request", exact: true }).click();
+  await owner.getByText("Join request approved.", { exact: true }).waitFor();
+  await applicant.goto("/join-status/");
+  await applicant.getByRole("heading", { name: "Supplier invoices", exact: true }).waitFor();
+  await owner.goto("/people/");
 }
 
 async function signIn(page, username, password) {
@@ -504,7 +533,7 @@ browserTest("enforce invitations, viewer permissions, and separation between wor
   await register(owner, "owner");
   await upload(owner, [sampleXml]);
   const ownerBatch = new URL(owner.url()).pathname;
-  await owner.getByRole("link", { name: "People", exact: true }).click();
+  await owner.getByRole("link", { name: "Company administration", exact: true }).click();
   await assertSortCycle(owner, "Username", "username");
   await owner.getByLabel("Role:", { exact: true }).selectOption("viewer");
   await owner.getByRole("button", { name: "Generate invitation", exact: true }).click();
@@ -513,6 +542,7 @@ browserTest("enforce invitations, viewer permissions, and separation between wor
 
   const viewer = await openPage(t);
   const member = await register(viewer, "viewer", code);
+  await approveInvited(owner, viewer, member.username);
   assert.equal(await viewer.getByRole("button", { name: "Process files" }).count(), 0);
   assert.equal((await viewer.goto(ownerBatch)).status(), 200);
   assert.equal(await viewer.getByRole("button", { name: "Download Excel", exact: true }).count(), 0);
@@ -591,6 +621,23 @@ browserTest("persist dark mode across pages and keep recent uploads below the fu
   assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), "dark");
   assert.notEqual(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor), lightBackground);
+  assert.equal(await page.getByRole("link", { name: "Settings", exact: true }).locator("svg.settings-icon").count(), 1);
+  assert.equal(await page.getByRole("link", { name: "Company administration", exact: true }).locator("svg.people-icon").count(), 1);
+  const colors = await page.evaluate(() => {
+    const background = (selector) => getComputedStyle(document.querySelector(selector)).backgroundColor;
+    return {
+      sidebar: background(".sidebar"),
+      workspace: background(".workspace-bar"),
+      signOut: background(".sign-out"),
+      themeCard: getComputedStyle(document.querySelector(".theme-picker").closest(".card")).backgroundColor,
+      selectedTheme: background('.theme-picker [aria-pressed="true"]'),
+      otherTheme: background('.theme-picker [aria-pressed="false"]'),
+    };
+  });
+  assert.notEqual(colors.sidebar, colors.workspace);
+  assert.notEqual(colors.sidebar, colors.signOut);
+  assert.notEqual(colors.themeCard, colors.otherTheme);
+  assert.notEqual(colors.selectedTheme, colors.otherTheme);
   await captureEvidence(page, "47-dark-mode-utilities");
 
   for (let batch = 0; batch < 4; batch++) {
@@ -622,10 +669,21 @@ browserTest("persist dark mode across pages and keep recent uploads below the fu
 
   await page.getByRole("link", { name: "History", exact: true }).click();
   assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
+  const historyTabs = page.locator(".history-tabs");
+  assert.equal(await historyTabs.getByRole("link", { name: /^Uploaded batches/ }).getAttribute("aria-current"), "page");
+  assert.notEqual(
+    await historyTabs.getByRole("link", { name: /^Uploaded batches/ }).evaluate((tab) => getComputedStyle(tab).backgroundColor),
+    await historyTabs.getByRole("link", { name: /^Excel exports/ }).evaluate((tab) => getComputedStyle(tab).backgroundColor)
+  );
   await page.getByRole("button", { name: "More actions", exact: true }).first().click();
-  await page.getByRole("link", { name: "View calculations", exact: true }).waitFor();
+  const calculations = page.getByRole("link", { name: "View calculations", exact: true });
+  await calculations.waitFor();
   await captureEvidence(page, "50-dark-mode-history");
-  await page.keyboard.press("Escape");
+  await calculations.click();
+  const reports = page.getByRole("navigation", { name: "Calculation report sections" });
+  await reports.getByRole("link", { name: "By supplier", exact: true }).click();
+  assert.equal(await reports.getByRole("link", { name: "By supplier", exact: true }).getAttribute("aria-current"), "page");
+  await captureEvidence(page, "72-dark-mode-calculation-navigation");
 
   await page.getByRole("link", { name: "Utilities", exact: true }).click();
   await page.getByRole("button", { name: "Light", exact: true }).click();
@@ -720,14 +778,16 @@ browserTest("system owner grants and revokes admin while admin locks and unlocks
   await participant.getByRole("heading", { name: "Supplier invoices", exact: true }).waitFor();
   await signIn(founder, "evidence-system-owner", testPassword);
   await founder.getByRole("heading", { name: "User administration", exact: true }).waitFor();
+  assert.equal(await founder.getByRole("link", { name: "User administration", exact: true })
+    .locator("svg.administration-icon").count(), 1);
   await assertSortCycle(founder, "Company owner", "owner");
   await captureEvidence(founder, "66-company-owner-sort-reset");
   await openManagedCompany(founder, colleague.company);
   await assertSortCycle(founder, "Username", "username");
   assert.equal(await founder.getByRole("link", { name: "evidence-standard-user", exact: true }).count(), 0);
   await founder.getByRole("link", { name: colleague.username, exact: true }).click();
-  await founder.getByRole("button", { name: "Grant admin access", exact: true }).click();
-  await founder.getByRole("button", { name: "Revoke admin access", exact: true }).waitFor();
+  await founder.getByRole("button", { name: "Grant system admin access", exact: true }).click();
+  await founder.getByRole("button", { name: "Revoke system admin access", exact: true }).waitFor();
   await founder.getByRole("link", { name: "User administration", exact: true }).first().click();
   await openManagedCompany(founder, colleague.company);
   await founder.getByRole("row").filter({ hasText: colleague.username }).getByText("System admin", { exact: true }).waitFor();
@@ -737,7 +797,7 @@ browserTest("system owner grants and revokes admin while admin locks and unlocks
   await admin.getByRole("link", { name: "User administration", exact: true }).click();
   await openManagedCompany(admin, "Example Logistics");
   await admin.getByRole("link", { name: "evidence-standard-user", exact: true }).click();
-  assert.equal(await admin.getByRole("button", { name: "Grant admin access", exact: true }).count(), 0);
+  assert.equal(await admin.getByRole("button", { name: "Grant system admin access", exact: true }).count(), 0);
   await admin.getByLabel("Reason", { exact: true }).fill("   ");
   await admin.getByRole("button", { name: "Lock account", exact: true }).click();
   const lockError = admin.getByRole("alert");
@@ -760,8 +820,8 @@ browserTest("system owner grants and revokes admin while admin locks and unlocks
   await participant.getByRole("button", { name: "Sign in", exact: true }).waitFor();
 
   await founder.getByRole("link", { name: colleague.username, exact: true }).click();
-  await founder.getByRole("button", { name: "Revoke admin access", exact: true }).click();
-  await founder.getByRole("button", { name: "Grant admin access", exact: true }).waitFor();
+  await founder.getByRole("button", { name: "Revoke system admin access", exact: true }).click();
+  await founder.getByRole("button", { name: "Grant system admin access", exact: true }).waitFor();
   assert.equal((await admin.goto("/system/users/")).status(), 403);
   await founder.getByRole("link", { name: "Audit log", exact: true }).click();
   for (const activity of ["Granted admin", "Revoked admin", "Locked account", "Unlocked account"]) {
@@ -774,6 +834,191 @@ browserTest("system owner grants and revokes admin while admin locks and unlocks
   await assertSortCycle(founder, "User", "user", { user: "evidence-system-owner" });
   assert.equal(await founder.getByRole("searchbox", { name: "User", exact: true }).inputValue(), "evidence-system-owner");
   await captureEvidence(founder, "67-audit-sort-reset");
+});
+
+browserTest("provision a company, audit its rename, and approve a join request within its limit", { timeout: 60000 }, async (t) => {
+  const ownerPage = await openPage(t);
+  const admin = await openPage(t);
+  const applicant = await openPage(t);
+  const founder = await openPage(t);
+  const registration = newRegistration("join-owner");
+  await ownerPage.goto("/sign-up/");
+  await ownerPage.getByRole("checkbox", { name: "Request a company creation code" }).check();
+  const requestedCompany = ownerPage.getByLabel("New company name:", { exact: true });
+  const sendCodeRequest = ownerPage.getByRole("button", { name: "Send code request", exact: true });
+  const duplicateWarning = ownerPage.getByText("This company already exists. Send a join request from Create an account.", { exact: true });
+  await requestedCompany.fill(" eXAMPLE  LoGISTICS ");
+  await duplicateWarning.waitFor();
+  assert.equal(await sendCodeRequest.isDisabled(), true);
+  await captureEvidence(ownerPage, "88-duplicate-company-code-request");
+  await requestedCompany.fill(registration.company);
+  await duplicateWarning.waitFor({ state: "hidden" });
+  assert.equal(await sendCodeRequest.isEnabled(), true);
+  await ownerPage.getByLabel("Desired username:", { exact: true }).fill(registration.username);
+  const contactEmail = ownerPage.getByLabel("Contact email:", { exact: true });
+  await contactEmail.fill("company-request@gmail.co");
+  await sendCodeRequest.click();
+  await ownerPage.getByText(/gmail\.co does not accept email/).waitFor();
+  await captureEvidence(ownerPage, "97-invalid-contact-domain");
+  await contactEmail.fill("company-request@gmail.com");
+  assert.equal(await ownerPage.getByLabel("Password:", { exact: true }).isVisible(), false);
+  await captureEvidence(ownerPage, "84-request-company-creation-code");
+  await sendCodeRequest.click();
+  await ownerPage.getByText("Code request sent. Return here with the code the system owner gives you.", { exact: true }).waitFor();
+
+  await signIn(founder, "evidence-system-owner", "Synthetic-browser-test-only-2026");
+  await founder.getByRole("link", { name: "Company code requests · 1", exact: true }).waitFor();
+  const notifications = founder.locator("[data-notifications-url]");
+  const bell = notifications.locator("summary");
+  const adminBadge = founder.getByRole("link", { name: "User administration", exact: true }).first()
+    .locator("[data-notification-count]");
+  await bell.click();
+  await notifications.getByRole("button", { name: /New company code request/ }).waitFor();
+  assert.equal(await adminBadge.textContent(), "1");
+  await captureEvidence(founder, "92-system-unread-notifications");
+  await notifications.getByRole("button", { name: /New company code request/ }).click();
+  await founder.getByRole("heading", { name: registration.company, exact: true }).waitFor();
+  await adminBadge.waitFor({ state: "hidden" });
+  await founder.goto("/system/company-codes/");
+  const request = founder.getByRole("row").filter({ hasText: registration.username });
+  await request.getByText("Awaiting code", { exact: true }).waitFor();
+  await captureEvidence(founder, "85-company-code-request-queue");
+  await request.getByRole("link", { name: registration.company, exact: true }).click();
+  await founder.getByRole("button", { name: "Generate company code", exact: true }).click();
+  const creationCode = await founder.getByRole("status").locator("code").textContent();
+  await fillRegistration(ownerPage, registration, "", "incorrect-creation-code");
+  await ownerPage.getByText(/This company creation code is invalid for this company and username/).waitFor();
+  await captureEvidence(ownerPage, "86-invalid-company-creation-code");
+  const owner = await register(ownerPage, "join-owner", "", { account: registration, code: creationCode });
+  await founder.goto("/system/company-codes/");
+  await request.getByText("Company created", { exact: true }).waitFor();
+  const companyAdminLink = ownerPage.getByRole("navigation", { name: "Workspace", exact: true })
+    .getByRole("link", { name: "Company administration", exact: true });
+  await companyAdminLink.click();
+  await ownerPage.getByRole("button", { name: "Generate invitation", exact: true }).click();
+  const code = await ownerPage.getByRole("status").locator("code").textContent();
+  const delegate = await register(admin, "join-admin", code);
+  await approveInvited(ownerPage, admin, delegate.username);
+  const delegateRow = ownerPage.getByRole("row").filter({ hasText: delegate.username });
+  await delegateRow.getByLabel(`Role for ${delegate.username}`).selectOption("admin");
+  await delegateRow.getByRole("button", { name: "Save role", exact: true }).click();
+  await ownerPage.getByText("Role updated.", { exact: true }).waitFor();
+  const originalName = owner.company;
+  owner.company = `${originalName} Logistics`;
+  await ownerPage.getByLabel("Company name:", { exact: true }).fill(owner.company);
+  await ownerPage.getByRole("button", { name: "Save company name", exact: true }).click();
+  await ownerPage.getByText("Company name updated.", { exact: true }).waitFor();
+  await captureEvidence(ownerPage, "80-company-name-settings");
+  await ownerPage.getByRole("link", { name: "Activity history", exact: true }).click();
+  await ownerPage.getByText(`${originalName} → ${owner.company}`, { exact: true }).waitFor();
+  await captureEvidence(ownerPage, "94-company-activity-history");
+  await ownerPage.getByRole("link", { name: "Overview", exact: true }).click();
+  const badge = companyAdminLink.locator("[data-notification-count]");
+  await badge.waitFor({ state: "hidden" });
+
+  const applicantName = `join-user-${randomBytes(5).toString("hex")}`;
+  await applicant.goto("/sign-up/");
+  await applicant.getByLabel("Username:", { exact: true }).fill(applicantName);
+  await applicant.getByLabel("Password:", { exact: true }).fill("Synthetic-Join-Request-2026");
+  await applicant.getByLabel("Password confirmation:", { exact: true }).fill("Synthetic-Join-Request-2026");
+  await applicant.getByLabel("Company name:", { exact: true }).fill(owner.company.toUpperCase());
+  const confirm = applicant.getByRole("checkbox", { name: "I want to send a request to join this company." });
+  await confirm.waitFor();
+  await captureEvidence(applicant, "73-existing-company-confirmation");
+  await confirm.check();
+  const joinUsername = applicant.getByLabel("Username:", { exact: true });
+  const sendJoinRequest = applicant.getByRole("button", { name: "Send join request", exact: true });
+  const duplicateUsername = applicant.getByText("This username is already in use. Choose another username.", { exact: true });
+  await joinUsername.fill("EVIDENCE-SYSTEM-OWNER");
+  await duplicateUsername.waitFor();
+  assert.equal(await sendJoinRequest.isDisabled(), true);
+  await captureEvidence(applicant, "89-duplicate-username-join-request");
+  await joinUsername.fill(applicantName);
+  await duplicateUsername.waitFor({ state: "hidden" });
+  assert.equal(await sendJoinRequest.isEnabled(), true);
+  await sendJoinRequest.click();
+  await applicant.getByText("In progress", { exact: true }).waitFor();
+  await captureEvidence(applicant, "74-join-request-in-progress");
+  assert.equal((await applicant.goto("/documents/")).status(), 403);
+  await ownerPage.bringToFront();
+  await ownerPage.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await badge.waitFor({ state: "visible" });
+  assert.equal(await badge.textContent(), "1");
+  await captureEvidence(ownerPage, "79-company-administration-pending-badge");
+
+  await founder.bringToFront();
+  await founder.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await adminBadge.waitFor({ state: "visible" });
+  assert.equal(await adminBadge.textContent(), "1");
+  await founder.goto("/system/users/");
+  await bell.click();
+  await notifications.getByRole("button", { name: /New join request/ }).waitFor();
+  await notifications.getByRole("button", { name: "Mark all as read", exact: true }).click();
+  await notifications.getByText("No unread notifications.", { exact: true }).waitFor();
+  await adminBadge.waitFor({ state: "hidden" });
+  await captureEvidence(founder, "93-system-notifications-marked-read");
+  await bell.press("Escape");
+  await founder.getByRole("link", { name: /^Join requests/ }).click();
+  const pending = founder.getByRole("row").filter({ hasText: applicantName });
+  await pending.getByRole("cell", { name: owner.company, exact: true }).waitFor();
+  await captureEvidence(founder, "77-system-join-request-company-column");
+  await pending.getByRole("link", { name: "Review request", exact: true }).click();
+  const joinDetail = founder.getByRole("region", { name: "Join request", exact: true });
+  await joinDetail.getByText(/The company owner can review the request/).waitFor();
+  assert.equal(await joinDetail.getByRole("button", { name: "Approve request", exact: true }).count(), 0);
+  await captureEvidence(founder, "78-system-join-request-review-scope");
+
+  await companyAdminLink.click();
+  await ownerPage.getByRole("heading", { name: "Company administration", exact: true }).waitFor();
+  await ownerPage.getByRole("link", { name: "Join requests · 1", exact: true }).waitFor();
+  const companyNotifications = ownerPage.locator('[data-notifications-url][data-notification-scope="company"]');
+  await companyNotifications.locator("summary").click();
+  const joinNotification = companyNotifications.getByRole("button", { name: new RegExp(applicantName) });
+  await joinNotification.waitFor();
+  await captureEvidence(ownerPage, "95-company-join-notification");
+  await joinNotification.click();
+  await badge.waitFor({ state: "hidden" });
+  await ownerPage.getByRole("link", { name: "All join requests", exact: true }).click();
+  const approval = ownerPage.getByRole("row").filter({ hasText: applicantName })
+    .getByRole("button", { name: "Approve request", exact: true });
+  assert.equal(await approval.isEnabled(), false);
+  await captureEvidence(ownerPage, "81-company-member-limit-reached");
+  await founder.goto("/system/users/");
+  await openManagedCompany(founder, owner.company);
+  await founder.getByLabel("Maximum members:", { exact: true }).fill("3");
+  await founder.getByRole("button", { name: "Save member limit", exact: true }).click();
+  await founder.getByText("Member limit updated.", { exact: true }).waitFor();
+  await founder.getByRole("link", { name: "Activity history", exact: true }).click();
+  await founder.getByText(`${originalName} → ${owner.company}`, { exact: true }).waitFor();
+  await founder.getByText("2 → 3", { exact: true }).waitFor();
+  await captureEvidence(founder, "82-company-activity-history");
+  await ownerPage.reload();
+  await admin.goto("/people/");
+  await admin.getByRole("link", { name: /^Join requests/ }).click();
+  const requestRow = admin.getByRole("row").filter({ hasText: applicantName });
+  assert.equal(await requestRow.getByRole("button", { name: "Approve request", exact: true }).count(), 0);
+  await captureEvidence(admin, "75-company-admin-join-requests");
+  await approval.click();
+  await ownerPage.getByText("Join request approved.", { exact: true }).waitFor();
+  await badge.waitFor({ state: "hidden" });
+  assert.equal((await applicant.goto("/documents/")).status(), 200);
+  assert.equal((await admin.goto("/system/users/")).status(), 403);
+  await admin.goto("/people/");
+  const memberRow = admin.getByRole("row").filter({ hasText: applicantName });
+  await memberRow.getByText("Manage access", { exact: true }).click();
+  await memberRow.getByLabel("Reason", { exact: true }).fill("Company access review");
+  await memberRow.getByRole("button", { name: "Lock account", exact: true }).click();
+  await memberRow.getByText("Locked", { exact: true }).waitFor();
+  await captureEvidence(admin, "76-company-admin-member-lock");
+  await memberRow.getByText("Manage access", { exact: true }).click();
+  await memberRow.getByLabel("Reason", { exact: true }).fill("Company access restored");
+  await memberRow.getByRole("button", { name: "Unlock account", exact: true }).click();
+  await memberRow.getByText("Active", { exact: true }).waitFor();
+  await admin.getByRole("link", { name: "Activity history", exact: true }).click();
+  await admin.getByLabel("Action", { exact: true }).selectOption("lock");
+  await admin.getByRole("button", { name: "Filter", exact: true }).click();
+  await admin.getByRole("cell", { name: "Company access review", exact: true }).waitFor();
+  await captureEvidence(admin, "96-company-admin-filtered-activity");
 });
 
 browserTest("show account roles on desktop and mobile and validate profile and password errors", { timeout: 45000 }, async (t) => {
@@ -867,11 +1112,12 @@ browserTest("lock one company member, archive the workspace, and restore access 
   const owner = await register(companyOwner, "archive-owner");
   await upload(companyOwner, [sampleXml]);
   const batch = new URL(companyOwner.url()).pathname;
-  await companyOwner.getByRole("link", { name: "People", exact: true }).click();
+  await companyOwner.getByRole("link", { name: "Company administration", exact: true }).click();
   await companyOwner.getByLabel("Role:", { exact: true }).selectOption("processor");
   await companyOwner.getByRole("button", { name: "Generate invitation", exact: true }).click();
   const code = await companyOwner.getByRole("status").locator("code").textContent();
   const member = await register(colleague, "archive-processor", code);
+  await approveInvited(companyOwner, colleague, member.username);
 
   await signIn(founder, "evidence-system-owner", "Synthetic-browser-test-only-2026");
   await openManagedCompany(founder, "Example Logistics");
@@ -889,6 +1135,9 @@ browserTest("lock one company member, archive the workspace, and restore access 
   await captureEvidence(founder, "30-company-member-lock");
 
   await founder.goto(company);
+  await founder.getByLabel("Maximum members:", { exact: true }).fill("1");
+  await founder.getByRole("button", { name: "Save member limit", exact: true }).click();
+  await founder.getByText(/Set the limit to at least 2/).waitFor();
   await captureEvidence(founder, "31-company-archive-controls");
   await founder.getByLabel("Reason").fill("Contract ended");
   await founder.getByRole("checkbox", { name: "I confirm all members will lose access to this workspace." }).check();
@@ -915,8 +1164,19 @@ browserTest("lock one company member, archive the workspace, and restore access 
   await companyOwner.getByText(/This company workspace is archived/).waitFor();
   await captureEvidence(companyOwner, "33-archived-workspace-login-blocked");
 
+  const restoreButton = founder.getByRole("button", { name: "Restore company", exact: true });
+  await founder.getByText("Increase the member limit from 1 to at least 2 before restoring this company.", { exact: true }).waitFor();
+  await founder.getByText(/After restoration, 1 account will have workspace access/).waitFor();
+  assert.equal(await restoreButton.isDisabled(), true);
+  await captureEvidence(founder, "83-restore-company-limit-warning");
+  await founder.getByRole("link", { name: "Update member limit", exact: true }).click();
+  assert.equal(new URL(founder.url()).hash, "#id_max_members");
+  await founder.getByLabel("Maximum members:", { exact: true }).fill("2");
+  await founder.getByRole("button", { name: "Save member limit", exact: true }).click();
+  await founder.getByText("Member limit updated.", { exact: true }).waitFor();
+  assert.equal(await restoreButton.isEnabled(), true);
   await founder.getByLabel("Reason").fill("Contract renewed");
-  await founder.getByRole("button", { name: "Restore company", exact: true }).click();
+  await restoreButton.click();
   await founder.getByText("Company restored.", { exact: true }).waitFor();
   const memberRow = founder.getByRole("row").filter({ hasText: member.username });
   await memberRow.getByText("Locked", { exact: true }).waitFor();
@@ -943,7 +1203,7 @@ browserTest("lock one company member, archive the workspace, and restore access 
   await captureEvidence(founder, "61-company-removal-backup");
   await founder.getByRole("checkbox", { name: "I confirm that I have backed up the company data." }).check();
   await founder.getByRole("button", { name: "Continue", exact: true }).click();
-  await founder.getByLabel("Type the company name to confirm").fill(owner.company);
+  await founder.getByRole("checkbox", { name: "I confirm that I want to permanently remove this company." }).check();
   await captureEvidence(founder, "62-company-removal-confirmation");
   await founder.getByRole("button", { name: "Remove company permanently", exact: true }).click();
   await founder.getByText("Company removed permanently.", { exact: true }).waitFor();

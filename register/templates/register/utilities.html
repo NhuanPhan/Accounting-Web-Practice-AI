@@ -116,16 +116,17 @@
       <summary>{% translate "Settings and workspace access" %}</summary>
       <div class="guide-content">
         <p>{% translate "Open Settings to update your profile or check your roles. Choose Security → Change password when you need to change your password." %}</p>
-        <p>{% translate "Register with an invitation code to join an existing company. A registration with a new company name creates a separate workspace." %}</p>
+        <p>{% translate "On Create an account, select Request a company creation code for a new company. Enter the code the system owner shares with you, create the account, then sign in. To join an existing company, use an invitation or submit a join request for its owner to approve." %}</p>
         <dl class="field-grid">
-          <div><dt>{% translate "Owner" %}</dt><dd>{% translate "Manages company members in People, configures calculation settings, and confirms cleanup." %}</dd></div>
+          <div><dt>{% translate "Owner" %}</dt><dd>{% translate "Manages members in Company administration, configures calculation settings, and confirms cleanup." %}</dd></div>
+          <div><dt>{% translate "Company admin" %}</dt><dd>{% translate "Company admins manage member accounts and can view pending join requests." %}</dd></div>
           <div><dt>{% translate "Processor" %}</dt><dd>{% translate "Uploads and corrects invoices, reconciles registers, and creates Excel exports." %}</dd></div>
           <div><dt>{% translate "Viewer" %}</dt><dd>{% translate "Opens company records and downloads existing files." %}</dd></div>
         </dl>
         <div class="actions">
           <a href="{% url 'profile' %}">{% translate "Settings" %}</a>
-          {% if request.user.membership.can_manage %}
-          <a href="{% url 'people' %}">{% translate "People" %}</a>
+          {% if request.user.membership.can_manage_people %}
+          <a href="{% url 'people' %}">{% translate "Company administration" %}</a>
           {% endif %}
         </div>
       </div>

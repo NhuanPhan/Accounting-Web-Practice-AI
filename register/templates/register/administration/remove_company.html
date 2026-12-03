@@ -30,8 +30,8 @@
     {% csrf_token %}
     <input type="hidden" name="step" value="remove">
     <input type="hidden" name="confirmation" value="{{ confirmation }}">
-    <label for="confirm-company-name">{% translate "Type the company name to confirm" %}</label>
-    <input id="confirm-company-name" name="company_name" type="text" maxlength="150" autocomplete="off" required>
+    <label class="check-option"><input type="checkbox" name="confirm_remove" value="yes" required>
+      {% translate "I confirm that I want to permanently remove this company." %}</label>
     <div class="actions"><button class="button danger" type="submit">{% translate "Remove company permanently" %}</button>
       <a class="button outline" href="{% url 'platform-company' target_company.pk %}">{% translate "Cancel" %}</a></div>
   </form>

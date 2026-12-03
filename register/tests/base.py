@@ -1,16 +1,25 @@
 from io import BytesIO
+from datetime import timedelta
+from secrets import token_urlsafe
 from tempfile import TemporaryDirectory
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 from openpyxl import Workbook
 
-from ..models import Company, Membership
+from ..models import Company, CompanyCreationCode, Membership
+from ..workspace.registration import hash_code
 
 
 class RegisterTestCase(TestCase):
+    def company_creation_code(self):
+        code = token_urlsafe(24)
+        CompanyCreationCode.objects.create(code_hash=hash_code(code), expires_at=timezone.now() + timedelta(days=7))
+        return code
+
     @classmethod
     def setUpTestData(cls):
         cls.company = Company.objects.create(name="Example company")

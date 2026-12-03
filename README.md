@@ -18,11 +18,11 @@ Install Python 3.11 or newer. On Windows, open PowerShell in the repository and 
 
 The script installs dependencies in `.venv`, applies database migrations and starts the app at [http://127.0.0.1:8000](http://127.0.0.1:8000). Use `-Port 8001` if the default port is busy. For environment settings and hosted execution, see the [deployment guide](docs/DEPLOYMENT_GUIDE.md).
 
-1. Open the application and choose **Create an account**. Enter a new company name to become its owner.
+1. For a new company, select **Request a company creation code** on **Create an account** and submit the company name, desired username and contact email. System admins can see the request under **User administration → Company code requests**. The System Owner generates a one-time code for that request and shares it manually. Open **I already have a company creation code**, enter the code with the same company name and username, and create the account. Sign in from the confirmation page.
 2. On **Supplier invoices**, upload the [synthetic XML sample](samples/example-invoice.xml) and choose **Process files**.
 3. Open the invoice to see extracted values and the original. Open **View calculations** to see the totals and choose **Download Excel**. A mixed batch asks for confirmation before downloading only the ready invoices, and the workbook lists the excluded files.
 4. Open **History** to open a batch again or download the exact saved workbook.
-5. In **Settings**, the owner can group the summary by supplier and include source subtotal and tax amounts. **People** creates single-use invitations for processors or viewers and changes their roles.
+5. In **Settings**, the owner can group the summary by supplier and include source subtotal and tax amounts. In **Company administration**, the owner can create single-use invitations for processors or viewers and change member roles.
 6. Open **Utilities** for the user guide or to switch the interface between English and Tiếng Việt. SmartLedger remembers the language in this browser.
 
 The overview shows four recent uploads in a collapsible panel. **Documents** and both **History** tabs show six records per page and keep active filters when changing pages. Upload history searches by batch ID or filename. Excel export history also searches by username. On supported tables, click a column heading once for ascending order, again for descending order, and a third time to restore the default. Use **×** to clear the search term or **Clear filters** to reset the full filter form.
@@ -70,7 +70,11 @@ Each batch export includes only eligible records in the selected upload. The app
 
 The summary adds source amounts by currency. Supplier grouping and source subtotal and tax sums are optional workspace settings. If any source subtotal or tax in a group is missing, its aggregate remains blank in Excel. The app preserves source values and does not recalculate VAT or convert currencies. Identifiers and high-precision values beyond Excel's numeric precision are written as text.
 
-Owners manage people and calculation settings. Processors upload, correct and create exports. Viewers can open their workspace records and download existing files. New standalone registrations create separate workspaces. Invitation codes assign the selected role in an existing workspace.
+Company owners manage roles, rename their company, and review join requests in **Company administration**. Company admins can manage access for eligible processors and viewers and see pending join requests in their own company. Processors upload, correct and create exports. Viewers can open their workspace records and download existing files.
+
+Use a System Owner code to create a workspace. Each code can be used once within seven days. For an existing company, submit a join request using its name or a company invitation. Both paths require the Company Owner's approval in **Company administration → Join requests**. The applicant can sign in to see **In progress**. Approval assigns Processor by default or the role selected in the invitation.
+
+Company Owners and Company Admins can open **Activity history** in **Company administration** to see changes for their company, including invitations, join decisions, role changes and account locks or unlocks. The workspace bell and sidebar badge show unread join requests for that company. Opening an alert opens the individual request and marks it as read for that administrator. **Mark all as read** clears the workspace badge for that account. Pending requests remain available in **Join requests**.
 
 ## System user administration
 
@@ -87,11 +91,15 @@ This designates the first system owner. New registrations default to **User** at
 
 Run `manage.py platform_owner` with no username to look up the system owner, then `manage.py changepassword <username>` if the owner forgot their password. Run both commands on the host using the same Python and database settings. A password reset invalidates the old sessions.
 
-When a company stops using SmartLedger, open its name from **User administration**. The system owner can archive a company they do not belong to with a reason and confirmation. Archiving blocks workspace access, invitation redemption and file downloads. Standard member accounts are locked for sign-in and their sessions expire. System managers retain access to system administration. A system owner can restore a company with an assigned company owner. Restore the company before locking or unlocking its members. Active members can sign in again after restoration. Individually locked members still require **Unlock account**. Company records are retained, and archive and restore actions appear in the audit log.
+When a company stops using SmartLedger, open its name from **User administration**. The system owner can archive a company they do not belong to with a reason and confirmation. Archiving blocks workspace access, invitation redemption and file downloads. Standard member accounts are locked for sign-in and their sessions expire. System managers retain access to system administration. To restore the company, it must have an assigned company owner and enough slots for all existing members, including individually locked accounts. **Workspace access** shows the minimum limit and how many accounts will regain access. Save the new limit under **Member limit**, then restore the company. Active members can sign in again after restoration. Individually locked members still require **Unlock account**. Company records are retained, and archive and restore actions appear in the audit log.
 
-**User administration** lists companies with their owners, member counts, and status. Open a company to see its members and active or locked account counts. Company and member lists show six records per page. **Audit log** can be filtered by the user who performed an action.
+**User administration** lists companies with their owners, member counts, and status. Open a company to see its members and active or locked account counts. Company and member lists show six records per page. The **Join requests** directory shows the company separately from the applicant and links to the request details. The System Owner can grant **Company admin** access to eligible members of any company. Company owners can grant it within their own company.
 
-The system owner can permanently remove an archived company outside their own workspace. Review the data inventory and enter the exact company name. If the company has documents, batches, exports, or saved comparisons, confirm that you backed up the data before proceeding to the final confirmation. After removal, standard accounts are locked and listed under **Unassigned accounts**. The audit record remains available.
+The bell in the header shows unread company code and join requests for system owners and system admins. Open an item to read it and go to its details, or choose **Mark all as read**. Read status is saved for each administrator. The request stays available in its queue until it is processed.
+
+The System Owner can set **Maximum members** on the company detail page. The default is two accounts including the Company Owner. Locked members still use a slot. When existing membership exceeds the limit, new approvals wait until the limit is increased or a slot becomes available. **Activity history** shows changes for the selected company, including names and limits before and after an update.
+
+The system owner can permanently remove an archived company outside their own workspace. Review the data inventory and tick the final confirmation checkbox. If the company has documents, batches, exports, or saved comparisons, confirm that you backed up the data before proceeding to the final confirmation. After removal, standard member accounts are locked and listed under **Unassigned accounts**. The audit record remains available.
 
 ## Reconcile an external register
 

@@ -1,8 +1,23 @@
 {% extends 'register/base.html' %}
 {% load i18n %}
-{% block title %}{% translate "People" %}{% endblock %}
+{% block title %}{% translate "Company administration" %}{% endblock %}
 {% block content %}
-<div class="page-heading"><div><h1>{% translate "People" %}</h1><p>{% blocktranslate with company_name=company.name %}Manage access to {{ company_name }}.{% endblocktranslate %}</p></div></div>
+<div class="page-heading"><div><h1>{% translate "Company administration" %}</h1><p>{% blocktranslate with company_name=company.name %}Manage access to {{ company_name }}.{% endblocktranslate %}</p></div>
+  <div class="actions heading-actions">
+    <a class="button outline" href="{% url 'company-activity' %}">{% translate "Activity history" %}</a>
+    <a class="button outline" href="{% url 'company-join-requests' %}">{% translate "Join requests" %}<span data-notification-scope="company" data-notification-count="joins" data-count-prefix=" · "{% if not alerts.company.counts.joins %} hidden{% endif %}> · {{ alerts.company.counts.joins }}</span></a>
+  </div>
+</div>
+{% if company_name_form %}
+<section class="card review-card" aria-labelledby="company-settings-heading">
+  <h2 id="company-settings-heading">{% translate "Company settings" %}</h2>
+  <p>{% blocktranslate with used=member_count limit=company.max_members %}Member slots used: {{ used }} of {{ limit }}.{% endblocktranslate %}</p>
+  <form method="post" action="{% url 'update-company-name' %}">
+    {% csrf_token %}{{ company_name_form.as_p }}
+    <div class="actions"><button class="button outline" type="submit">{% translate "Save company name" %}</button></div>
+  </form>
+</section>
+{% endif %}
 <section class="card review-card">
   <h2>{% translate "Invite a user" %}</h2>
   <p>{% translate "A processor can upload, correct and export. A viewer can open records and download existing files." %}</p>
@@ -32,15 +47,29 @@
     <thead><tr>
       {% include 'register/sort_header.html' with column="username" label="Username" %}
       {% include 'register/sort_header.html' with column="role" label="Role" %}
+      <th scope="col">{% translate "Status" %}</th>
+      <th scope="col">{% translate "Actions" %}</th>
     </tr></thead>
     <tbody>{% for member in members %}<tr><td>{{ member.user.username }}</td><td>
-      {% if member.can_manage or member.user_id == request.user.id %}{% translate member.get_role_display %}
-      {% else %}<form class="role-form" method="post" action="{% url 'change-role' member.id %}">{% csrf_token %}
+      {% if member.can_change_role %}<form class="role-form" method="post" action="{% url 'change-role' member.id %}">{% csrf_token %}
         <label class="sr-only" for="role-{{ member.id }}">{% blocktranslate with username=member.user.username %}Role for {{ username }}{% endblocktranslate %}</label>
         <select id="role-{{ member.id }}" name="role">{% for value, label in role_choices %}
           <option value="{{ value }}" {% if member.role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
-        <button class="button outline" type="submit">{% translate "Save role" %}</button></form>{% endif %}
-    </td></tr>{% empty %}<tr><td class="empty" colspan="2">{% translate "No accounts match these filters." %}</td></tr>{% endfor %}</tbody>
+        <button class="button outline" type="submit">{% translate "Save role" %}</button></form>
+      {% else %}{% translate member.get_role_display %}{% endif %}
+    </td>
+    <td>{% include 'register/administration/account_status.html' with account=member.user only %}</td>
+    <td>{% if member.can_change_status %}
+      <details class="member-access">
+        <summary>{% translate "Manage access" %}</summary>
+        <form method="post" action="{% url 'company-member-status' member.id %}">
+          {% csrf_token %}
+          <label for="access-reason-{{ member.id }}">{% translate "Reason" %}</label>
+          <input id="access-reason-{{ member.id }}" name="reason" type="text" maxlength="500" required>
+          <button class="button outline" type="submit" name="action" value="{% if member.user.is_active %}lock{% else %}unlock{% endif %}">{% if member.user.is_active %}{% translate "Lock account" %}{% else %}{% translate "Unlock account" %}{% endif %}</button>
+        </form>
+      </details>
+    {% else %}—{% endif %}</td></tr>{% empty %}<tr><td class="empty" colspan="4">{% translate "No accounts match these filters." %}</td></tr>{% endfor %}</tbody>
   </table></div>
   {% include 'register/pagination.html' with items=members %}
   </div>

@@ -70,11 +70,13 @@ class PlatformAdministrationTests(RegisterTestCase):
         response = client.post(reverse("sign-up"), {
             "username": "another-company-owner", "password1": "long-example-password-2026",
             "password2": "long-example-password-2026", "workspace": "Independent company",
+            "company_code": self.company_creation_code(),
         })
-        self.assertRedirects(response, reverse("register"))
+        self.assertRedirects(response, reverse("login"))
         registered = User.objects.get(username="another-company-owner")
         self.assertEqual(registered.membership.role, Membership.Role.OWNER)
         self.assertEqual(platform_role(registered), Role.USER)
+        client.force_login(registered)
         self.assertEqual(client.get(url).status_code, 403)
 
     def test_only_founder_changes_admin_role_and_invoice_isolation_stays_in_force(self):
@@ -182,11 +184,11 @@ class PlatformAdministrationTests(RegisterTestCase):
         self.assertFalse(page.context["contains_data"])
         confirmation = page.context["confirmation"]
         self.assertContains(founder.post(url, {
-            "step": "remove", "confirmation": confirmation, "company_name": "Wrong company",
-        }), "Enter the exact company name")
+            "step": "remove", "confirmation": confirmation,
+        }), "Confirm that you want to permanently remove this company.")
         self.assertTrue(Company.objects.filter(pk=company.pk).exists())
         self.assertRedirects(founder.post(url, {
-            "step": "remove", "confirmation": confirmation, "company_name": company.name,
+            "step": "remove", "confirmation": confirmation, "confirm_remove": "yes",
         }), reverse("platform-users"))
         self.assertFalse(Company.objects.filter(pk=company.pk).exists())
 
@@ -204,12 +206,12 @@ class PlatformAdministrationTests(RegisterTestCase):
         page = founder.get(url)
         self.assertEqual(page.context["inventory"], {"documents": 1, "batches": 1, "exports": 1, "comparisons": 1})
         self.assertNotContains(page, "Remove company permanently")
-        self.assertContains(founder.post(url, {"step": "remove", "company_name": self.company.name}),
+        self.assertContains(founder.post(url, {"step": "remove", "confirm_remove": "yes"}),
                             "The removal confirmation expired")
         confirmed = founder.post(url, {"step": "backup", "backup": "yes"})
         self.assertContains(confirmed, "Remove company permanently")
         self.assertTrue(Company.objects.filter(pk=self.company.pk).exists())
-        response = founder.post(url, {"step": "remove", "company_name": self.company.name,
+        response = founder.post(url, {"step": "remove", "confirm_remove": "yes",
                                       "confirmation": confirmed.context["confirmation"]})
         self.assertRedirects(response, reverse("platform-users"))
         self.assertFalse(Company.objects.filter(pk=self.company.pk).exists())
@@ -307,6 +309,8 @@ class PlatformAdministrationTests(RegisterTestCase):
         review_client = self.open_as(self.reviewer)
         system_admin = User.objects.create_user(username="workspace-system-admin")
         Membership.objects.create(user=system_admin, company=self.company, role=Membership.Role.PROCESSOR)
+        self.company.max_members = 3
+        self.company.save(update_fields=["max_members"])
         self.update(founder, system_admin, "grant")
         admin_client = self.open_as(system_admin)
         detail = reverse("platform-company", args=[self.company.pk])
@@ -357,6 +361,7 @@ class PlatformAdministrationTests(RegisterTestCase):
         )), [
             (Action.RESTORE_COMPANY, self.owner.pk, self.company.name, "Contract renewed"),
             (Action.ARCHIVE_COMPANY, self.owner.pk, self.company.name, "Contract ended"),
+            (Action.GRANT_ADMIN, self.owner.pk, system_admin.username, ""),
         ])
 
     def test_archive_requires_owner_confirmation_and_restore_requires_assigned_company_owner(self):
@@ -439,8 +444,49 @@ class PlatformAdministrationTests(RegisterTestCase):
         self.assertTrue(self.user.is_active)
         self.assertTrue(PlatformAuditEvent.objects.filter(action=Action.UNLOCK, target=self.user).exists())
 
+    def test_restore_requires_room_for_all_existing_members_and_preserves_individual_locks(self):
+        founder = self.open_as(self.owner)
+        for username in ["archive-processor", "archive-viewer"]:
+            Membership.objects.create(company=self.company, user=User.objects.create_user(username=username))
+        self.update(founder, self.reviewer, "lock", reason="Individual access review")
+        detail = reverse("platform-company", args=[self.company.pk])
+        update = reverse("platform-company-update", args=[self.company.pk])
+        limit = reverse("platform-company-member-limit", args=[self.company.pk])
+        self.assertContains(founder.get(detail), "Set the limit to at least 4")
+        founder.post(update, {"action": "archive", "reason": "Contract ended", "confirm": "on"})
+
+        for maximum in [2, 3]:
+            with self.subTest(limit=maximum):
+                founder.post(limit, {"max_members": maximum})
+                required = f"Increase the member limit from {maximum} to at least 4 before restoring this company."
+                page = founder.get(detail)
+                self.assertContains(page, required)
+                self.assertContains(page, "After restoration, 3 accounts will have workspace access.")
+                self.assertContains(page, 'disabled aria-describedby="restore-limit-notice"')
+                blocked = founder.post(update, {"action": "restore", "reason": "Contract renewed"}, follow=True)
+                self.assertContains(blocked, required)
+                self.assertNotContains(blocked, "Company restored.")
+                self.company.refresh_from_db()
+                self.assertIsNotNone(self.company.archived_at)
+                self.assertFalse(PlatformAuditEvent.objects.filter(company=self.company, action=Action.RESTORE_COMPANY).exists())
+
+        founder.post(limit, {"max_members": 4})
+        self.assertNotContains(founder.get(detail), 'id="restore-limit-notice"')
+        restored = founder.post(update, {"action": "restore", "reason": "Contract renewed"}, follow=True)
+        self.assertContains(restored, "Company restored.")
+        self.assertContains(restored, "Member slots used: 4 of 4.")
+        self.company.refresh_from_db()
+        self.assertIsNone(self.company.archived_at)
+        self.reviewer.refresh_from_db()
+        self.assertFalse(self.reviewer.is_active)
+        self.assertRedirects(Client().post(reverse("login"), {
+            "username": self.user.username, "password": "example-test-password",
+        }), reverse("register"))
+
     def test_founder_cannot_archive_own_workspace_and_can_restore_it_if_already_archived(self):
         Membership.objects.create(user=self.owner, company=self.company, role=Membership.Role.VIEWER)
+        self.company.max_members = 3
+        self.company.save(update_fields=["max_members"])
         founder = self.open_as(self.owner)
         detail = reverse("platform-company", args=[self.company.pk])
         update = reverse("platform-company-update", args=[self.company.pk])

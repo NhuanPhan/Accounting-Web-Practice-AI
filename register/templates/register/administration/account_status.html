@@ -3,6 +3,12 @@
 <span class="status invalid">{% translate "Locked" %}</span>
 {% elif archived_at and account.platformaccess.role != 'owner' and account.platformaccess.role != 'admin' %}
 <span class="status invalid">{% translate "Locked by company archive" %}</span>
+{% elif application.status == 'pending' and application.company %}
+<span class="status neutral">{% translate "In progress" %}</span>
+{% elif application.status == 'declined' %}
+<span class="status invalid">{% translate "Declined" %}</span>
+{% elif application and not application.company %}
+<span class="status neutral">{% translate "Company unavailable" %}</span>
 {% else %}
 <span class="status ready">{% translate "Active" %}</span>
 {% endif %}

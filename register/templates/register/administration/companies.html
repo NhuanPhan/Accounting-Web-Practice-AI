@@ -4,7 +4,11 @@
 {% block content %}
 <div class="page-heading"><div><h1>{% translate "User administration" %}</h1>
   <p>{% translate "Open a company to view and manage its members." %}</p></div>
-  {% if unassigned_count %}<a class="button outline" href="?company=unassigned">{% translate "Unassigned accounts" %} · {{ unassigned_count }}</a>{% endif %}
+  <div class="actions">
+    <a class="button outline" href="{% url 'platform-company-codes' %}">{% translate "Company code requests" %}<span data-notification-scope="system" data-notification-count="codes" data-count-prefix=" · "{% if not alerts.system.counts.codes %} hidden{% endif %}> · {{ alerts.system.counts.codes }}</span></a>
+    <a class="button outline" href="?company=unassigned&amp;status=pending">{% translate "Join requests" %}<span data-notification-scope="system" data-notification-count="joins" data-count-prefix=" · "{% if not alerts.system.counts.joins %} hidden{% endif %}> · {{ alerts.system.counts.joins }}</span></a>
+    <a class="button outline" href="?company=unassigned">{% translate "Unassigned accounts" %}</a>
+  </div>
 </div>
 <section class="card document-card" aria-label="{% translate 'Companies' %}">
   <form method="get" action="{% url 'platform-users' %}" class="filters company-directory-filters" data-live-filter data-clear-search="{% translate 'Clear search' %}">

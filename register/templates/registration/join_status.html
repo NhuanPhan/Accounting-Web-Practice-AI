@@ -1,0 +1,27 @@
+{% extends 'register/base.html' %}
+{% load i18n %}
+{% block title %}{% translate "Join request" %}{% endblock %}
+{% block main_class %} login-main{% endblock %}
+{% block content %}
+<section class="card login-card">
+  <h1>{% translate "Join request" %}</h1>
+  {% if join_request.company %}<p>{{ join_request.company.name }}</p>{% endif %}
+  {% if not join_request.company or join_request.company.archived_at %}
+  <p class="notice">{% translate "This company is currently unavailable." %}</p>
+  {% elif join_request.status == 'pending' %}
+  <span class="status neutral">{% translate "In progress" %}</span>
+  <p>{% translate "Your request is waiting for the company owner to review it." %}</p>
+  {% elif join_request.status == 'declined' %}
+  <span class="status invalid">{% translate "Declined" %}</span>
+  <p>{% translate "The company declined your join request. Contact the company if you need access." %}</p>
+  {% else %}
+  <p class="notice">{% translate "This company is currently unavailable." %}</p>
+  {% endif %}
+  <div class="actions">
+    <a class="button outline" href="{% url 'join-status' %}">{% translate "Refresh status" %}</a>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+      <button class="button outline" type="submit">{% translate "Sign out" %}</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

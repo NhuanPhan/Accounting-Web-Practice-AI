@@ -89,8 +89,12 @@ class WorkspaceTests(RegisterTestCase):
     def test_registration_roles_and_profile(self):
         self.client.logout()
         password = "secure-test-password-2026"
-        account = {"username": "new-owner", "password1": password, "password2": password, "workspace": "New company"}
-        self.assertRedirects(self.client.post(reverse("sign-up"), account), reverse("register"))
+        account = {"username": "new-owner", "password1": password, "password2": password, "workspace": "New company",
+                   "company_code": self.company_creation_code()}
+        self.assertRedirects(self.client.post(reverse("sign-up"), account), reverse("login"))
+        self.assertRedirects(self.client.post(reverse("login"), {
+            "username": account["username"], "password": password,
+        }), reverse("register"))
         owner = get_user_model().objects.get(username="new-owner")
         self.assertEqual(owner.membership.role, Membership.Role.OWNER)
         self.assertContains(self.client.post(reverse("profile"), {
@@ -101,8 +105,16 @@ class WorkspaceTests(RegisterTestCase):
         self.assertTrue(code)
         self.client.logout()
         account.update({"username": "new-viewer", "invite": code, "workspace": ""})
-        self.assertRedirects(self.client.post(reverse("sign-up"), account), reverse("register"))
-        member = get_user_model().objects.get(username="new-viewer").membership
+        self.assertRedirects(self.client.post(reverse("sign-up"), account), reverse("join-status"))
+        viewer = get_user_model().objects.get(username="new-viewer")
+        self.assertFalse(Membership.objects.filter(user=viewer).exists())
+        owner_client = Client()
+        owner_client.force_login(owner)
+        self.assertRedirects(owner_client.post(reverse("review-join-request", args=[viewer.join_request.pk]), {
+            "action": "approve",
+        }), reverse("company-join-requests"))
+        member = Membership.objects.get(user=viewer)
+        self.assertEqual(member.role, Membership.Role.VIEWER)
         self.assertEqual(member.company, owner.membership.company)
         self.assertNotContains(self.client.get(reverse("register")), reverse("import-batch"))
         self.assertEqual(self.client.post(reverse("import-batch")).status_code, 403)

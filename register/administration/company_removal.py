@@ -46,7 +46,7 @@ def sign_confirmation(actor, company, inventory, *, backup_confirmed):
 
 
 @transaction.atomic
-def remove_company(actor_id, company_id, token, company_name):
+def remove_company(actor_id, company_id, token, *, confirmed):
     actor = User.objects.select_for_update().get(pk=actor_id)
     company = Company.objects.select_for_update().get(pk=company_id)
     require_removable(actor, company)
@@ -58,8 +58,8 @@ def remove_company(actor_id, company_id, token, company_name):
     backup_confirmed = confirmation.pop("backup", False)
     if confirmation != confirmation_state(actor, company, inventory) or (any(inventory.values()) and not backup_confirmed):
         raise AccountChangeError(gettext("The removal confirmation changed. Review the company data again."))
-    if company_name != company.name:
-        raise AccountChangeError(gettext("Enter the exact company name to confirm removal."))
+    if not confirmed:
+        raise AccountChangeError(gettext("Confirm that you want to permanently remove this company."))
 
     documents = Document.all_objects.filter(company=company)
     batches = UploadBatch.all_objects.filter(company=company)

@@ -13,6 +13,30 @@
 
 Các yêu cầu bổ sung cho bản hiện tại nằm trong [phạm vi MVP](PRD.md#yêu-cầu-bổ-sung-đã-chốt).
 
+## Bản bàn giao trước Phase 2
+
+| Phần | Trạng thái bàn giao |
+|---|---|
+| Đăng ký và gia nhập | Công ty mới gửi yêu cầu cấp mã trên trang đăng ký. System Owner cấp mã gắn với công ty và tên đăng nhập. Company Owner duyệt thành viên gia nhập theo giới hạn của công ty. |
+| Phân quyền và vòng đời công ty | Tách quyền hệ thống và quyền trong công ty. Khôi phục công ty cần đủ chỗ cho các thành viên hiện có. Tài khoản bị khóa riêng tiếp tục bị khóa cho đến khi được mở. |
+| Lịch sử và thông báo | Có lịch sử quản trị theo công ty. Chuông báo yêu cầu chưa đọc theo tài khoản quản trị và phạm vi được cấp quyền. Mở thông báo hoặc đánh dấu đã đọc không làm thay đổi trạng thái duyệt. |
+| Dữ liệu và phát hành | Khi cập nhật từ bản trước, chạy các migration `0010`–`0014`. Dùng PR vào `staging` và kiểm tra **Deployment evidence** trên commit được đề xuất trước khi nghiệm thu. |
+
+## Ghi chú khảo sát cho phase sau
+
+Khảo sát ngày 02/12/2026 tập trung vào quy trình hóa đơn đầu vào, đối chiếu và quản lý chi phí. Các đề xuất dưới đây để review sau khi hoàn tất chỉnh giao diện phase hiện tại.
+
+| Nguồn tham khảo | Hướng áp dụng cho SmartLedger |
+|---|---|
+| [MISA AMIS Kế toán](https://helpact.misa.vn/kb/xu-ly-hang-loat-cac-hoa-don-chenh-lech-khi-doi-chieu-du-lieu-tren-to-khai-thue-voi-hoa-don-lay-ve-tu-tong-cuc-thue/) | Biến chênh lệch thành danh sách cần xử lý có trạng thái, ghi chú, người phụ trách và thao tác hàng loạt. |
+| [1C:Finance & Accounting](https://1c.com.vn/vn/1c_finance_accounting) | Dùng danh mục nhà cung cấp, hợp đồng và mã chi phí để từ báo cáo truy về chứng từ. |
+| [Smart Pro và NiBot](https://phanmemnangdong.com/) | Xem trước sheet và ánh xạ cột sổ mua hàng, lưu cấu hình theo công ty, chọn mẫu xuất tương thích với phần mềm đích. |
+| [MISA SME cho xây lắp](https://sme.misa.vn/xay-lap/) và [nghiệp vụ giải chi tại ITL](https://itlvn.com/vi/career/itl-logistics-nhan-vien-giai-chi/) | Theo dõi chi phí theo công trình, hạng mục hoặc chuyến. Liên kết hóa đơn với phiếu nhập, nghiệm thu, booking hoặc bảng kê chuyến khi có dữ liệu. |
+
+1. Ưu tiên ánh xạ cột Excel theo công ty và lưu trạng thái xử lý chênh lệch. Giữ số 0 đầu và hiển thị các cột chưa có quy tắc so sánh trong chi tiết.
+2. Dựa trên mẫu pilot để chọn phân bổ theo công trình hoặc chuyến và thử một mẫu xuất vào đúng phiên bản phần mềm kế toán người dùng đang dùng.
+3. Thử local với hai kế toán, mỗi người dùng một kỳ dữ liệu đã ẩn thông tin. Đo thời gian bàn giao, số dòng phải sửa và số chênh lệch phát hiện đúng.
+
 ## Mốc thực hiện
 
 Ước lượng tính theo ngày làm việc của một người phát triển và phụ thuộc vào lúc có mẫu, thời gian phản hồi và số biến thể chứng từ.

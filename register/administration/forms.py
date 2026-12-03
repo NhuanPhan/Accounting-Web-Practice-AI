@@ -17,7 +17,10 @@ def available_successors(target):
 
 
 class AccountActionForm(forms.Form):
-    action = forms.ChoiceField(choices=[(item, item) for item in ("grant", "revoke", "lock", "unlock", "transfer")])
+    action = forms.ChoiceField(choices=[(item, item) for item in (
+        "grant", "revoke", "lock", "unlock", "transfer", "company_grant", "company_revoke",
+        "approve_join", "decline_join",
+    )])
     reason = forms.CharField(label=_("Reason"), max_length=500, required=False, widget=forms.TextInput)
 
     def clean(self):
@@ -45,3 +48,7 @@ class CompanyStatusForm(forms.Form):
         if fields.get("action") == "archive" and not fields.get("confirm"):
             self.add_error("confirm", _("Confirm that all members will lose access to this workspace."))
         return fields
+
+
+class MemberLimitForm(forms.Form):
+    max_members = forms.IntegerField(label=_("Maximum members"), min_value=1, max_value=2_147_483_647)

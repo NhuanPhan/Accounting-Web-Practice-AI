@@ -10,6 +10,8 @@
     <a class="button outline" href="{% url 'profile' %}">{% translate "Back to settings" %}</a>
     {% elif system_panel %}
     <a class="button outline" href="{% url 'platform-users' %}">{% translate "User administration" %}</a>
+    {% elif has_join_request %}
+    <a class="button outline" href="{% url 'join-status' %}">{% translate "Join request" %}</a>
     {% elif archived_workspace %}
     <form method="post" action="{% url 'logout' %}">
       {% csrf_token %}<button class="button outline" type="submit">{% translate "Sign out" %}</button>

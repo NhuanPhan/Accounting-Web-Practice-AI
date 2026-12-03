@@ -2,8 +2,9 @@
 <form method="get" action="{{ filter_url }}" class="filters admin-table-filters" data-live-filter data-clear-search="{% translate 'Clear search' %}">
   <input type="hidden" name="sort" value="{{ sort }}">
   {% if unassigned %}<input type="hidden" name="company" value="unassigned">{% endif %}
+  {% if requested_company %}<input type="hidden" name="requested_company" value="{{ requested_company }}">{% endif %}
   <div><label for="account-search">{% translate "Search" %}</label>
-    <input id="account-search" name="q" type="search" value="{{ query }}" placeholder="{% translate 'Username or email' %}"></div>
+    <input id="account-search" name="q" type="search" value="{{ query }}" placeholder="{% if unassigned %}{% translate 'Username, email, or company' %}{% else %}{% translate 'Username or email' %}{% endif %}"></div>
   <label>{% translate "System role" %}<select name="role">
     <option value="">{% translate "All roles" %}</option>
     {% for value, label in roles %}<option value="{{ value }}"{% if value == role %} selected{% endif %}>{{ label }}</option>{% endfor %}
@@ -12,10 +13,11 @@
     <option value="">{% translate "All statuses" %}</option>
     <option value="active"{% if status == 'active' %} selected{% endif %}>{% translate "Active" %}</option>
     <option value="locked"{% if status == 'locked' %} selected{% endif %}>{% translate "Locked" %}</option>
+    {% if unassigned %}<option value="pending"{% if status == 'pending' %} selected{% endif %}>{% translate "In progress" %}</option>{% endif %}
   </select></label>
   <div class="record-controls"><button type="submit" class="button outline">{% translate "Filter" %}</button>
     <span id="member-filter-clear" data-filter-region>{% if query or role or status %}
-      <a class="utility-link" href="{{ filter_url }}?sort={{ sort|urlencode }}{% if unassigned %}&amp;company=unassigned{% endif %}">{% translate "Clear filters" %}</a>
+      <a class="utility-link" href="{{ filter_url }}?sort={{ sort|urlencode }}{% if unassigned %}&amp;company=unassigned{% endif %}{% if requested_company %}&amp;requested_company={{ requested_company }}{% endif %}">{% translate "Clear filters" %}</a>
     {% endif %}</span>
   </div>
 </form>

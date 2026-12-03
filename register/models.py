@@ -1,15 +1,36 @@
 import uuid
+from hashlib import sha256
+from unicodedata import normalize
 
 from django.conf import settings
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 
+def company_registration_key(name):
+    identity = " ".join(normalize("NFC", name).split()).casefold()
+    return sha256(identity.encode("utf-8")).hexdigest()
+
+
 class Company(models.Model):
     name = models.CharField(max_length=150, unique=True)
+    registration_key = models.CharField(max_length=64, null=True, unique=True, editable=False)
     group_by_supplier = models.BooleanField(default=False)
     include_source_tax = models.BooleanField(default=False)
     archived_at = models.DateTimeField(null=True, blank=True)
+    max_members = models.PositiveIntegerField(default=2, validators=[MinValueValidator(1)])
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=models.Q(max_members__gte=1), name="company_member_limit_positive")]
+
+    def save(self, *args, **kwargs):
+        fields = kwargs.get("update_fields")
+        if self.registration_key and (fields is None or "name" in fields):
+            self.registration_key = company_registration_key(self.name)
+            if fields is not None:
+                kwargs["update_fields"] = {*fields, "registration_key"}
+        return super().save(*args, **kwargs)
 
     def __str__(self):
         return self.name
@@ -18,6 +39,7 @@ class Company(models.Model):
 class Membership(models.Model):
     class Role(models.TextChoices):
         OWNER = "owner", "Owner"
+        ADMIN = "admin", _("Company admin")
         PROCESSOR = "processor", "Processor"
         VIEWER = "viewer", "Viewer"
 
@@ -33,8 +55,30 @@ class Membership(models.Model):
     def can_process(self):
         return self.role != self.Role.VIEWER or self.can_manage
 
+    @property
+    def can_manage_people(self):
+        return self.can_manage or self.role == self.Role.ADMIN
+
     def __str__(self):
         return f"{self.user} · {self.company}"
+
+
+class CompanyJoinRequest(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", _("In progress")
+        APPROVED = "approved", _("Approved")
+        DECLINED = "declined", _("Declined")
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="join_request")
+    company = models.ForeignKey(Company, null=True, on_delete=models.SET_NULL, related_name="join_requests")
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING)
+    requested_role = models.CharField(max_length=12, choices=Membership.Role.choices, default=Membership.Role.PROCESSOR)
+    reviewer = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+    reviewed_at = models.DateTimeField(null=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
 
 
 class PlatformAccess(models.Model):
@@ -65,6 +109,15 @@ class PlatformAuditEvent(models.Model):
         ARCHIVE_COMPANY = "archive_company", _("Archived company")
         RESTORE_COMPANY = "restore_company", _("Restored company")
         REMOVE_COMPANY = "remove_company", _("Removed company")
+        COMPANY_ROLE = "company_role", _("Changed company role")
+        APPROVE_JOIN = "approve_join", _("Approved join request")
+        DECLINE_JOIN = "decline_join", _("Declined join request")
+        REQUEST_JOIN = "request_join", _("Submitted join request")
+        CREATE_COMPANY = "create_company", _("Created company")
+        RENAME_COMPANY = "rename_company", _("Renamed company")
+        MEMBER_LIMIT = "member_limit", _("Changed member limit")
+        ISSUE_COMPANY_CODE = "issue_co_code", _("Issued company creation code")
+        ISSUE_INVITATION = "issue_invite", _("Generated company invitation")
 
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
     target = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
@@ -88,6 +141,51 @@ class Invitation(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField()
     used_at = models.DateTimeField(null=True)
+
+
+class CompanyCreationRequest(models.Model):
+    company_name = models.CharField(max_length=150)
+    company_key = models.CharField(max_length=64)
+    username = models.CharField(max_length=150)
+    contact_email = models.EmailField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["company_key", "username", "contact_email"], name="unique_company_code_request",
+            ),
+        ]
+
+
+class CompanyCreationCode(models.Model):
+    creation_request = models.OneToOneField(
+        CompanyCreationRequest, null=True, on_delete=models.CASCADE, related_name="creation_code",
+    )
+    code_hash = models.CharField(max_length=64, unique=True)
+    issued_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(null=True)
+
+
+class PlatformNotificationRead(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    creation_request = models.ForeignKey(CompanyCreationRequest, null=True, on_delete=models.CASCADE,
+                                         related_name="notification_reads")
+    join_request = models.ForeignKey(CompanyJoinRequest, null=True, on_delete=models.CASCADE,
+                                     related_name="notification_reads")
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(creation_request__isnull=False, join_request__isnull=True)
+                | models.Q(creation_request__isnull=True, join_request__isnull=False),
+                name="notification_read_has_one_request",
+            ),
+            models.UniqueConstraint(fields=["user", "creation_request"], name="notification_read_creation_unique"),
+            models.UniqueConstraint(fields=["user", "join_request"], name="notification_read_join_unique"),
+        ]
 
 
 def original_path(document, filename):

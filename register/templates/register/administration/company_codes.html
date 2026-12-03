@@ -1,0 +1,36 @@
+{% extends 'register/base.html' %}
+{% load i18n %}
+{% block title %}{% translate "Company code requests" %}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'platform-users' %}">← {% translate "User administration" %}</a>
+<div class="page-heading"><div><h1>{% translate "Company code requests" %}</h1>
+  <p>{% translate "Review requests from people registering a new company." %}</p></div>
+</div>
+<section class="card document-card" aria-label="{% translate 'Company code requests' %}">
+  <div class="table-scroll">
+    <table>
+      <thead><tr>
+        <th scope="col">{% translate "Company" %}</th>
+        <th scope="col">{% translate "Username" %}</th>
+        <th scope="col">{% translate "Contact email" %}</th>
+        <th scope="col">{% translate "Requested" %}</th>
+        <th scope="col">{% translate "Status" %}</th>
+      </tr></thead>
+      <tbody>
+        {% for application in page %}
+        <tr>
+          <th scope="row"><a class="file-link" href="{% url 'platform-company-code-request' application.pk %}">{{ application.company_name }}</a></th>
+          <td>{{ application.username }}</td>
+          <td>{{ application.contact_email }}</td>
+          <td>{{ application.created_at|date:"Y-m-d H:i" }}</td>
+          <td>{% include 'register/administration/company_code_status.html' with code_record=application.creation_code %}</td>
+        </tr>
+        {% empty %}
+        <tr><td class="empty" colspan="5">{% translate "No company code requests yet." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include 'register/pagination.html' with items=page %}
+</section>
+{% endblock %}
