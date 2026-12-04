@@ -6,7 +6,7 @@ Phase 1 phục vụ xử lý hóa đơn mua vào trong trình duyệt. Người 
 
 | Nghiệp vụ | Kết quả |
 |---|---|
-| Đăng ký và gia nhập | Yêu cầu, cấp và sao chép mã công ty, kiểm tra trùng tên, tự điền công ty từ mã mời và duyệt gia nhập. |
+| Đăng ký và gia nhập | Trang xin mã mở riêng từ trang đăng ký và mở lại được sau khi gửi. Hỗ trợ cấp và sao chép mã công ty, kiểm tra trùng tên, tự điền công ty từ mã mời và duyệt gia nhập. |
 | Tài liệu và lô | Hiển thị tên tệp đã chọn. Nhập XML, PDF có văn bản và Excel theo bố cục hỗ trợ. Lưu bản gốc, báo lỗi và trùng, rà soát chứng từ và xem lô bị ảnh hưởng trước khi xóa. |
 | Tính toán và xuất Excel | Tổng hợp theo tiền tệ, nhà cung cấp và thuế. Kiểm tra hóa đơn và phân bổ chi phí. Xuất phần hợp lệ của lô có xác nhận và tải lại workbook từ lịch sử. |
 | Đối chiếu | Xem trước hóa đơn, so với sổ Excel độc lập, mở chi tiết trường và dòng khác biệt, xem cột bổ sung và mở lại kết quả đã lưu. |

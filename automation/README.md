@@ -6,9 +6,10 @@ Django kiểm tra nghiệp vụ, quyền, dữ liệu và các ô Excel. Playwri
 
 | Vị trí | Trách nhiệm |
 |---|---|
-| [django/](django/) | Test Django theo nghiệp vụ và fixture Python. |
-| [browser/suites/](browser/suites/) | Test trình duyệt theo luồng với mã testcase ổn định. |
-| [browser/](browser/) | Công cụ chạy trình duyệt, helper và fixture. |
+| [django/](django/) | Test Django theo các thư mục `administration`, `batches`, `documents`, `reconciliation`, `reporting` và `workspace`. |
+| [django/support/](django/support/) | Test base và dữ liệu mẫu Python dùng chung. |
+| [browser/suites/](browser/suites/) | Test trình duyệt theo thư mục nghiệp vụ. Luồng lô nhập nằm trong `documents`. Luồng giao diện chung nằm trong `interface`. |
+| [browser/support/](browser/support/), [browser/fixtures/](browser/fixtures/) | Điều phối trình duyệt, helper và dữ liệu mẫu JavaScript dùng chung. |
 | [settings.py](settings.py), [browser_server.py](browser_server.py) | Cấu hình và server kiểm thử dùng DB và media tạm. |
 | [deployment_evidence.py](deployment_evidence.py) | Chạy hai bộ test và tổng hợp log, ảnh, trạng thái phát hành. |
 
@@ -31,10 +32,11 @@ Chạy từ root repo. Nếu Python trong `.venv` chưa được kích hoạt, �
 
 ```sh
 python manage.py test automation.django --settings=automation.settings
-python manage.py test automation.django.test_join_requests --settings=automation.settings
+python manage.py test automation.django.workspace --settings=automation.settings
+python manage.py test automation.django.workspace.test_join_requests --settings=automation.settings
 npm --prefix automation run test:browser
-node --test automation/browser/suites/reconciliation.test.cjs
-node --test --test-name-pattern "INV-06" automation/browser/suites/invoices.test.cjs
+node --test "automation/browser/suites/workspace/*.test.cjs"
+node --test --test-name-pattern "PRV-04" automation/browser/suites/administration/company-provisioning.test.cjs
 ```
 
 ## Lưu log và ảnh trước phát hành

@@ -5,7 +5,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test:browser": "node --test --test-concurrency=1 \"browser/suites/*.test.cjs\""
+    "test:browser": "node --test --test-concurrency=1 \"browser/suites/**/*.test.cjs\""
   },
   "devDependencies": {
     "playwright": "1.62.1"

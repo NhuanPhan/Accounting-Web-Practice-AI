@@ -12,7 +12,7 @@ from time import monotonic
 
 ROOT = Path(__file__).resolve().parent.parent
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
-BROWSER_SPECS = "automation/browser/suites/*.test.cjs"
+BROWSER_SPECS = "automation/browser/suites/**/*.test.cjs"
 
 
 def now():

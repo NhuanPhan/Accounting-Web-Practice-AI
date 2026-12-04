@@ -4,7 +4,7 @@ A browser application for turning supplier invoices into an Excel purchase regis
 
 ## Thử nhanh trên dev
 
-1. Mở **Create an account** để yêu cầu mã tạo công ty hoặc tham gia công ty hiện có. Mã mời hợp lệ tự điền tên công ty.
+1. Mở **Create an account**. Với công ty mới, bấm **Request a company creation code** để mở biểu mẫu riêng. Chọn **Back to registration** để quay lại. Với công ty hiện có, mã mời hợp lệ tự điền tên công ty.
 2. Vào **Supplier invoices**, kiểm tra danh sách tệp đã chọn rồi bấm **Process files**. Mở kết quả lô để rà soát và xem **View calculations → Download Excel**.
 3. Để đối chiếu, lấy một bản sổ mua hàng độc lập của đúng công ty và kỳ, xem trước hóa đơn trong **Reconcile** rồi tải tệp Excel lên.
 4. Mở **Utilities** để đổi ngôn ngữ, giao diện sáng/tối hoặc xem hướng dẫn trong app. Chủ công ty có thể theo dõi yêu cầu duyệt trong **Company administration**.
@@ -19,7 +19,7 @@ Install Python 3.11 or newer. On Windows, open PowerShell in the repository and 
 
 The script installs dependencies in `.venv`, applies database migrations and starts the app at [http://127.0.0.1:8000](http://127.0.0.1:8000). Use `-Port 8001` if the default port is busy. [Deployment guide](../DEPLOYMENT_GUIDE.md)
 
-1. For a new company, select **Request a company creation code** on **Create an account** and submit the company name, desired username and contact email. System admins can see the request under **User administration → Company code requests**. The System Owner generates a one-time code for that request and shares it manually. Open **I already have a company creation code**, enter the code with the same company name and username, and create the account. Sign in from the confirmation page.
+1. For a new company, select **Request a company creation code** on **Create an account**. Submit the company name, desired username and contact email on the request page. Use **Back to registration** to return to the account form. System admins can see the request under **User administration → Company code requests**. The System Owner generates a one-time code for that request and shares it manually. Open **I already have a company creation code**, enter the code with the same company name and username, and create the account. Sign in from the confirmation page.
 2. On **Supplier invoices**, select files, verify the displayed filenames and choose **Process files**. [Synthetic XML sample](../../samples/example-invoice.xml)
 3. Open the invoice to see extracted values and the original. Open **View calculations** to see the totals and choose **Download Excel**. A mixed batch asks for confirmation before downloading only the ready invoices, and the workbook lists the excluded files.
 4. Open **History** to open a batch again or download the exact saved workbook.

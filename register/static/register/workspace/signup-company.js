@@ -1,42 +1,3 @@
-const signup = document.querySelector("[data-company-check]");
-const username = signup.elements.namedItem("username");
-const companyName = signup.querySelector("#id_workspace");
-const invite = signup.querySelector("#id_invite");
-const confirmedCompany = signup.querySelector("#id_confirm_company");
-const confirmJoin = signup.querySelector("#id_confirm_join");
-const confirmation = signup.querySelector("[data-join-confirmation]");
-const message = signup.querySelector("[data-company-message]");
-const createLabel = signup.querySelector("[data-create-label]");
-const requestLabel = signup.querySelector("[data-request-label]");
-const activationCode = signup.querySelector("[data-activation-code]");
-const requestMode = document.querySelector("#request-company-code");
-const requestForm = document.querySelector("#company-code-request-form");
-const requestName = requestForm.elements.namedItem("request-workspace");
-const requestFeedback = requestForm.querySelector("#request-company-feedback");
-const requestButton = requestForm.querySelector("button[type=submit]");
-
-let typedCompanyName = companyName.value;
-
-function showCompany({ company, invited_company: invitedCompany, message: warning = "" } = {}) {
-  if (invitedCompany) {
-    typedCompanyName = companyName.value;
-    companyName.value = invitedCompany;
-    companyName.readOnly = true;
-  } else if (companyName.readOnly) {
-    companyName.value = typedCompanyName;
-    companyName.readOnly = false;
-  }
-  confirmedCompany.value = company ?? "";
-  confirmation.hidden = !company;
-  confirmJoin.required = Boolean(company);
-  confirmJoin.checked = false;
-  message.textContent = warning;
-  message.hidden = !warning;
-  createLabel.hidden = Boolean(company || invitedCompany);
-  requestLabel.hidden = !company && !invitedCompany;
-  activationCode.hidden = Boolean(company || invite.value.trim());
-}
-
 function deferredLookup(prepareRequest, showResult) {
   let check;
   let timer;
@@ -82,40 +43,71 @@ function fieldFeedback(input, feedback, button) {
   return show;
 }
 
-const scheduleCompanyCheck = deferredLookup(() => {
-  const code = invite.value.trim();
-  if (!code) return nameLookup(companyName, signup.dataset.companyCheck);
-  if (!invite.validity.valid) return null;
-  return {
-    url: signup.dataset.invitationCheck,
-    options: {
-      method: "POST",
-      body: new URLSearchParams({ code, csrfmiddlewaretoken: signup.elements.namedItem("csrfmiddlewaretoken").value }),
-    },
-  };
-}, showCompany);
-const scheduleCodeRequestCheck = deferredLookup(() => nameLookup(requestName, signup.dataset.companyCheck, "creation-code"),
-  fieldFeedback(requestName, requestFeedback, requestButton));
-const scheduleUsernameCheck = deferredLookup(() => nameLookup(username, signup.dataset.usernameCheck),
-  fieldFeedback(username, signup.querySelector("#signup-username-feedback"), signup.querySelector("button[type=submit]")));
+function initRegistration(form) {
+  const username = form.elements.namedItem("username");
+  const companyName = form.elements.namedItem("workspace");
+  const invite = form.elements.namedItem("invite");
+  const confirmedCompany = form.elements.namedItem("confirm_company");
+  const confirmJoin = form.elements.namedItem("confirm_join");
+  const confirmation = form.querySelector("[data-join-confirmation]");
+  const message = form.querySelector("[data-company-message]");
+  const createLabel = form.querySelector("[data-create-label]");
+  const requestLabel = form.querySelector("[data-request-label]");
+  const activationCode = form.querySelector("[data-activation-code]");
+  let typedCompanyName = companyName.value;
 
-confirmJoin.required = Boolean(confirmedCompany.value);
-companyName.addEventListener("input", scheduleCompanyCheck);
-invite.addEventListener("input", scheduleCompanyCheck);
-if (!signup.hidden && (invite.value || (companyName.value && !confirmedCompany.value))) scheduleCompanyCheck();
-
-username.addEventListener("input", scheduleUsernameCheck);
-requestName.addEventListener("input", scheduleCodeRequestCheck);
-
-requestMode.closest("label").hidden = false;
-requestMode.addEventListener("change", () => {
-  const requesting = requestMode.checked;
-  if (requesting) {
-    const requestUser = requestForm.elements.namedItem("request-username");
-    if (!requestName.value) requestName.value = companyName.value;
-    if (!requestUser.value) requestUser.value = username.value;
-    scheduleCodeRequestCheck();
+  function showCompany({ company, invited_company: invitedCompany, message: warning = "" } = {}) {
+    if (invitedCompany) {
+      typedCompanyName = companyName.value;
+      companyName.value = invitedCompany;
+      companyName.readOnly = true;
+    } else if (companyName.readOnly) {
+      companyName.value = typedCompanyName;
+      companyName.readOnly = false;
+    }
+    confirmedCompany.value = company ?? "";
+    confirmation.hidden = !company;
+    confirmJoin.required = Boolean(company);
+    confirmJoin.checked = false;
+    message.textContent = warning;
+    message.hidden = !warning;
+    createLabel.hidden = Boolean(company || invitedCompany);
+    requestLabel.hidden = !company && !invitedCompany;
+    activationCode.hidden = Boolean(company || invite.value.trim());
   }
-  requestForm.hidden = !requesting;
-  signup.hidden = requesting;
-});
+
+  const scheduleCompanyCheck = deferredLookup(() => {
+    const code = invite.value.trim();
+    if (!code) return nameLookup(companyName, form.dataset.companyCheck);
+    if (!invite.validity.valid) return null;
+    return {
+      url: form.dataset.invitationCheck,
+      options: {
+        method: "POST",
+        body: new URLSearchParams({ code, csrfmiddlewaretoken: form.elements.namedItem("csrfmiddlewaretoken").value }),
+      },
+    };
+  }, showCompany);
+  const scheduleUsernameCheck = deferredLookup(() => nameLookup(username, form.dataset.usernameCheck),
+    fieldFeedback(username, form.querySelector("#signup-username-feedback"), form.querySelector("button[type=submit]")));
+
+  confirmJoin.required = Boolean(confirmedCompany.value);
+  companyName.addEventListener("input", scheduleCompanyCheck);
+  invite.addEventListener("input", scheduleCompanyCheck);
+  username.addEventListener("input", scheduleUsernameCheck);
+  if (invite.value || (companyName.value && !confirmedCompany.value)) scheduleCompanyCheck();
+}
+
+function initCodeRequest(form) {
+  const companyName = form.elements.namedItem("request-workspace");
+  const scheduleCompanyCheck = deferredLookup(
+    () => nameLookup(companyName, form.dataset.codeRequestCheck, "creation-code"),
+    fieldFeedback(companyName, form.querySelector("#request-company-feedback"), form.querySelector("button[type=submit]")),
+  );
+  companyName.addEventListener("input", scheduleCompanyCheck);
+}
+
+const registrationForm = document.querySelector("[data-company-check]");
+const codeRequestForm = document.querySelector("[data-code-request-check]");
+if (registrationForm) initRegistration(registrationForm);
+if (codeRequestForm) initCodeRequest(codeRequestForm);

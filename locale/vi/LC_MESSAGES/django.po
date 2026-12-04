@@ -2175,6 +2175,9 @@ msgstr "Yêu cầu mã tạo công ty"
 msgid "Back to registration"
 msgstr "Quay lại đăng ký"
 
+msgid "Password requirements"
+msgstr "Yêu cầu về mật khẩu"
+
 msgid "The system team will review your request. Use the same company name and username when you register with the code."
 msgstr "Bộ phận quản trị sẽ xem xét yêu cầu. Khi có mã, hãy đăng ký bằng đúng tên công ty và tên đăng nhập đã gửi."
 

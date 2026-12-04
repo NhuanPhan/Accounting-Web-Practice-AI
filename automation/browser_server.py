@@ -21,8 +21,8 @@ def main():
     application = StaticFilesHandler(get_wsgi_application())
     call_command("migrate", interactive=False, verbosity=0)
 
+    from automation.django.support.fixtures import reconciliation_sample_xlsx, sample_xlsx
     from register.models import Company, CompanyCreationCode, Membership
-    from automation.django.fixtures import reconciliation_sample_xlsx, sample_xlsx
     from register.workspace.registration import hash_code
 
     user_model = get_user_model()

@@ -8,8 +8,9 @@
 
 ## Đặt tên và lưu bằng chứng
 
-- Tệp Django dùng `test_<module>.py`. Dùng tên ngắn diễn tả hành vi như `test_expired_invitation_is_rejected`.
-- Tệp browser dùng `<feature>.test.cjs`. Tên hiển thị gồm mã `<MODULE>-<nn>` và một hành vi ngắn. Giữ mã khi đổi tên mô tả và tránh dùng lại mã của ca đã bỏ.
+- Đặt testcase trong thư mục nghiệp vụ tương ứng. Fixture và helper phục vụ nhiều module nằm trong `support/` hoặc `fixtures/` chung.
+- Tệp Django dùng `django/<module>/test_<feature>.py`. Dùng tên ngắn diễn tả hành vi như `test_expired_invitation_is_rejected`.
+- Tệp browser dùng `browser/suites/<module>/<feature>.test.cjs`. Tên hiển thị gồm mã `<MODULE>-<nn>` và một hành vi ngắn. Giữ mã khi đổi tên mô tả và tránh dùng lại mã của ca đã bỏ.
 - Ảnh trình duyệt dùng `<MODULE>-<nn>--<checkpoint>.png`. Chọn checkpoint cho kết quả cần kiểm tra, ví dụ `approved` hoặc `validation-error`. Một ca có thể có nhiều checkpoint.
 - Dùng tệp, tài khoản và workbook giả lập. Không commit DB, phiên, ảnh thật, bí mật hay thư mục kết quả. Ảnh và log được lưu theo từng lượt chạy CI.
 - Cập nhật [coverage](COVERAGE.md) khi thêm hoặc di chuyển testcase. Với regression, ghi hành vi cũ bị lỗi trong mô tả PR và chỉ đúng mã ca.

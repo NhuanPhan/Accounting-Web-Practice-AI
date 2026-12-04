@@ -1,0 +1,10 @@
+<div class="signup-field">
+  {% include 'registration/signup_field_label.html' with field=field required=required only %}
+  {{ field }}
+  {% if field.name == 'username' %}
+  <div id="signup-username-feedback" class="signup-feedback" role="status">{{ field.errors.0 }}</div>
+  {% else %}
+  {{ field.errors }}
+  {% endif %}
+  {% if field.help_text and not hide_help %}<div class="helptext" id="{{ field.auto_id }}_helptext">{{ field.help_text|safe }}</div>{% endif %}
+</div>

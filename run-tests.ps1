@@ -36,7 +36,7 @@ try {
         $env:SMARTLEDGER_TEST_PYTHON = $python
         if ($BrowserChannel) { $env:SMARTLEDGER_TEST_BROWSER_CHANNEL = $BrowserChannel }
         if ($EvidenceDir) { $env:SMARTLEDGER_TEST_EVIDENCE_DIR = $EvidenceDir }
-        & $node.Source --test --test-concurrency=1 'automation/browser/suites/*.test.cjs'
+        & $node.Source --test --test-concurrency=1 'automation/browser/suites/**/*.test.cjs'
         if ($LASTEXITCODE -ne 0) { throw 'Browser tests failed.' }
     }
 } finally {
