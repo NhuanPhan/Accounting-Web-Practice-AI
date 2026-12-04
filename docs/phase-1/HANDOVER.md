@@ -1,6 +1,6 @@
 # Bàn giao SmartLedger Phase 1
 
-Phase 1 phục vụ xử lý hóa đơn mua vào trong trình duyệt. Người dùng thử có thể đi từ đăng ký công ty đến Excel và đối chiếu. [Hướng dẫn người dùng](USER_GUIDE.md)
+Phase 1 phục vụ xử lý hóa đơn mua vào trong trình duyệt. Người dùng thử có thể đi từ đăng ký công ty đến Excel và đối chiếu. [Hướng dẫn nhanh](USER_GUIDE.md) · [Hướng dẫn Word có ảnh và bài thực hành](SmartLedger-User-Guide-Phase-1.docx)
 
 ## Phạm vi đã thực hiện
 

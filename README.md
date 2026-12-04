@@ -15,6 +15,7 @@ The script installs the application in `.venv`, applies migrations and starts [S
 ## Phase 1
 
 - [User guide](docs/phase-1/USER_GUIDE.md) for registration, invoices, Excel, reconciliation and company administration.
+- [Illustrated Vietnamese user guide (Word)](docs/phase-1/SmartLedger-User-Guide-Phase-1.docx) with screenshots and a three-invoice practice exercise.
 - [Handover](docs/phase-1/HANDOVER.md) for delivered workflows, current limits and staging checks.
 - [Sample XML](samples/example-invoice.xml) and [sample text-based PDF](register/static/register/smartledger-invoice-example.pdf) for a local trial.
 
