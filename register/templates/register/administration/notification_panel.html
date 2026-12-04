@@ -1,0 +1,31 @@
+{% load i18n %}
+<div class="notification-heading">
+  <h2>{% translate "Notifications" %}</h2>
+  {% if notifications.counts.total %}
+  <form method="post" action="{% if notifications.scope == 'company' %}{% url 'company-notifications-read-all' %}{% else %}{% url 'platform-notifications-read-all' %}{% endif %}" data-read-all-notifications>
+    {% csrf_token %}
+    <button class="button outline" type="submit">{% translate "Mark all as read" %}</button>
+  </form>
+  {% endif %}
+</div>
+{% if notifications.items %}
+<ul class="notification-list">
+  {% for item in notifications.items %}
+  <li>
+    <form method="post" action="{% if notifications.scope == 'company' %}{% url 'company-notification-read' item.id %}{% else %}{% url 'platform-notification-read' item.kind item.id %}{% endif %}">
+      {% csrf_token %}
+      <button class="notification-item" type="submit">
+        <span class="notification-type">{% if item.kind == 'join' %}{% translate "New join request" %}{% else %}{% translate "New company code request" %}{% endif %}</span>
+        <strong>{% if notifications.scope == 'company' %}{{ item.username }}{% else %}{{ item.title }}{% endif %}</strong>
+        <small>{% if item.username and notifications.scope == 'system' %}{{ item.username }} · {% endif %}<time datetime="{{ item.created_at|date:'c' }}">{{ item.created_at|date:"d M, H:i" }}</time></small>
+      </button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% if notifications.counts.total > notifications.items|length %}
+<p class="notification-footer">{% blocktranslate with shown=notifications.items|length total=notifications.counts.total %}Showing {{ shown }} of {{ total }} unread notifications.{% endblocktranslate %}</p>
+{% endif %}
+{% else %}
+<p class="notification-empty">{% translate "No unread notifications." %}</p>
+{% endif %}

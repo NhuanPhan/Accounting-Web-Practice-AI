@@ -1,0 +1,27 @@
+{% load i18n %}
+{% if related_batches %}
+  <div class="batch-impact-list">
+    {% for related in related_batches %}
+      <div class="batch-impact-row">
+        <div>
+          <a class="record-reference" href="{% url 'batch' related.pk %}">
+            {% translate "Batch" %} {{ related.pk|stringformat:"s"|slice:":8" }}
+          </a>
+          <small>{{ related.created_at|date:"Y-m-d H:i" }}</small>
+        </div>
+        {% if not related.completed_at %}
+          <span class="status">{% translate "Awaiting result" %}</span>
+        {% elif related.has_source_row and document_exportable %}
+          <span class="status ready">{% translate "Included in calculations" %}</span>
+        {% else %}
+          <span class="status neutral">{% translate "Already excluded" %}</span>
+        {% endif %}
+        {% if confirm_batch_scope %}
+          <input type="hidden" name="batches" value="{{ related.pk }}">
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p>{% translate "This document is not linked to any active batch." %}</p>
+{% endif %}

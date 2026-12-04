@@ -1,0 +1,55 @@
+name: Deployment evidence
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Test and save evidence
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Initialize evidence
+        run: |
+          evidence="$RUNNER_TEMP/smartledger-test-evidence"
+          mkdir -p "$evidence"
+          printf 'Commit %s\nRun %s (attempt %s)\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$evidence/setup.log"
+
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          {
+            python -m pip install -r requirements.txt &&
+            npm ci --prefix automation --ignore-scripts --no-audit --no-fund &&
+            npm exec --prefix automation -- playwright install --with-deps chromium
+          } 2>&1 | tee -a "$RUNNER_TEMP/smartledger-test-evidence/setup.log"
+
+      - name: Run Django and browser tests
+        run: |
+          python -m automation.deployment_evidence \
+            --output-root "$RUNNER_TEMP/smartledger-test-evidence" --commit "$GITHUB_SHA"
+
+      - name: Upload deployment test evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: smartledger-test-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/smartledger-test-evidence/
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,55 @@
+{% extends 'register/base.html' %}
+{% load i18n %}
+{% block title %}{% translate "Settings" %}{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <h1>{% translate "Settings" %}</h1>
+</div>
+<section class="card settings-account" aria-labelledby="account-username">
+  <div class="settings-identity">
+    <span class="avatar settings-avatar" aria-hidden="true">{{ request.user.username|first|upper }}</span>
+    <div>
+      <span class="settings-label">{% translate "Username" %}</span>
+      <h2 id="account-username">{{ request.user.username }}</h2>
+    </div>
+  </div>
+  <dl class="settings-access">
+    <div><dt>{% translate "Company" %}</dt><dd>{{ company.name }}</dd></div>
+    <div><dt>{% translate "Company role" %}</dt><dd><span class="settings-role">{% translate request.user.membership.get_role_display %}</span></dd></div>
+    <div><dt>{% translate "System role" %}</dt><dd>
+      {% with access=request.user.platformaccess %}
+      <span class="settings-role{% if access.role == 'owner' or access.role == 'admin' %} privileged{% endif %}">
+        {% if access %}{{ access.get_role_display }}{% else %}{% translate "User" %}{% endif %}
+      </span>
+      {% endwith %}
+    </dd></div>
+  </dl>
+</section>
+<div class="settings-grid">
+  <section class="card settings-panel" aria-labelledby="profile-heading">
+    <h2 id="profile-heading">{% translate "Profile" %}</h2>
+    <form method="post">{% csrf_token %}{{ details.non_field_errors }}
+      <div class="settings-fields">
+        {% for field in details %}<div{% if field.name == 'email' %} class="settings-field-wide"{% endif %}>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+      </div>
+      <div class="actions"><button class="button primary" name="action" value="details" type="submit">{% translate "Save profile" %}</button></div>
+    </form>
+  </section>
+  <div class="settings-secondary">
+    <section class="card settings-panel settings-security" aria-labelledby="security-heading">
+      <h2 id="security-heading">{% translate "Security" %}</h2>
+      <a class="button outline" href="{% url 'change-password' %}">{% translate "Change password" %}</a>
+    </section>
+    {% if settings_form %}
+    <section class="card settings-panel" aria-labelledby="calculation-settings-heading">
+      <h2 id="calculation-settings-heading">{% translate "Calculation settings" %}</h2>
+      <p>{% translate "Choose how batch sheets summarize amounts recorded on the original invoices." %}</p>
+      <form method="post" action="{% url 'calculation-settings' %}">{% csrf_token %}
+        {% for field in settings_form %}<label class="check-option">{{ field }} {{ field.label }}</label>{% endfor %}
+        <div class="actions"><button class="button outline" type="submit">{% translate "Save calculation settings" %}</button></div>
+      </form>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

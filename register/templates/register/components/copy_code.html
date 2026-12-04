@@ -1,0 +1,7 @@
+{% load i18n %}
+<div class="copy-code" data-copy-code>
+  <code tabindex="-1">{{ code }}</code>
+  <button class="button outline" type="button" data-copy-success="{% translate 'Code copied.' %}"
+    data-copy-fallback="{% translate 'Select and copy the code manually.' %}">{% translate "Copy code" %}</button>
+  <span class="copy-code-feedback" aria-live="polite"></span>
+</div>

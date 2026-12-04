@@ -1,0 +1,2320 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: SmartLedger\n"
+"Language: vi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "%(count)s file"
+msgid_plural "%(count)s files"
+msgstr[0] "%(count)s tệp"
+
+msgid "%(count)s file needs review because it shares invoice details with another file."
+msgid_plural "%(count)s files need review because they share invoice details with another file."
+msgstr[0] "%(count)s tệp cần kiểm tra vì trùng thông tin hóa đơn với tệp khác."
+
+msgid "%(count)s invoice"
+msgid_plural "%(count)s invoices"
+msgstr[0] "%(count)s hóa đơn"
+
+msgid "%(count)s repeated file was automatically excluded from Excel."
+msgid_plural "%(count)s repeated files were automatically excluded from Excel."
+msgstr[0] "%(count)s tệp tải lặp đã được tự động loại khỏi Excel."
+
+msgid "%(filename)s: select an XML file no larger than 2 MB."
+msgstr "%(filename)s: chọn tệp XML không quá 2 MB."
+
+msgid "%(filename)s: storage failed. Try uploading it again."
+msgstr "%(filename)s: không thể lưu tệp. Hãy thử tải lại."
+
+msgid "%(invoices)s workspace invoices · %(rows)s usable workbook rows"
+msgstr "%(invoices)s hóa đơn trên hệ thống · %(rows)s dòng Excel hợp lệ"
+
+msgid "%(rows)s workbook rows outside the period"
+msgstr "%(rows)s dòng Excel ngoài kỳ"
+
+msgid "A note is required when saving a correction or approving with a remaining warning."
+msgstr "Cần ghi chú khi lưu chỉnh sửa hoặc duyệt hóa đơn còn cảnh báo."
+
+msgid "A processor can upload, correct and export. A viewer can open records and download existing files."
+msgstr "Người xử lý có thể tải lên, chỉnh sửa và xuất dữ liệu. Người xem có thể mở hồ sơ và tải tệp có sẵn."
+
+msgid "Access denied"
+msgstr "Quyền truy cập bị từ chối"
+
+msgid "Account"
+msgstr "Tài khoản"
+
+msgid "Account activity"
+msgstr "Hoạt động tài khoản"
+
+msgid "Account details"
+msgstr "Thông tin tài khoản"
+
+msgid "Account or company"
+msgstr "Tài khoản hoặc công ty"
+
+msgid "Account pages"
+msgstr "Các trang tài khoản"
+
+msgid "Account status"
+msgstr "Trạng thái tài khoản"
+
+msgid "Account updated."
+msgstr "Đã cập nhật tài khoản."
+
+msgid "Accounts"
+msgstr "Danh sách tài khoản"
+
+msgid "Action"
+msgstr "Thao tác"
+
+msgid "Actions"
+msgstr "Thao tác"
+
+msgid "Active"
+msgstr "Đang hoạt động"
+
+msgid "Activity from"
+msgstr "Hoạt động từ ngày"
+
+msgid "Activity to"
+msgstr "Hoạt động đến ngày"
+
+msgid "Add a note when correcting values or confirming an exception."
+msgstr "Thêm ghi chú khi sửa dữ liệu hoặc xác nhận ngoại lệ."
+
+msgid "Add an active company member before transferring ownership."
+msgstr "Thêm một thành viên đang hoạt động vào công ty trước khi chuyển quyền sở hữu."
+
+msgid "Added %(count)s document(s). See each result in the register."
+msgstr "Đã thêm %(count)s tài liệu. Xem từng kết quả trong sổ hóa đơn."
+
+msgid "Additional cost before tax"
+msgstr "Chi phí bổ sung chưa thuế"
+
+msgid "Admin access"
+msgstr "Quyền quản trị"
+
+msgid "Affected batches"
+msgstr "Các lô bị ảnh hưởng"
+
+msgid "All companies"
+msgstr "Tất cả công ty"
+
+msgid "All roles"
+msgstr "Tất cả vai trò"
+
+msgid "All statuses"
+msgstr "Tất cả trạng thái"
+
+msgid "Allocated cost"
+msgstr "Chi phí được phân bổ"
+
+msgid "Allocation method"
+msgstr "Cách phân bổ"
+
+msgid "Already excluded"
+msgstr "Đã bị loại khỏi kết quả"
+
+msgid "Also delete the documents listed below"
+msgstr "Xóa cả các chứng từ liệt kê bên dưới"
+
+msgid "An identical file is counted once per batch. Different files with the same seller tax code, invoice symbol and invoice number are flagged for review. Compare the originals before confirming the correct one."
+msgstr "Một tệp giống hệt chỉ được tính một lần trong cùng lô. Các tệp khác nhau nhưng trùng mã số thuế người bán, ký hiệu và số hóa đơn sẽ được đánh dấu để kiểm tra. Hãy đối chiếu bản gốc trước khi xác nhận tệp đúng."
+
+msgid "An invoice with this seller tax code, symbol, and number is already approved or ready to export."
+msgstr "Đã có hóa đơn cùng mã số thuế bên bán, ký hiệu và số hóa đơn được duyệt hoặc sẵn sàng xuất."
+
+msgid "Another XML has the same seller tax code, invoice symbol and invoice number."
+msgstr "Một tệp XML khác có cùng mã số thuế bên bán, ký hiệu và số hóa đơn."
+
+msgid "Another file has the same seller tax code, invoice symbol and invoice number."
+msgstr "Một tệp khác có cùng mã số thuế bên bán, ký hiệu và số hóa đơn."
+
+msgid "Appearance"
+msgstr "Giao diện"
+
+msgid "Apply language"
+msgstr "Áp dụng"
+
+msgid "Approve an invoice before exporting."
+msgstr "Hãy duyệt ít nhất một hóa đơn trước khi xuất."
+
+msgid "Approve invoice"
+msgstr "Duyệt hóa đơn"
+
+msgid "Approved"
+msgstr "Đã duyệt"
+
+msgid "Archive company"
+msgstr "Lưu trữ công ty"
+
+msgid "Archived"
+msgstr "Đã lưu trữ"
+
+msgid "Archived company"
+msgstr "Đã lưu trữ công ty"
+
+msgid "Archiving blocks workspace access and locks member sign-in for standard accounts. Invoices, files and processing history are retained."
+msgstr "Lưu trữ sẽ chặn truy cập không gian làm việc và khóa đăng nhập của tài khoản thường. Hóa đơn, tệp và lịch sử xử lý được giữ lại."
+
+msgid "Archiving blocks workspace access for all members. Invoices, files and processing history are retained."
+msgstr "Lưu trữ sẽ chặn quyền truy cập của mọi thành viên. Hóa đơn, tệp và lịch sử xử lý được giữ lại."
+
+msgid "Archiving closes the workspace and blocks standard member sign-in. Restore the company before changing account status. Individually locked accounts still require Unlock account."
+msgstr "Lưu trữ sẽ đóng không gian làm việc và chặn đăng nhập của tài khoản thường. Hãy khôi phục công ty trước khi thay đổi trạng thái tài khoản. Tài khoản bị khóa riêng vẫn cần thao tác Mở khóa tài khoản."
+
+msgid "Ask your administrator to add you to a company workspace."
+msgstr "Hãy nhờ quản trị viên thêm bạn vào không gian làm việc của công ty."
+
+msgid "Audit log"
+msgstr "Nhật ký quản trị"
+
+msgid "Audit log pages"
+msgstr "Các trang nhật ký quản trị"
+
+msgid "Awaiting result"
+msgstr "Đang chờ kết quả"
+
+msgid "Back to settings"
+msgstr "Quay lại Cài đặt"
+
+msgid "Batch"
+msgstr "Lô"
+
+msgid "Batch ID, file, or user"
+msgstr "Mã lô, tệp hoặc người dùng"
+
+msgid "Batch deleted."
+msgstr "Đã xóa lô."
+
+msgid "Batch history pages"
+msgstr "Phân trang lịch sử lô"
+
+msgid "Batch results"
+msgstr "Kết quả lô"
+
+msgid "Batch status"
+msgstr "Trạng thái lô"
+
+msgid "Batch totals"
+msgstr "Tổng hợp lô"
+
+msgid "Break down totals by supplier within each currency"
+msgstr "Chi tiết tổng tiền theo nhà cung cấp trong từng loại tiền tệ"
+
+msgid "Buyer name"
+msgstr "Tên bên mua"
+
+msgid "Buyer tax code"
+msgstr "Mã số thuế bên mua"
+
+msgid "By"
+msgstr "Người xuất"
+
+msgid "By line value"
+msgstr "Theo thành tiền dòng hàng"
+
+msgid "By quantity"
+msgstr "Theo số lượng"
+
+msgid "By supplier"
+msgstr "Theo nhà cung cấp"
+
+msgid "By tax rate"
+msgstr "Theo thuế suất"
+
+msgid "Calculation report sections"
+msgstr "Các phần của báo cáo tính toán"
+
+msgid "Calculation settings"
+msgstr "Cài đặt tính toán"
+
+msgid "Calculation settings saved."
+msgstr "Đã lưu cài đặt tính toán."
+
+msgid "Calculations and export"
+msgstr "Tính toán và xuất Excel"
+
+msgid "Cancel"
+msgstr "Hủy"
+
+msgid "Change password"
+msgstr "Đổi mật khẩu"
+
+msgid "Change the interface language on this browser."
+msgstr "Đổi ngôn ngữ giao diện trên trình duyệt này."
+
+msgid "Check totals and export Excel"
+msgstr "Kiểm tra tổng tiền và xuất Excel"
+
+msgid "Choose Excel file"
+msgstr "Chọn tệp Excel"
+
+msgid "Choose a color theme for this browser."
+msgstr "Chọn chế độ màu cho trình duyệt này."
+
+msgid "Choose a different company name or use an invitation."
+msgstr "Chọn tên công ty khác hoặc dùng mã mời."
+
+msgid "Choose a period and workbook"
+msgstr "Chọn kỳ và tệp Excel"
+
+msgid "Choose a processor or viewer in this company."
+msgstr "Chọn một người xử lý hoặc người xem trong công ty này."
+
+msgid "Choose a shorter period with up to %(count)s workspace invoices."
+msgstr "Chọn kỳ ngắn hơn, có tối đa %(count)s hóa đơn trên hệ thống."
+
+msgid "Choose a valid color theme."
+msgstr "Chọn chế độ màu hợp lệ."
+
+msgid "Choose a valid role."
+msgstr "Hãy chọn vai trò hợp lệ."
+
+msgid "Choose an .xlsx workbook no larger than 2 MB."
+msgstr "Chọn tệp .xlsx không quá 2 MB."
+
+msgid "Choose an XML, PDF, or XLSX file."
+msgstr "Chọn tệp XML, PDF hoặc XLSX."
+
+msgid "Choose an active member of the same company."
+msgstr "Chọn một thành viên đang hoạt động trong cùng công ty."
+
+msgid "Choose an active member of this company. The current owner becomes a processor."
+msgstr "Chọn một thành viên đang hoạt động trong công ty. Chủ công ty hiện tại sẽ chuyển sang vai trò xử lý."
+
+msgid "Choose an end date on or after the start date."
+msgstr "Chọn ngày kết thúc từ ngày bắt đầu trở đi."
+
+msgid "Choose how batch sheets summarize amounts recorded on the original invoices."
+msgstr "Chọn cách tổng hợp số tiền từ hóa đơn gốc trong bảng kết quả."
+
+msgid "Choose invoice files"
+msgstr "Chọn tệp hóa đơn"
+
+msgid "Choose the invoice date range and select Compare registers. The dates apply to both sources."
+msgstr "Chọn khoảng ngày hóa đơn rồi chọn Đối chiếu sổ. Khoảng ngày áp dụng cho cả hai nguồn."
+
+msgid "Clear filters"
+msgstr "Xóa bộ lọc"
+
+msgid "Color theme"
+msgstr "Chế độ màu"
+
+msgid "Company"
+msgstr "Công ty"
+
+msgid "Company archived."
+msgstr "Đã lưu trữ công ty."
+
+msgid "Company members"
+msgstr "Thành viên công ty"
+
+msgid "Company owners can use the ⋯ menu to delete a document, batch, or saved Excel export. Review the confirmation and choose Cancel to go back."
+msgstr "Chủ công ty có thể mở menu ⋯ để xóa chứng từ, lô hoặc bản Excel đã lưu. Đọc kỹ màn hình xác nhận và chọn Hủy để quay lại."
+
+msgid "Company restored."
+msgstr "Đã khôi phục công ty."
+
+msgid "Company role"
+msgstr "Vai trò trong công ty"
+
+msgid "Compare exportable invoices and an external Excel register for the same invoice dates."
+msgstr "So sánh hóa đơn đủ điều kiện xuất với sổ Excel bên ngoài trong cùng kỳ hóa đơn."
+
+msgid "Compare invoices already in SmartLedger with a separate Excel register."
+msgstr "So sánh hóa đơn đã có trong SmartLedger với một sổ Excel riêng."
+
+msgid "Compare registers"
+msgstr "So sánh hai sổ"
+
+msgid "Compare the sum of line amounts with the invoice subtotal, and check the payment total against subtotal plus tax. Differences may reflect discounts, charges, or rounding."
+msgstr "So sánh tổng thành tiền dòng hàng với tiền trước thuế, và tổng thanh toán với tiền trước thuế cộng tiền thuế. Chênh lệch có thể đến từ chiết khấu, phí hoặc làm tròn."
+
+msgid "Complete the amount on each invoice line before allocating a cost."
+msgstr "Điền đủ thành tiền từng dòng hàng trước khi phân bổ chi phí."
+
+msgid "Confirm for export"
+msgstr "Xác nhận để xuất"
+
+msgid "Confirm new password"
+msgstr "Xác nhận mật khẩu mới"
+
+msgid "Confirm that all members will lose access to this workspace."
+msgstr "Xác nhận mọi thành viên sẽ mất quyền truy cập không gian làm việc này."
+
+msgid "Confirm the deletion before continuing."
+msgstr "Xác nhận thao tác xóa trước khi tiếp tục."
+
+msgid "Confirm the invoice currency before saving the allocation."
+msgstr "Kiểm tra loại tiền trên hóa đơn rồi lưu lại phần phân bổ."
+
+msgid "Correct these rows and rerun the comparison. An unreadable identifier can affect the missing-invoice results."
+msgstr "Sửa các dòng này và chạy lại đối chiếu. Mã định danh không đọc được có thể ảnh hưởng đến kết quả tìm hóa đơn thiếu."
+
+msgid "Corrections saved."
+msgstr "Đã lưu chỉnh sửa."
+
+msgid "Corrections saved. Batch checks updated."
+msgstr "Đã lưu chỉnh sửa và cập nhật kết quả kiểm tra lô."
+
+msgid "Cost after allocation"
+msgstr "Thành tiền sau phân bổ"
+
+msgid "Create a private company workspace or join with an invitation code."
+msgstr "Tạo không gian làm việc riêng cho công ty hoặc tham gia bằng mã mời."
+
+msgid "Create account"
+msgstr "Tạo tài khoản"
+
+msgid "Create an account"
+msgstr "Tạo tài khoản"
+
+msgid "Currency"
+msgstr "Loại tiền tệ"
+
+msgid "Currency differs"
+msgstr "Khác loại tiền tệ"
+
+msgid "Currency must be a three-letter code such as VND."
+msgstr "Loại tiền tệ phải là mã ba chữ cái, chẳng hạn VND."
+
+msgid "Currency must be a three-letter code."
+msgstr "Loại tiền tệ phải là mã gồm ba chữ cái."
+
+msgid "Current password"
+msgstr "Mật khẩu hiện tại"
+
+msgid "Dark"
+msgstr "Tối"
+
+msgid "Date"
+msgstr "Ngày"
+
+msgid "Delete Excel export"
+msgstr "Xóa bản Excel đã xuất"
+
+msgid "Delete batch"
+msgstr "Xóa lô"
+
+msgid "Delete document"
+msgstr "Xóa chứng từ"
+
+msgid "Delete mistaken imports"
+msgstr "Dọn dữ liệu nhập nhầm"
+
+msgid "Deleted batch"
+msgstr "Lô đã xóa"
+
+msgid "Deleted records are removed from the workspace and retained internally with the deletion date and user."
+msgstr "Các mục đã xóa được gỡ khỏi không gian làm việc và lưu nội bộ cùng thông tin người xóa, thời điểm xóa."
+
+msgid "Deleting this document marks its rows as excluded in these batches."
+msgstr "Khi xóa chứng từ, các dòng tương ứng trong những lô này sẽ được đánh dấu là đã loại."
+
+msgid "Describe your correction or how you resolved the exception."
+msgstr "Ghi rõ nội dung chỉnh sửa hoặc cách xử lý ngoại lệ."
+
+msgid "Description"
+msgstr "Mô tả"
+
+msgid "Designated system owner"
+msgstr "Chỉ định Chủ hệ thống"
+
+msgid "Details"
+msgstr "Chi tiết"
+
+msgid "Document counts"
+msgstr "Số lượng tài liệu"
+
+msgid "Document deleted."
+msgstr "Đã xóa chứng từ."
+
+msgid "Document pages"
+msgstr "Phân trang tài liệu"
+
+msgid "Documents"
+msgstr "Tài liệu"
+
+msgid "Download Excel"
+msgstr "Tải Excel"
+
+msgid "Download Excel template"
+msgstr "Tải mẫu Excel"
+
+msgid "Download a PDF example"
+msgstr "Tải PDF mẫu"
+
+msgid "Download a supported PDF example"
+msgstr "Tải PDF mẫu được hỗ trợ"
+
+msgid "Download an XML example"
+msgstr "Tải XML mẫu"
+
+msgid "Download original"
+msgstr "Tải tệp gốc"
+
+msgid "Download partial Excel"
+msgstr "Tải Excel một phần"
+
+msgid "Download the reconciliation template"
+msgstr "Tải mẫu đối chiếu"
+
+msgid "Download the template and fill it with the separate Excel register you want to check. Enter values in the six columns and keep identifiers as text."
+msgstr "Tải mẫu Excel và điền dữ liệu từ sổ bạn muốn đối chiếu. Nhập giá trị vào sáu cột và giữ các mã định danh ở định dạng văn bản."
+
+msgid "Duplicate workbook entries"
+msgstr "Trùng hóa đơn trong tệp Excel"
+
+msgid "Duplicates found"
+msgstr "Phát hiện dữ liệu trùng"
+
+msgid "Electronic invoice PDF"
+msgstr "PDF hóa đơn điện tử"
+
+msgid "Enter a company name or an invitation code."
+msgstr "Nhập tên công ty hoặc mã mời."
+
+msgid "Enter a decimal using a period, up to 18 whole and 8 fractional digits."
+msgstr "Nhập số thập phân dùng dấu chấm, tối đa 18 chữ số phần nguyên và 8 chữ số phần thập phân."
+
+msgid "Enter a reason for changing the account status."
+msgstr "Nhập lý do thay đổi trạng thái tài khoản."
+
+msgid "Enter at most %(limit)s characters after normalization."
+msgstr "Nhập tối đa %(limit)s ký tự sau khi chuẩn hóa."
+
+msgid "Enter filter dates in YYYY-MM-DD format."
+msgstr "Nhập ngày lọc theo định dạng YYYY-MM-DD."
+
+msgid "Enter one invoice below the Excel header."
+msgstr "Nhập một hóa đơn bên dưới hàng tiêu đề Excel."
+
+msgid "Excel could not be saved to history. Try the download again."
+msgstr "Không thể lưu tệp Excel vào lịch sử. Hãy thử tải lại."
+
+msgid "Excel could not read this workbook. Save a new copy as .xlsx and try again."
+msgstr "Không thể đọc tệp Excel này. Hãy lưu bản sao dưới dạng .xlsx và thử lại."
+
+msgid "Excel downloads will appear here."
+msgstr "Các tệp Excel đã xuất sẽ xuất hiện ở đây."
+
+msgid "Excel export deleted."
+msgstr "Đã xóa bản Excel."
+
+msgid "Excel exports"
+msgstr "Tệp Excel đã xuất"
+
+msgid "Excel history pages"
+msgstr "Phân trang lịch sử Excel"
+
+msgid "Excel register"
+msgstr "Sổ Excel"
+
+msgid "Excel template"
+msgstr "Mẫu Excel"
+
+msgid "Exception"
+msgstr "Chênh lệch"
+
+msgid "Excluded"
+msgstr "Đã loại"
+
+msgid "Excluded from Excel"
+msgstr "Loại khỏi tệp Excel"
+
+msgid "Expected one invoice with TTChung and NDHDon inside DLHDon."
+msgstr "Cần một hóa đơn có TTChung và NDHDon bên trong DLHDon."
+
+msgid "Expense category"
+msgstr "Khoản mục chi phí"
+
+msgid "Explain why this invoice should be used for the duplicate key."
+msgstr "Giải thích lý do chọn hóa đơn này trong nhóm trùng mã định danh."
+
+msgid "Export approved register"
+msgstr "Xuất sổ hóa đơn đã duyệt"
+
+msgid "Export only the %(count)s ready invoice."
+msgid_plural "Export only the %(count)s ready invoices."
+msgstr[0] "Chỉ xuất %(count)s hóa đơn đã sẵn sàng."
+
+msgid "Exported"
+msgstr "Thời điểm xuất"
+
+msgid "External purchase register"
+msgstr "Sổ mua hàng bên ngoài"
+
+msgid "Fields extracted from the original XML"
+msgstr "Các trường trích xuất từ XML gốc"
+
+msgid "Figures are grouped by seller tax code and currency. A dash indicates incomplete amounts."
+msgstr "Gộp theo mã số thuế bên bán và loại tiền tệ. Dấu gạch ngang cho biết còn thiếu số liệu."
+
+msgid "File"
+msgstr "Tệp"
+
+msgid "File results"
+msgstr "Kết quả theo tệp"
+
+msgid "Files"
+msgstr "Tệp"
+
+msgid "Files received"
+msgstr "Tệp đã nhận"
+
+msgid "Filter"
+msgstr "Lọc"
+
+msgid "Find accounts registered on this SmartLedger instance."
+msgstr "Tìm các tài khoản đã đăng ký trên bản SmartLedger này."
+
+msgid "Find an invoice, review its details, or download the original."
+msgstr "Tìm hóa đơn, kiểm tra chi tiết hoặc tải tệp gốc."
+
+msgid "Find results in History"
+msgstr "Tìm lại kết quả trong Lịch sử"
+
+msgid "For a document, check Affected batches before confirming. The document is excluded from those batches and future exports. Previously saved Excel files remain available."
+msgstr "Khi xóa chứng từ, hãy kiểm tra Các lô bị ảnh hưởng trước khi xác nhận. Chứng từ sẽ bị loại khỏi các lô đó và các lần xuất sau. Các bản Excel đã lưu vẫn tải được."
+
+msgid "For example, if both sources have the same invoice but SmartLedger shows 110,000 VND and Excel shows 115,000 VND, the result is Total differs."
+msgstr "Ví dụ, nếu cùng một hóa đơn có tổng 110.000 VND trong SmartLedger và 115.000 VND trong Excel, kết quả là Tổng tiền khác nhau."
+
+msgid "Former user"
+msgstr "Người dùng cũ"
+
+msgid "Generate invitation"
+msgstr "Tạo mã mời"
+
+msgid "Go to Overview"
+msgstr "Mở Tổng quan"
+
+msgid "Grant admin access"
+msgstr "Cấp quyền quản trị"
+
+msgid "Granted admin"
+msgstr "Cấp quyền quản trị"
+
+msgid "History"
+msgstr "Lịch sử"
+
+msgid "History entry"
+msgstr "Mục lịch sử"
+
+msgid "History filters"
+msgstr "Bộ lọc lịch sử"
+
+msgid "History sections"
+msgstr "Các mục lịch sử"
+
+msgid "How reconciliation works"
+msgstr "Cách đối chiếu hoạt động"
+
+msgid "I confirm all members will lose access to this workspace."
+msgstr "Tôi xác nhận mọi thành viên sẽ mất quyền truy cập không gian làm việc này."
+
+msgid "I confirm this deletion."
+msgstr "Tôi xác nhận thao tác xóa."
+
+msgid "If your sheet uses other headers, copy the six matching columns into the template. A missing required header stops the comparison. Invalid data in individual rows is reported by row number, while valid rows are still compared."
+msgstr "Nếu file dùng tên cột khác, sao chép sáu cột tương ứng vào mẫu. Thiếu tên cột bắt buộc sẽ dừng đối chiếu. Nếu chỉ một số dòng sai dữ liệu, SmartLedger báo số dòng cần sửa và vẫn so sánh các dòng hợp lệ."
+
+msgid "Import errors"
+msgstr "Lỗi nhập liệu"
+
+msgid "Import your invoices into SmartLedger. The comparison uses invoices marked Ready to export or Approved."
+msgstr "Import hóa đơn vào SmartLedger. Mục đối chiếu sử dụng các hóa đơn có trạng thái Sẵn sàng xuất hoặc Đã duyệt."
+
+msgid "In Batch results, open flagged files and compare the extracted values with the original. Save corrections with a note. Resolve warnings and duplicate entries before including an invoice in the export."
+msgstr "Trong Kết quả lô, mở các tệp được đánh dấu và so sánh dữ liệu trích xuất với bản gốc. Lưu chỉnh sửa kèm ghi chú. Xử lý cảnh báo và các hóa đơn trùng trước khi đưa hóa đơn vào bản xuất."
+
+msgid "In Documents, search by supplier, invoice number, or filename and filter by status or invoice date. Use the ⋯ menu to open details, download the original, or see related batches."
+msgstr "Trong Chứng từ, tìm theo nhà cung cấp, số hóa đơn hoặc tên tệp, rồi lọc theo trạng thái hoặc ngày hóa đơn. Mở menu ⋯ để xem chi tiết, tải bản gốc hoặc xem các lô liên quan."
+
+msgid "In History, Delete batch removes the selected batch. You can also select its listed documents that are unused by other active batches. Delete Excel export removes only the selected saved workbook."
+msgstr "Trong Lịch sử, Xóa lô sẽ gỡ lô đã chọn. Bạn có thể chọn xóa kèm các chứng từ được liệt kê mà lô khác đang hoạt động không sử dụng. Xóa bản Excel chỉ gỡ bản đã chọn."
+
+msgid "In Reconcile, choose an invoice date range and upload an external .xlsx register with up to 1,000 rows and a size of up to 2 MB. Use the comparison template or match its headers. Keep tax codes, invoice symbols, and invoice numbers as text."
+msgstr "Trong mục Đối chiếu, chọn khoảng ngày hóa đơn và tải lên sổ .xlsx tối đa 1.000 dòng, dung lượng tối đa 2 MB. Dùng mẫu đối chiếu hoặc giữ đúng tên cột theo mẫu. Định dạng mã số thuế, ký hiệu và số hóa đơn dưới dạng văn bản."
+
+msgid "Include source subtotals and tax totals"
+msgstr "Bao gồm tiền trước thuế và tiền thuế theo hóa đơn"
+
+msgid "Included in Excel"
+msgstr "Được đưa vào Excel"
+
+msgid "Included in calculations"
+msgstr "Được tính vào kết quả"
+
+msgid "Includes only invoices with a VAT breakdown recorded in the original XML."
+msgstr "Chỉ cộng các hóa đơn có bảng chi tiết thuế GTGT trong XML gốc."
+
+msgid "Interface language"
+msgstr "Ngôn ngữ giao diện"
+
+msgid "Invalid XML"
+msgstr "XML không hợp lệ"
+
+msgid "Invitation code"
+msgstr "Mã mời"
+
+msgid "Invite a user"
+msgstr "Mời người dùng"
+
+msgid "Invoice"
+msgstr "Hóa đơn"
+
+msgid "Invoice approved."
+msgstr "Đã duyệt hóa đơn."
+
+msgid "Invoice checks"
+msgstr "Kiểm tra số liệu hóa đơn"
+
+msgid "Invoice confirmed."
+msgstr "Đã xác nhận hóa đơn."
+
+msgid "Invoice date"
+msgstr "Ngày hóa đơn"
+
+msgid "Invoice date differs"
+msgstr "Khác ngày hóa đơn"
+
+msgid "Invoice date from"
+msgstr "Từ ngày hóa đơn"
+
+msgid "Invoice date must be an Excel date or use YYYY-MM-DD."
+msgstr "Ngày hóa đơn phải là ngày Excel hoặc theo định dạng YYYY-MM-DD."
+
+msgid "Invoice date range"
+msgstr "Khoảng ngày hóa đơn"
+
+msgid "Invoice date to"
+msgstr "Đến ngày hóa đơn"
+
+msgid "Invoice details"
+msgstr "Chi tiết hóa đơn"
+
+msgid "Invoice exceptions"
+msgstr "Hóa đơn cần kiểm tra"
+
+msgid "Invoice files"
+msgstr "Tệp hóa đơn"
+
+msgid "Invoice number"
+msgstr "Số hóa đơn"
+
+msgid "Invoice subtotal"
+msgstr "Tiền trước thuế trên hóa đơn"
+
+msgid "Invoice symbol"
+msgstr "Ký hiệu hóa đơn"
+
+msgid "Invoice totals by currency"
+msgstr "Tổng tiền hóa đơn theo loại tiền tệ"
+
+msgid "Invoices"
+msgstr "Hóa đơn"
+
+msgid "Invoices with purchase costs"
+msgstr "Hóa đơn đã lưu chi phí mua hàng"
+
+msgid "Items to check"
+msgstr "Các mục cần kiểm tra"
+
+msgid "Language"
+msgstr "Ngôn ngữ"
+
+msgid "Last login"
+msgstr "Đăng nhập gần nhất"
+
+msgid "Light"
+msgstr "Sáng"
+
+msgid "Line"
+msgstr "Dòng"
+
+msgid "Line amount"
+msgstr "Thành tiền"
+
+msgid "Line amounts are grouped by the rates recorded on the line items."
+msgstr "Thành tiền được nhóm theo thuế suất ghi trên từng dòng hàng."
+
+msgid "Line amounts by tax rate"
+msgstr "Thành tiền dòng hàng theo thuế suất"
+
+msgid "Line amounts differ from the invoice subtotal"
+msgstr "Tổng thành tiền dòng hàng lệch tiền trước thuế"
+
+msgid "Line counts changed. Reload this invoice and try again."
+msgstr "Số dòng đã thay đổi. Hãy tải lại hóa đơn và thử lại."
+
+msgid "Line items"
+msgstr "Dòng hàng hóa, dịch vụ"
+
+msgid "Line sum minus subtotal"
+msgstr "Tổng dòng trừ tiền trước thuế"
+
+msgid "Lock account"
+msgstr "Khóa tài khoản"
+
+msgid "Locked"
+msgstr "Đã khóa"
+
+msgid "Locked account"
+msgstr "Khóa tài khoản"
+
+msgid "Locked by company archive"
+msgstr "Bị khóa do công ty đã lưu trữ"
+
+msgid "Locking this account ends its active sessions."
+msgstr "Khóa tài khoản sẽ kết thúc các phiên đăng nhập hiện tại."
+
+msgid "Manage access to %(company_name)s."
+msgstr "Quản lý quyền truy cập vào %(company_name)s."
+
+msgid "Manage company"
+msgstr "Quản lý công ty"
+
+msgid "Manages members in Company administration, configures calculation settings, and confirms cleanup."
+msgstr "Quản lý thành viên trong mục Quản trị công ty, chỉnh cài đặt tính toán và xác nhận xóa dữ liệu."
+
+msgid "Matched"
+msgstr "Đã khớp"
+
+msgid "Missing currency."
+msgstr "Thiếu loại tiền tệ."
+
+msgid "Missing from workbook"
+msgstr "Chỉ có trong SmartLedger"
+
+msgid "Missing from workspace invoices"
+msgstr "Chỉ có trong Excel công ty"
+
+msgid "Missing invoice date."
+msgstr "Thiếu ngày hóa đơn."
+
+msgid "Missing invoice number."
+msgstr "Thiếu số hóa đơn."
+
+msgid "Missing invoice subtotal or tax"
+msgstr "Thiếu tiền trước thuế hoặc tiền thuế"
+
+msgid "Missing invoice symbol."
+msgstr "Thiếu ký hiệu hóa đơn."
+
+msgid "Missing line amounts"
+msgstr "Thiếu thành tiền dòng hàng"
+
+msgid "Missing seller name."
+msgstr "Thiếu tên bên bán."
+
+msgid "Missing seller tax code."
+msgstr "Thiếu mã số thuế bên bán."
+
+msgid "Missing total."
+msgstr "Thiếu tổng tiền."
+
+msgid "More actions"
+msgstr "Thêm thao tác"
+
+msgid "Needs review"
+msgstr "Cần kiểm tra"
+
+msgid "New company name"
+msgstr "Tên công ty mới"
+
+msgid "New company owner"
+msgstr "Chủ công ty mới"
+
+msgid "Next"
+msgstr "Trang sau"
+
+msgid "No Excel exports match these filters."
+msgstr "Không có bản Excel đã xuất nào phù hợp với bộ lọc."
+
+msgid "No account activity yet."
+msgstr "Chưa có hoạt động quản trị."
+
+msgid "No accounts match these filters."
+msgstr "Không có tài khoản phù hợp với bộ lọc."
+
+msgid "No batches match these filters."
+msgstr "Không có lô nào phù hợp với bộ lọc."
+
+msgid "No batches yet."
+msgstr "Chưa có lô nào."
+
+msgid "No company members."
+msgstr "Công ty chưa có thành viên."
+
+msgid "No comparable invoices in this period."
+msgstr "Không có hóa đơn đủ thông tin để đối chiếu trong kỳ này."
+
+msgid "No documents match these filters."
+msgstr "Không có tài liệu phù hợp với bộ lọc."
+
+msgid "No flagged invoices in this batch."
+msgstr "Lô này không có hóa đơn bị đánh dấu."
+
+msgid "No invoice exceptions in this period."
+msgstr "Không có hóa đơn chênh lệch trong kỳ này."
+
+msgid "No line items to summarize."
+msgstr "Không có dòng hàng để tổng hợp."
+
+msgid "No line items were extracted from this file."
+msgstr "Không trích xuất được dòng hàng hóa, dịch vụ từ tệp này."
+
+msgid "No line items were extracted."
+msgstr "Không trích xuất được dòng hàng hóa, dịch vụ."
+
+msgid "No other active batch uses these documents."
+msgstr "Không có lô đang hoạt động nào khác sử dụng các chứng từ này."
+
+msgid "No recorded XML breakdown is available for this batch. Check the invoice totals for the recorded tax."
+msgstr "Lô này chưa có bảng chi tiết thuế theo thuế suất. Xem tiền thuế đã ghi ở phần tổng hợp hóa đơn."
+
+msgid "No workbook selected"
+msgstr "Chưa chọn tệp"
+
+msgid "Note"
+msgstr "Ghi chú"
+
+msgid "On Overview, expand Recent uploads to see the four most recent batches. In History, choose Uploaded batches or Excel exports, then use the filters and page numbers. Use View results to reopen a batch or Download Excel to retrieve a saved workbook."
+msgstr "Tại Tổng quan, mở mục Tải lên gần đây để xem bốn lô mới nhất. Trong Lịch sử, chọn Lô đã tải lên hoặc Tệp Excel đã xuất, rồi dùng bộ lọc và số trang. Chọn Xem kết quả để mở lại lô hoặc Tải Excel để lấy bản đã lưu."
+
+msgid "On Overview, select or drop up to 20 files, each up to 2 MB. Select Process files to read and check the batch."
+msgstr "Trong Tổng quan, chọn hoặc kéo thả tối đa 20 tệp, không quá 2 MB mỗi tệp. Chọn Xử lý tệp để đọc và kiểm tra lô."
+
+msgid "One invoice per file · 20 files max · 2 MB each"
+msgstr "Một hóa đơn mỗi tệp · Tối đa 20 tệp · 2 MB mỗi tệp"
+
+msgid "One or more totals use an unsupported number format."
+msgstr "Một hoặc nhiều khoản tiền dùng định dạng số chưa được hỗ trợ."
+
+msgid "Only the system owner and system admins can open user administration."
+msgstr "Chỉ Chủ hệ thống và Quản trị viên hệ thống mới có quyền mở trang quản trị người dùng."
+
+msgid "Only the system owner can perform this action."
+msgstr "Chỉ Chủ hệ thống mới có quyền thực hiện thao tác này."
+
+msgid "Open Batch results to review which files still need attention before calculations can run."
+msgstr "Mở Kết quả lô để xem các tệp cần xử lý trước khi tính toán."
+
+msgid "Open History to revisit uploaded batches and download saved Excel exports. Use Documents to search invoices or open the original files."
+msgstr "Mở Lịch sử để xem lại các lô đã tải lên và tải xuống các tệp Excel đã lưu. Dùng Tài liệu để tìm hóa đơn hoặc mở tệp gốc."
+
+msgid "Open Settings to update your profile or check your roles. Choose Security → Change password when you need to change your password."
+msgstr "Mở Cài đặt để cập nhật hồ sơ hoặc kiểm tra vai trò. Chọn Bảo mật → Đổi mật khẩu khi cần."
+
+msgid "Open User administration and select an account to manage its status. System admins can lock or unlock eligible standard accounts with a reason. Check Audit log for changes."
+msgstr "Mở Quản trị người dùng và chọn tài khoản để quản lý trạng thái. Quản trị viên hệ thống có thể khóa hoặc mở khóa tài khoản thường đủ điều kiện sau khi nhập lý do. Xem các thay đổi trong Nhật ký quản trị."
+
+msgid "Open View calculations to check totals by currency. Select Download Excel to save the workbook. For a partial export, review the excluded files and confirm that only ready invoices should be exported."
+msgstr "Mở Xem tính toán để kiểm tra tổng tiền theo loại tiền tệ. Chọn Tải Excel để lưu kết quả. Nếu xuất một phần, hãy kiểm tra các tệp bị loại và xác nhận chỉ xuất hóa đơn đã sẵn sàng."
+
+msgid "Open an invoice and select Purchase costs. Enter a project or trip code, an expense category, and any separate cost before tax in the invoice currency. Allocate the extra cost by line value or quantity."
+msgstr "Mở hóa đơn và chọn Chi phí mua hàng. Nhập mã dự án hoặc chuyến, nhóm chi phí và chi phí phát sinh trước thuế theo loại tiền của hóa đơn. Phân bổ chi phí theo giá trị hoặc số lượng của từng dòng hàng."
+
+msgid "Open an invoice from Batch results to enter and save its purchase costs."
+msgstr "Mở hóa đơn trong Kết quả lô để nhập và lưu chi phí mua hàng."
+
+msgid "Open the flagged files to compare the versions."
+msgstr "Mở các tệp được đánh dấu để đối chiếu các bản."
+
+msgid "Open the invoice and save it to run the checks again."
+msgstr "Mở hóa đơn và lưu để kiểm tra lại."
+
+msgid "Opens company records and downloads existing files."
+msgstr "Mở hồ sơ của công ty và tải các tệp đã lưu."
+
+msgid "Original file unavailable."
+msgstr "Tệp gốc không khả dụng."
+
+msgid "Original invoice XML"
+msgstr "XML gốc của hóa đơn"
+
+msgid "Overview"
+msgstr "Tổng quan"
+
+msgid "Owner"
+msgstr "Chủ công ty"
+
+msgid "Page %(page_number)s of %(pages)s"
+msgstr "Trang %(page_number)s trên %(pages)s"
+
+msgid "Password updated."
+msgstr "Đã cập nhật mật khẩu."
+
+msgid "People"
+msgstr "Thành viên"
+
+msgid "Possible duplicate with"
+msgstr "Có thể trùng với"
+
+msgid "Previous"
+msgstr "Trang trước"
+
+msgid "Process files"
+msgstr "Xử lý tệp"
+
+msgid "Processed"
+msgstr "Đã xử lý"
+
+msgid "Processed batches will appear here."
+msgstr "Các lô đã xử lý sẽ xuất hiện ở đây."
+
+msgid "Processing"
+msgstr "Đang xử lý"
+
+msgid "Processing history"
+msgstr "Lịch sử xử lý"
+
+msgid "Processor"
+msgstr "Người xử lý"
+
+msgid "Profile"
+msgstr "Hồ sơ"
+
+msgid "Profile updated."
+msgstr "Đã cập nhật hồ sơ."
+
+msgid "Project or trip code"
+msgstr "Mã công trình hoặc chuyến xe"
+
+msgid "Purchase cost after allocation"
+msgstr "Chi phí mua sau phân bổ"
+
+msgid "Purchase cost saved"
+msgstr "Đã lưu chi phí mua hàng"
+
+msgid "Purchase cost saved."
+msgstr "Đã lưu chi phí mua hàng."
+
+msgid "Purchase costs"
+msgstr "Chi phí mua hàng"
+
+msgid "Quantity"
+msgstr "Số lượng"
+
+msgid "Quantity allocation requires the same unit on all lines with a quantity."
+msgstr "Phân bổ theo số lượng cần cùng đơn vị tính trên mọi dòng có số lượng."
+
+msgid "Reading, checking and calculating…"
+msgstr "Đang đọc, kiểm tra và tính toán…"
+
+msgid "Ready"
+msgstr "Sẵn sàng"
+
+msgid "Ready for Excel"
+msgstr "Sẵn sàng xuất Excel"
+
+msgid "Ready to export"
+msgstr "Sẵn sàng xuất"
+
+msgid "Reason"
+msgstr "Lý do"
+
+msgid "Recent uploads"
+msgstr "Tải lên gần đây"
+
+msgid "Reconcile"
+msgstr "Đối chiếu"
+
+msgid "Reconcile invoices"
+msgstr "Đối chiếu hóa đơn"
+
+msgid "Reconciliation results"
+msgstr "Kết quả đối chiếu"
+
+msgid "Register with an invitation code to join an existing company. A registration with a new company name creates a separate workspace."
+msgstr "Đăng ký bằng mã mời để tham gia công ty hiện có. Đăng ký với tên công ty mới sẽ tạo một không gian làm việc riêng."
+
+msgid "Related batches"
+msgstr "Các lô liên quan"
+
+msgid "Required headers in row 1"
+msgstr "Tên cột bắt buộc ở dòng 1"
+
+msgid "Restore company"
+msgstr "Khôi phục công ty"
+
+msgid "Restored company"
+msgstr "Đã khôi phục công ty"
+
+msgid "Restoring this company returns workspace access to members with active accounts."
+msgstr "Khôi phục công ty sẽ mở lại quyền truy cập cho các thành viên có tài khoản đang hoạt động."
+
+msgid "Review and correct"
+msgstr "Kiểm tra và chỉnh sửa"
+
+msgid "Review missing invoices, duplicates, and differences in date, currency, or total. Correct flagged workbook rows before comparing again."
+msgstr "Kiểm tra các hóa đơn thiếu, bản ghi trùng và chênh lệch ngày, loại tiền hoặc tổng tiền. Sửa các dòng Excel bị đánh dấu rồi đối chiếu lại."
+
+msgid "Review the allocation in View calculations → Purchase costs. The workbook includes the grouped totals and line allocations."
+msgstr "Kiểm tra kết quả trong Xem tính toán → Chi phí mua hàng. Bản Excel có cả tổng hợp theo nhóm và phần phân bổ từng dòng."
+
+msgid "Review the excluded files and confirm a partial download."
+msgstr "Kiểm tra các tệp bị loại và xác nhận tải bản xuất một phần."
+
+msgid "Review the purchase costs saved on invoices in this batch, grouped by project or trip, expense category, and currency."
+msgstr "Xem chi phí mua đã lưu trong lô, gộp theo mã công trình hoặc chuyến xe, khoản mục và loại tiền."
+
+msgid "Revoke admin access"
+msgstr "Thu hồi quyền quản trị"
+
+msgid "Revoked admin"
+msgstr "Thu hồi quyền quản trị"
+
+msgid "Role"
+msgstr "Vai trò"
+
+msgid "Role for %(username)s"
+msgstr "Vai trò của %(username)s"
+
+msgid "Role updated."
+msgstr "Đã cập nhật vai trò."
+
+msgid "Row %(row)s"
+msgstr "Dòng %(row)s"
+
+msgid "Row 1 is missing required columns %(columns)s. Use the reconciliation template or rename the matching headers."
+msgstr "Dòng 1 thiếu các cột bắt buộc %(columns)s. Dùng mẫu đối chiếu hoặc đổi tên các cột tương ứng."
+
+msgid "Row 1 repeats the %(column)s column. Keep one column with that header."
+msgstr "Cột %(column)s xuất hiện nhiều lần ở dòng 1. Chỉ giữ một cột mang tên đó."
+
+msgid "Rows %(rows)s"
+msgstr "Các dòng %(rows)s"
+
+msgid "Save calculation settings"
+msgstr "Lưu cài đặt tính toán"
+
+msgid "Save corrections"
+msgstr "Lưu chỉnh sửa"
+
+msgid "Save profile"
+msgstr "Lưu hồ sơ"
+
+msgid "Save purchase costs"
+msgstr "Lưu chi phí mua hàng"
+
+msgid "Save role"
+msgstr "Lưu vai trò"
+
+msgid "Saved corrections"
+msgstr "Đã lưu chỉnh sửa"
+
+msgid "Search"
+msgstr "Tìm kiếm"
+
+msgid "Search history"
+msgstr "Tìm trong lịch sử"
+
+msgid "Security"
+msgstr "Bảo mật"
+
+msgid "Select 1 to %(count)s files."
+msgstr "Chọn từ 1 đến %(count)s tệp."
+
+msgid "Select 1 to 20 XML files."
+msgstr "Chọn từ 1 đến 20 tệp XML."
+
+msgid "Seller name"
+msgstr "Tên bên bán"
+
+msgid "Seller tax code"
+msgstr "Mã số thuế bên bán"
+
+msgid "Separate the six fields on each PDF item line with |."
+msgstr "Dùng dấu gạch đứng để phân cách sáu trường trên mỗi dòng hàng hóa, dịch vụ trong PDF."
+
+msgid "Server operator"
+msgstr "Người vận hành máy chủ"
+
+msgid "Settings"
+msgstr "Cài đặt"
+
+msgid "Settings and workspace access"
+msgstr "Cài đặt và quyền truy cập"
+
+msgid "Share this single-use code with the person you invited. It expires in seven days."
+msgstr "Chia sẻ mã dùng một lần này với người được mời. Mã hết hạn sau bảy ngày."
+
+msgid "Show all invoices"
+msgstr "Xem tất cả hóa đơn"
+
+msgid "Show only flagged invoices"
+msgstr "Chỉ xem hóa đơn cần kiểm tra"
+
+msgid "Sign in"
+msgstr "Đăng nhập"
+
+msgid "Sign in to an existing account"
+msgstr "Đăng nhập bằng tài khoản hiện có"
+
+msgid "Sign out"
+msgstr "Đăng xuất"
+
+msgid "Skipped %(count)s file(s) already in this workspace."
+msgstr "Đã bỏ qua %(count)s tệp đã có trong công ty."
+
+msgid "SmartLedger workspace"
+msgstr "Không gian làm việc SmartLedger"
+
+msgid "Source batch"
+msgstr "Lô nguồn"
+
+msgid "Source subtotal"
+msgstr "Tiền trước thuế theo hóa đơn"
+
+msgid "Source tax"
+msgstr "Tiền thuế theo hóa đơn"
+
+msgid "Sources compared"
+msgstr "Hai nguồn đã đối chiếu"
+
+msgid "Status"
+msgstr "Trạng thái"
+
+msgid "Subtotal"
+msgstr "Tiền trước thuế"
+
+msgid "Subtotal plus tax differs from the stated total."
+msgstr "Tiền trước thuế cộng tiền thuế không khớp tổng tiền ghi trên hóa đơn."
+
+msgid "Sum of line amounts"
+msgstr "Tổng thành tiền dòng hàng"
+
+msgid "Supplier"
+msgstr "Nhà cung cấp"
+
+msgid "Supplier invoices"
+msgstr "Hóa đơn nhà cung cấp"
+
+msgid "Supplier, invoice number, or file"
+msgstr "Nhà cung cấp, số hóa đơn hoặc tên tệp"
+
+msgid "System admin"
+msgstr "Quản trị viên hệ thống"
+
+msgid "System administration"
+msgstr "Quản trị hệ thống"
+
+msgid "System admins can manage standard accounts across companies."
+msgstr "Quản trị viên hệ thống có thể quản lý tài khoản thông thường ở các công ty."
+
+msgid "System owner"
+msgstr "Chủ hệ thống"
+
+msgid "System role"
+msgstr "Vai trò hệ thống"
+
+msgid "Tax amount"
+msgstr "Tiền thuế"
+
+msgid "Tax rate (source text)"
+msgstr "Thuế suất theo hóa đơn"
+
+msgid "That company or username was registered by another request. Try a new one."
+msgstr "Tên công ty hoặc tên đăng nhập vừa được đăng ký. Hãy thử một tên khác."
+
+msgid "The PDF repeats a header field with a different value."
+msgstr "PDF lặp lại một trường thông tin với giá trị khác."
+
+msgid "The allocation basis needs nonnegative values and a positive total."
+msgstr "Số liệu làm căn cứ phân bổ phải từ 0 trở lên và có tổng lớn hơn 0."
+
+msgid "The batches using this document changed. Review the list and confirm again."
+msgstr "Danh sách lô sử dụng chứng từ này đã thay đổi. Hãy kiểm tra và xác nhận lại."
+
+msgid "The comparison pairs invoices by seller tax code, invoice symbol, and invoice number, then checks invoice date, currency, and total."
+msgstr "SmartLedger ghép hóa đơn theo mã số thuế người bán, ký hiệu và số hóa đơn, sau đó so sánh ngày hóa đơn, loại tiền và tổng tiền."
+
+msgid "The date range filters eligible invoices in %(workspace)s and rows in the Excel file you select."
+msgstr "Khoảng ngày dùng để lọc hóa đơn đủ điều kiện trong %(workspace)s và các dòng trong file Excel bạn chọn."
+
+msgid "The documents linked to this batch changed. Review the list and confirm again."
+msgstr "Danh sách chứng từ của lô đã thay đổi. Kiểm tra lại danh sách và xác nhận lại."
+
+msgid "The expanded workbook is too large for this pilot."
+msgstr "Tệp Excel sau khi giải nén vượt giới hạn của bản thử nghiệm."
+
+msgid "The file could not be read as a safe XML document."
+msgstr "Không thể đọc tệp dưới dạng XML an toàn."
+
+msgid "The invoice date could not be read."
+msgstr "Không đọc được ngày hóa đơn."
+
+msgid "The invoice is in SmartLedger only."
+msgstr "Hóa đơn chỉ có trong SmartLedger."
+
+msgid "The invoice is in the Excel register only."
+msgstr "Hóa đơn chỉ có trong sổ Excel."
+
+msgid "The invoice is present in both sources and the checked values agree."
+msgstr "Cả hai nguồn đều có hóa đơn và các giá trị kiểm tra đều khớp."
+
+msgid "The same file appears earlier in this batch."
+msgstr "Tệp này đã xuất hiện trước đó trong cùng lô."
+
+msgid "The saved workbook is unavailable."
+msgstr "Tệp Excel đã lưu không khả dụng."
+
+msgid "The summary uses the invoice subtotal. This table shows the allocation on individual lines."
+msgstr "Tổng chi phí mua dùng tiền trước thuế ở cấp hóa đơn. Bảng bên dưới ghi phần phân bổ cho từng dòng hàng."
+
+msgid "The system owner can grant or revoke System admin, transfer company ownership, and archive or restore a company. The system owner's own company is protected from archiving."
+msgstr "Chủ hệ thống có thể cấp hoặc thu hồi quyền quản trị hệ thống, chuyển quyền chủ công ty, lưu trữ hoặc khôi phục công ty. Công ty của chính Chủ hệ thống được bảo vệ khỏi thao tác lưu trữ."
+
+msgid "The system owner's role is protected."
+msgstr "Vai trò Chủ hệ thống được bảo vệ."
+
+msgid "The upload could not be completed. Check your files and try again."
+msgstr "Không thể hoàn tất tải lên. Hãy kiểm tra tệp và thử lại."
+
+msgid "The workbook needs at least one worksheet."
+msgstr "Tệp Excel cần có ít nhất một trang tính."
+
+msgid "There are no exportable invoices in this batch."
+msgstr "Lô này chưa có hóa đơn đủ điều kiện xuất."
+
+msgid "This PDF contains too much extracted text for the pilot."
+msgstr "Văn bản trích xuất từ PDF vượt giới hạn của bản thử nghiệm."
+
+msgid "This PDF could not be read."
+msgstr "Không thể đọc tệp PDF này."
+
+msgid "This PDF has no readable text. Upload its XML or a text-based PDF."
+msgstr "Tệp PDF này không có văn bản đọc được. Hãy tải XML hoặc PDF có văn bản."
+
+msgid "This batch is still processing or was interrupted. Refresh this page or upload the files again."
+msgstr "Lô này đang xử lý hoặc đã bị gián đoạn. Hãy tải lại trang hoặc tải các tệp lên lại."
+
+msgid "This batch will be removed from History. Saved Excel exports will be kept. You can also delete the listed documents."
+msgstr "Lô sẽ bị xóa khỏi Lịch sử. Các bản Excel đã lưu được giữ lại. Bạn có thể xóa thêm các chứng từ được liệt kê."
+
+msgid "This company workspace is archived. Contact your system administrator."
+msgstr "Không gian làm việc của công ty đã được lưu trữ. Hãy liên hệ quản trị viên hệ thống."
+
+msgid "This document is not linked to any active batch."
+msgstr "Chứng từ này chưa liên kết với lô đang hoạt động nào."
+
+msgid "This document was deleted from the workspace."
+msgstr "Chứng từ này đã bị xóa khỏi không gian làm việc."
+
+msgid "This document will be removed from the workspace, calculations and future exports. Existing Excel exports will be kept."
+msgstr "Chứng từ sẽ bị xóa khỏi không gian làm việc, các phép tính và những lần xuất sau. Các bản Excel đã xuất được giữ lại."
+
+msgid "This invitation is no longer available."
+msgstr "Mã mời này không còn khả dụng."
+
+msgid "This invitation is unavailable or has expired."
+msgstr "Mã mời không khả dụng hoặc đã hết hạn."
+
+msgid "This invoice changed while you were reviewing it. Reload the page."
+msgstr "Hóa đơn đã thay đổi trong khi bạn kiểm tra. Hãy tải lại trang."
+
+msgid "This saved workbook will be removed from History. Its source documents and batch will be kept."
+msgstr "Bản Excel này sẽ bị xóa khỏi Lịch sử. Chứng từ gốc và lô xử lý được giữ lại."
+
+msgid "Total"
+msgstr "Tổng tiền"
+
+msgid "Total differs"
+msgstr "Khác tổng tiền"
+
+msgid "Total minus subtotal and tax"
+msgstr "Tổng thanh toán trừ tiền trước thuế và thuế"
+
+msgid "Total must be a decimal value. Enter totals over 15 significant digits as text."
+msgstr "Tổng tiền phải là số thập phân. Nhập tổng tiền có hơn 15 chữ số có nghĩa dưới dạng văn bản."
+
+msgid "Track costs by project or trip. Enter only additional costs that are separate from this invoice."
+msgstr "Theo dõi chi phí theo công trình hoặc chuyến xe. Chỉ nhập khoản chi phí bổ sung phát sinh ngoài hóa đơn này."
+
+msgid "Track your imports and get each batch ready for Excel."
+msgstr "Theo dõi các đợt tải lên và chuẩn bị dữ liệu để xuất Excel."
+
+msgid "Transfer company ownership"
+msgstr "Chuyển quyền Chủ công ty"
+
+msgid "Transfer company ownership before locking its last active owner."
+msgstr "Chuyển quyền Chủ công ty trước khi khóa tài khoản chủ sở hữu đang hoạt động cuối cùng."
+
+msgid "Transfer ownership"
+msgstr "Chuyển quyền sở hữu"
+
+msgid "Transferred company ownership"
+msgstr "Chuyển quyền Chủ công ty"
+
+msgid "Unavailable"
+msgstr "Không có dữ liệu"
+
+msgid "Unit"
+msgstr "Đơn vị tính"
+
+msgid "Unit price"
+msgstr "Đơn giá"
+
+msgid "Unlock account"
+msgstr "Mở khóa tài khoản"
+
+msgid "Assign a company owner before restoring this workspace."
+msgstr "Chỉ định chủ sở hữu công ty trước khi khôi phục không gian làm việc."
+
+msgid "Restore this company before changing the account status."
+msgstr "Khôi phục công ty này trước khi thay đổi trạng thái tài khoản."
+
+msgid "Unlock this account before granting admin access."
+msgstr "Mở khóa tài khoản trước khi cấp quyền quản trị."
+
+msgid "Unlocked account"
+msgstr "Mở khóa tài khoản"
+
+msgid "Unspecified rate"
+msgstr "Thiếu thuế suất"
+
+msgid "Unsupported"
+msgstr "Không được hỗ trợ"
+
+msgid "Upload invoices"
+msgstr "Tải hóa đơn lên"
+
+msgid "Upload progress"
+msgstr "Tiến độ tải lên"
+
+msgid "Upload the original XML directly if its structure is supported. Each XML file should contain one invoice."
+msgstr "Tải trực tiếp XML gốc nếu cấu trúc được hỗ trợ. Mỗi tệp XML chứa một hóa đơn."
+
+msgid "Uploaded"
+msgstr "Đã tải lên"
+
+msgid "Uploaded batches"
+msgstr "Các lô đã tải lên"
+
+msgid "Uploaded invoices will appear here."
+msgstr "Hóa đơn đã tải lên sẽ xuất hiện ở đây."
+
+msgid "Uploading"
+msgstr "Đang tải lên"
+
+msgid "Uploading your files…"
+msgstr "Đang tải tệp lên…"
+
+msgid "Uploads and corrects invoices, reconciles registers, and creates Excel exports."
+msgstr "Tải lên và sửa hóa đơn, đối chiếu sổ và xuất Excel."
+
+msgid "Use a PDF with one to five pages."
+msgstr "Dùng tệp PDF từ một đến năm trang."
+
+msgid "Use a text-based PDF with a layout like the example. Scanned PDFs are not supported yet."
+msgstr "Dùng PDF có văn bản và bố cục tương thích với mẫu. SmartLedger hiện chưa đọc được PDF scan."
+
+msgid "Use a text-based invoice matching the PDF example, or upload the original invoice XML."
+msgstr "Dùng hóa đơn PDF có văn bản, theo bố cục của PDF mẫu, hoặc tải tệp XML gốc."
+
+msgid "Use a workbook with an Invoices worksheet."
+msgstr "Dùng tệp Excel có trang tính Invoices."
+
+msgid "Use an unlocked PDF."
+msgstr "Dùng tệp PDF không bị khóa."
+
+msgid "Use one invoice per workbook and place its items on the Line items sheet."
+msgstr "Mỗi tệp Excel chỉ chứa một hóa đơn. Đặt các dòng hàng hóa, dịch vụ trong trang tính Line items."
+
+msgid "Use the Invoices sheet or the first sheet. Keep the tax code, invoice symbol, and invoice number as text. Upload up to 1,000 rows in one .xlsx file of up to 2 MB."
+msgstr "Dùng trang tính Invoices hoặc trang tính đầu tiên. Giữ mã số thuế, ký hiệu và số hóa đơn ở dạng văn bản. Tải tối đa 1.000 dòng trong một tệp .xlsx không quá 2 MB."
+
+msgid "Use the column names in the invoice template."
+msgstr "Dùng tên cột trong mẫu hóa đơn."
+
+msgid "Use the invoice currency and a period for decimals."
+msgstr "Dùng loại tiền trên hóa đơn và dấu chấm cho phần thập phân."
+
+msgid "Use the invoice template for one invoice per file. To compare a list with invoices already in SmartLedger, put the list into the reconciliation template."
+msgstr "Dùng mẫu nhập hóa đơn nếu mỗi tệp có một hóa đơn. Với bảng kê nhiều hóa đơn, đưa dữ liệu vào mẫu Đối chiếu để so sánh với các hóa đơn đã có trong SmartLedger."
+
+msgid "Use the supplier, tax rate and invoice check views to investigate differences. Each currency is totaled separately and VAT uses the recorded source amounts."
+msgstr "Dùng các mục theo nhà cung cấp, theo thuế suất và kiểm tra hóa đơn để tìm chênh lệch. Mỗi loại tiền tệ được tổng hợp riêng. Thuế GTGT dùng số tiền ghi trên chứng từ gốc."
+
+msgid "Use your company workspace account."
+msgstr "Đăng nhập bằng tài khoản của công ty bạn."
+
+msgid "User"
+msgstr "Người dùng"
+
+msgid "User administration"
+msgstr "Quản trị người dùng"
+
+msgid "User guide"
+msgstr "Hướng dẫn sử dụng"
+
+msgid "Username"
+msgstr "Tên đăng nhập"
+
+msgid "Username or email"
+msgstr "Tên đăng nhập hoặc email"
+
+msgid "Utilities"
+msgstr "Tiện ích"
+
+msgid "VAT recorded by rate in XML"
+msgstr "Thuế GTGT theo thuế suất ghi trong XML"
+
+msgid "View calculations"
+msgstr "Xem tính toán"
+
+msgid "View details"
+msgstr "Xem chi tiết"
+
+msgid "View file results"
+msgstr "Xem kết quả theo tệp"
+
+msgid "View history"
+msgstr "Xem lịch sử"
+
+msgid "View in History"
+msgstr "Xem trong Lịch sử"
+
+msgid "View related batches"
+msgstr "Xem các lô liên quan"
+
+msgid "View results"
+msgstr "Xem kết quả"
+
+msgid "View source batch"
+msgstr "Xem lô nguồn"
+
+msgid "Viewer"
+msgstr "Người xem"
+
+msgid "Workbook"
+msgstr "Tệp Excel"
+
+msgid "Workbook row errors"
+msgstr "Lỗi theo dòng Excel"
+
+msgid "Workbook row needs correction"
+msgstr "Dòng Excel cần sửa"
+
+msgid "Workbook rows to correct"
+msgstr "Dòng Excel cần sửa"
+
+msgid "Worksheet"
+msgstr "Trang tính"
+
+msgid "Workspace"
+msgstr "Không gian làm việc"
+
+msgid "Workspace access"
+msgstr "Quyền truy cập không gian làm việc"
+
+msgid "Workspace invoice"
+msgstr "Hóa đơn trong hệ thống"
+
+msgid "Workspace members"
+msgstr "Thành viên công ty"
+
+msgid "XLSX from a tax or public services portal"
+msgstr "XLSX từ cổng thuế hoặc dịch vụ công"
+
+msgid "XML version %(version)s"
+msgstr "Phiên bản XML %(version)s"
+
+msgid "XML, supported PDF invoice layouts, or XLSX"
+msgstr "XML, PDF có bố cục được hỗ trợ hoặc XLSX"
+
+msgid "You cannot archive a company you belong to."
+msgstr "Bạn không thể lưu trữ công ty mà mình là thành viên."
+
+msgid "You cannot lock or unlock this account."
+msgstr "Bạn không có quyền khóa hoặc mở khóa tài khoản này."
+
+msgid "You do not have permission to open this page or perform this action."
+msgstr "Bạn không có quyền mở trang này hoặc thực hiện thao tác này."
+
+msgid "Your viewer role lets you open records and download existing files. A processor or owner can upload, correct and export invoices."
+msgstr "Vai trò người xem cho phép mở hồ sơ và tải tệp có sẵn. Người xử lý hoặc chủ công ty có thể tải lên, chỉnh sửa và xuất hóa đơn."
+
+msgid "Your workspace role does not allow this action."
+msgstr "Vai trò của bạn không có quyền thực hiện thao tác này."
+
+msgid "file selected"
+msgstr "tệp đã chọn"
+
+msgid "files selected"
+msgstr "tệp đã chọn"
+
+msgid "or drop them here"
+msgstr "hoặc kéo thả vào đây"
+
+msgid "row %(row)s"
+msgstr "dòng %(row)s"
+
+msgid "to Excel."
+msgstr "sang Excel."
+
+msgid "← Batch results"
+msgstr "← Kết quả lô"
+
+msgid "← Supplier invoices"
+msgstr "← Hóa đơn nhà cung cấp"
+
+msgid "Choose the invoice date range and preview the SmartLedger invoices included in the comparison."
+msgstr "Chọn khoảng ngày hóa đơn rồi xem trước danh sách hóa đơn SmartLedger sẽ dùng để đối chiếu."
+
+msgid "Export the purchase invoice register for the same company and period from your accounting software, or use the register your team maintains in Excel."
+msgstr "Xuất sổ hóa đơn mua vào của cùng công ty và cùng kỳ từ phần mềm kế toán, hoặc dùng sổ Excel do bộ phận kế toán quản lý."
+
+msgid "SmartLedger invoices"
+msgstr "Hóa đơn trong SmartLedger"
+
+msgid "Choose the invoice dates and review the files SmartLedger will use."
+msgstr "Chọn khoảng ngày hóa đơn và kiểm tra danh sách tệp SmartLedger sẽ dùng."
+
+msgid "Preview SmartLedger invoices"
+msgstr "Xem hóa đơn sẽ đối chiếu"
+
+msgid "Source file"
+msgstr "Tệp nguồn"
+
+msgid "Seller"
+msgstr "Nhà cung cấp"
+
+msgid "No SmartLedger invoices are ready to compare for these dates."
+msgstr "Chưa có hóa đơn SmartLedger đủ điều kiện đối chiếu trong khoảng ngày này."
+
+msgid "Company purchase register"
+msgstr "Sổ mua hàng của công ty"
+
+msgid "Use an Excel export of purchase invoices from your company's accounting software or the register your team maintains in Excel. Use the same company and invoice dates shown above."
+msgstr "Chọn tệp Excel sổ hóa đơn mua vào xuất từ phần mềm kế toán hoặc sổ Excel do kế toán quản lý. Dùng đúng công ty và khoảng ngày hóa đơn ở trên."
+
+msgid "Invoice dates used for both sources"
+msgstr "Khoảng ngày hóa đơn áp dụng cho cả hai nguồn"
+
+msgid "Preview the SmartLedger invoices to enable Excel upload."
+msgstr "Xem trước danh sách hóa đơn SmartLedger để chọn tệp Excel."
+
+msgid "No shared invoice identifiers in the two sources."
+msgstr "Hai nguồn không có hóa đơn chung."
+
+msgid "The usable rows have different combinations of seller tax code, invoice symbol, and invoice number. Check that the Excel file is the purchase register for this company and period."
+msgstr "Các dòng hợp lệ khác nhau về bộ mã số thuế bên bán, ký hiệu và số hóa đơn. Hãy kiểm tra xem tệp Excel có đúng sổ mua hàng của công ty và kỳ đã chọn."
+
+msgid "Company Excel"
+msgstr "Excel của công ty"
+
+msgid "All invoice dates in %(workbook)s are outside the selected period. Change the period or choose the company register for these dates."
+msgstr "Tất cả ngày hóa đơn trong %(workbook)s đều nằm ngoài kỳ đã chọn. Hãy đổi kỳ hoặc chọn sổ mua hàng của công ty cho đúng khoảng ngày."
+
+msgid "Choose the invoice dates and preview the SmartLedger source files. Upload the purchase register exported from your company's accounting software or maintained by your team for the same company and period."
+msgstr "Chọn khoảng ngày hóa đơn và xem trước các tệp nguồn trong SmartLedger. Tải lên sổ mua hàng của cùng công ty và cùng kỳ, lấy từ phần mềm kế toán hoặc sổ Excel do kế toán quản lý."
+
+msgid "%(count)s invoice selected"
+msgid_plural "%(count)s invoices selected"
+msgstr[0] "%(count)s hóa đơn trong kỳ"
+
+msgid "Use the Vietnamese headers in the template or the English headers from earlier versions."
+msgstr "Dùng tiêu đề tiếng Việt trong mẫu hoặc tiêu đề tiếng Anh từ các phiên bản trước."
+
+msgid "History pages"
+msgstr "Các trang lịch sử"
+
+msgid "Showing %(first)s–%(last)s of %(total)s"
+msgstr "Hiển thị %(first)s–%(last)s trên %(total)s mục"
+
+msgid "Hide details"
+msgstr "Thu gọn"
+
+msgid "Matched invoices"
+msgstr "Hóa đơn đã khớp"
+
+msgid "Compared values"
+msgstr "Giá trị đã đối chiếu"
+
+msgid "Compared field"
+msgstr "Trường đối chiếu"
+
+msgid "Saved comparison"
+msgstr "Kết quả đã lưu"
+
+msgid "Reconciliation history"
+msgstr "Lịch sử đối chiếu"
+
+msgid "New comparison"
+msgstr "Đối chiếu mới"
+
+msgid "Open a saved comparison to review both sources and their results."
+msgstr "Mở một lần đối chiếu đã lưu để xem lại hai nguồn và kết quả."
+
+msgid "Compared on"
+msgstr "Thời điểm đối chiếu"
+
+msgid "Saved comparisons will appear here."
+msgstr "Các lần đối chiếu đã lưu sẽ xuất hiện tại đây."
+
+msgid "Open Matched to review the values in both sources. Use Reconciliation history to reopen a saved comparison."
+msgstr "Mở mục Đã khớp để xem các giá trị ở hai nguồn. Vào Lịch sử đối chiếu để mở lại kết quả đã lưu."
+
+msgid "%(count)s workspace invoice"
+msgid_plural "%(count)s workspace invoices"
+msgstr[0] "%(count)s hóa đơn trong SmartLedger"
+
+msgid "%(count)s usable workbook row"
+msgid_plural "%(count)s usable workbook rows"
+msgstr[0] "%(count)s dòng Excel hợp lệ"
+
+msgid "%(count)s workbook row outside the period"
+msgid_plural "%(count)s workbook rows outside the period"
+msgstr[0] "%(count)s dòng Excel ngoài kỳ"
+
+msgid "Clear search"
+msgstr "Xóa nội dung tìm kiếm"
+
+msgid "Sort by"
+msgstr "Sắp xếp theo"
+
+msgid "Newest first"
+msgstr "Mới nhất trước"
+
+msgid "Oldest first"
+msgstr "Cũ nhất trước"
+
+msgid "User A–Z"
+msgstr "Người dùng A–Z"
+
+msgid "User Z–A"
+msgstr "Người dùng Z–A"
+
+msgid "Batch ID or file"
+msgstr "Mã lô hoặc tên tệp"
+
+msgid "Excel file or user"
+msgstr "Tệp Excel hoặc người dùng"
+
+msgid "Excel file name"
+msgstr "Tên tệp Excel"
+
+msgid "Result"
+msgstr "Kết quả"
+
+msgid "All results"
+msgstr "Tất cả kết quả"
+
+msgid "Has matched invoices"
+msgstr "Có hóa đơn đã khớp"
+
+msgid "Has invoice exceptions"
+msgstr "Có hóa đơn cần kiểm tra"
+
+msgid "No saved comparisons match these filters."
+msgstr "Không có lần đối chiếu nào khớp bộ lọc."
+
+msgid "Excel columns outside the comparison"
+msgstr "Cột Excel ngoài phạm vi đối chiếu"
+
+msgid "These columns are present in the file. Only the six required fields are compared."
+msgstr "Tệp Excel có các cột dưới đây. Hệ thống đối chiếu sáu trường bắt buộc."
+
+msgid "Unnamed column"
+msgstr "Cột chưa đặt tên"
+
+msgid "Rows outside the selected period"
+msgstr "Các dòng ngoài kỳ đã chọn"
+
+msgid "This row has data only in columns outside the comparison."
+msgstr "Dòng này chỉ có dữ liệu ở các cột ngoài phạm vi đối chiếu."
+
+msgid "Use a worksheet with up to 30 columns."
+msgstr "Dùng trang tính có tối đa 30 cột."
+
+msgid "Excel minus SmartLedger"
+msgstr "Chênh lệch Excel trừ SmartLedger"
+
+msgid "Open a company to view and manage its members."
+msgstr "Mở công ty để xem và quản lý thành viên."
+
+msgid "Unassigned accounts"
+msgstr "Tài khoản chưa thuộc công ty"
+
+msgid "Company or member"
+msgstr "Công ty hoặc thành viên"
+
+msgid "Company A–Z"
+msgstr "Công ty A–Z"
+
+msgid "Company Z–A"
+msgstr "Công ty Z–A"
+
+msgid "Most members"
+msgstr "Nhiều thành viên nhất"
+
+msgid "Members"
+msgstr "Thành viên"
+
+msgid "No companies match these filters."
+msgstr "Không có công ty nào khớp bộ lọc."
+
+msgid "Pages"
+msgstr "Trang"
+
+msgid "Latest login"
+msgstr "Đăng nhập gần nhất"
+
+msgid "Active accounts"
+msgstr "Tài khoản hoạt động"
+
+msgid "Locked accounts"
+msgstr "Tài khoản bị khóa"
+
+msgid "User, account, or company"
+msgstr "Người dùng, tài khoản hoặc công ty"
+
+msgid "All actions"
+msgstr "Tất cả thao tác"
+
+msgid "No activity matches these filters."
+msgstr "Không có hoạt động nào khớp bộ lọc."
+
+msgid "Removed company"
+msgstr "Đã xóa công ty"
+
+msgid "Only archived companies outside your own workspace can be removed."
+msgstr "Chỉ có thể xóa công ty đã lưu trữ mà bạn không phải là thành viên."
+
+msgid "The removal confirmation expired. Review the company data again."
+msgstr "Xác nhận xóa đã hết hạn. Hãy kiểm tra lại dữ liệu công ty."
+
+msgid "The removal confirmation changed. Review the company data again."
+msgstr "Thông tin xác nhận xóa đã thay đổi. Hãy kiểm tra lại dữ liệu công ty."
+
+msgid "Enter the exact company name to confirm removal."
+msgstr "Nhập chính xác tên công ty để xác nhận xóa."
+
+msgid "Confirm that you have backed up the company data."
+msgstr "Hãy xác nhận bạn đã sao lưu dữ liệu công ty."
+
+msgid "Company removed. Some files are still queued for removal."
+msgstr "Đã xóa công ty. Một số tệp còn trong hàng đợi xóa."
+
+msgid "Company removed permanently."
+msgstr "Đã xóa công ty vĩnh viễn."
+
+msgid "Remove company"
+msgstr "Xóa công ty"
+
+msgid "Permanent removal deletes the workspace and all its accounting records and files. Standard member accounts are locked and detached from the workspace."
+msgstr "Xóa vĩnh viễn sẽ xóa không gian làm việc, toàn bộ dữ liệu kế toán và tệp của công ty. Tài khoản thành viên thông thường sẽ bị khóa và tách khỏi công ty."
+
+msgid "Saved comparisons"
+msgstr "Lần đối chiếu đã lưu"
+
+msgid "Confirm backup"
+msgstr "Xác nhận sao lưu"
+
+msgid "Save a backup of the company data before continuing."
+msgstr "Hãy sao lưu dữ liệu công ty trước khi tiếp tục."
+
+msgid "I confirm that I have backed up the company data."
+msgstr "Tôi xác nhận đã sao lưu dữ liệu công ty."
+
+msgid "Continue"
+msgstr "Tiếp tục"
+
+msgid "Confirm permanent removal"
+msgstr "Xác nhận xóa vĩnh viễn"
+
+msgid "Backup confirmed. Review the company name before removing it permanently."
+msgstr "Đã xác nhận sao lưu. Kiểm tra lại tên công ty trước khi xóa vĩnh viễn."
+
+msgid "This company has no accounting records. Confirm that you want to remove it."
+msgstr "Công ty này chưa có dữ liệu kế toán. Hãy xác nhận nếu muốn xóa."
+
+msgid "Type the company name to confirm"
+msgstr "Nhập tên công ty để xác nhận"
+
+msgid "Remove company permanently"
+msgstr "Xóa công ty vĩnh viễn"
+
+msgid "Permanent removal"
+msgstr "Xóa vĩnh viễn"
+
+msgid "Review this company's records and confirm before removing the workspace."
+msgstr "Kiểm tra dữ liệu công ty và xác nhận trước khi xóa không gian làm việc."
+
+msgid "Review company removal"
+msgstr "Kiểm tra trước khi xóa công ty"
+
+msgid "%(count)s populated row"
+msgid_plural "%(count)s populated rows"
+msgstr[0] "%(count)s dòng có dữ liệu"
+
+msgid "Companies"
+msgstr "Công ty"
+
+msgid "Seller tax code must be filled in as text."
+msgstr "Nhập mã số thuế bên bán dưới dạng văn bản."
+
+msgid "Invoice symbol must be filled in as text."
+msgstr "Nhập ký hiệu hóa đơn dưới dạng văn bản."
+
+msgid "Invoice number must be filled in as text."
+msgstr "Nhập số hóa đơn dưới dạng văn bản."
+
+msgid "Excel columns without a comparison rule"
+msgstr "Cột Excel chưa có quy tắc đối chiếu"
+
+msgid "These columns have no comparison rule against XML invoice data or SmartLedger calculations."
+msgstr "Chưa có quy tắc đối chiếu các cột này với dữ liệu hóa đơn XML hoặc số liệu tính toán trong SmartLedger."
+
+msgid "Run this comparison again to see the cell contents."
+msgstr "Chạy lại lần đối chiếu này để xem nội dung từng ô."
+
+msgid "Company owner"
+msgstr "Chủ công ty"
+
+msgid "Sort ascending"
+msgstr "Sắp xếp tăng dần"
+
+msgid "Sort descending"
+msgstr "Sắp xếp giảm dần"
+
+msgid "Reset sorting"
+msgstr "Về thứ tự mặc định"
+
+msgid "Confirm that you want to permanently remove this company."
+msgstr "Hãy xác nhận bạn muốn xóa vĩnh viễn công ty này."
+
+msgid "I confirm that I want to permanently remove this company."
+msgstr "Tôi xác nhận muốn xóa vĩnh viễn công ty này."
+
+msgid "Company admin"
+msgstr "Quản trị viên công ty"
+
+msgid "In progress"
+msgstr "Đang chờ duyệt"
+
+msgid "Declined"
+msgstr "Đã từ chối"
+
+msgid "Changed company role"
+msgstr "Đã đổi vai trò trong công ty"
+
+msgid "Approved join request"
+msgstr "Đã duyệt yêu cầu gia nhập"
+
+msgid "Declined join request"
+msgstr "Đã từ chối yêu cầu gia nhập"
+
+msgid "Restore this company before updating member roles."
+msgstr "Hãy khôi phục công ty trước khi cập nhật vai trò thành viên."
+
+msgid "Restore this company before reviewing join requests."
+msgstr "Hãy khôi phục công ty trước khi xử lý yêu cầu gia nhập."
+
+msgid "This join request has already been reviewed."
+msgstr "Yêu cầu gia nhập này đã được xử lý."
+
+msgid "This account cannot join the company."
+msgstr "Tài khoản này chưa thể gia nhập công ty."
+
+msgid "More than one company uses this name. Ask for an invitation code."
+msgstr "Có nhiều công ty sử dụng tên này. Hãy xin mã mời."
+
+msgid "This company is archived and cannot accept join requests."
+msgstr "Công ty này đã được lưu trữ và hiện không nhận yêu cầu gia nhập."
+
+msgid "Confirm that you want to send a join request."
+msgstr "Hãy xác nhận bạn muốn gửi yêu cầu gia nhập."
+
+msgid "The company changed. Check the name and submit again."
+msgstr "Thông tin công ty đã thay đổi. Hãy kiểm tra tên và gửi lại."
+
+msgid "Create a company workspace, use an invitation code, or request to join an existing company."
+msgstr "Tạo không gian công ty, dùng mã mời hoặc gửi yêu cầu gia nhập công ty hiện có."
+
+msgid "This company already exists. A company owner or admin must approve access."
+msgstr "Công ty này đã tồn tại. Chủ công ty hoặc quản trị viên công ty cần duyệt quyền truy cập."
+
+msgid "I want to send a request to join this company."
+msgstr "Tôi muốn gửi yêu cầu gia nhập công ty này."
+
+msgid "Send join request"
+msgstr "Gửi yêu cầu gia nhập"
+
+msgid "Join request"
+msgstr "Yêu cầu gia nhập"
+
+msgid "Join requests"
+msgstr "Yêu cầu gia nhập"
+
+msgid "Your request is waiting for a company owner or admin to review it."
+msgstr "Yêu cầu của bạn đang chờ chủ công ty hoặc quản trị viên công ty xem xét."
+
+msgid "This company is currently unavailable."
+msgstr "Công ty này hiện không khả dụng."
+
+msgid "The company declined your join request. Contact the company if you need access."
+msgstr "Công ty đã từ chối yêu cầu gia nhập của bạn. Hãy liên hệ công ty nếu bạn cần quyền truy cập."
+
+msgid "Refresh status"
+msgstr "Cập nhật trạng thái"
+
+msgid "Manage access"
+msgstr "Quản lý truy cập"
+
+msgid "Approved applicants can process invoices in this company."
+msgstr "Người được duyệt có thể xử lý hóa đơn trong công ty này."
+
+msgid "Approve request"
+msgstr "Duyệt yêu cầu"
+
+msgid "Decline request"
+msgstr "Từ chối yêu cầu"
+
+msgid "No join requests are waiting for review."
+msgstr "Hiện không có yêu cầu gia nhập nào chờ duyệt."
+
+msgid "Choose Lock or Unlock and enter a reason."
+msgstr "Hãy chọn Khóa hoặc Mở khóa và nhập lý do."
+
+msgid "Join request approved."
+msgstr "Đã duyệt yêu cầu gia nhập."
+
+msgid "Join request declined."
+msgstr "Đã từ chối yêu cầu gia nhập."
+
+msgid "A join applicant must be approved before receiving admin access."
+msgstr "Người gửi yêu cầu gia nhập phải được duyệt trước khi có thể nhận quyền quản trị."
+
+msgid "Company admin access"
+msgstr "Quyền quản trị công ty"
+
+msgid "Company admins manage members and join requests for this company."
+msgstr "Quản trị viên công ty quản lý thành viên và yêu cầu gia nhập của công ty này."
+
+msgid "Set role to Processor"
+msgstr "Chuyển về vai trò Người xử lý"
+
+msgid "Grant company admin access"
+msgstr "Cấp quyền quản trị công ty"
+
+msgid "Company unavailable"
+msgstr "Công ty không khả dụng"
+
+msgid "Register with a new company name, use an invitation code, or confirm a request to join an existing company. Join requests wait for approval in Company administration."
+msgstr "Đăng ký với tên công ty mới, dùng mã mời hoặc xác nhận gửi yêu cầu gia nhập công ty hiện có. Yêu cầu chờ duyệt trong mục Quản trị công ty."
+
+msgid "Reviews join requests and manages eligible member accounts in this company."
+msgstr "Duyệt yêu cầu gia nhập và quản lý tài khoản thành viên đủ điều kiện trong công ty này."
+
+msgid "Review request"
+msgstr "Xem yêu cầu"
+
+msgid "Username, email, or company"
+msgstr "Tên đăng nhập, email hoặc công ty"
+
+msgid "Unlock the applicant's account before approving this request."
+msgstr "Hãy mở khóa tài khoản người đăng ký trước khi duyệt yêu cầu."
+
+msgid "A company owner or company admin from this company can review the request in Company administration → Join requests."
+msgstr "Chủ công ty hoặc quản trị viên của công ty này có thể xử lý yêu cầu trong Quản trị công ty → Yêu cầu gia nhập."
+
+msgid "System admin access"
+msgstr "Quyền quản trị hệ thống"
+
+msgid "Grant system admin access"
+msgstr "Cấp quyền quản trị hệ thống"
+
+msgid "Revoke system admin access"
+msgstr "Thu hồi quyền quản trị hệ thống"
+
+msgid "As the owner of %(company_name)s, this account already has company administration access. Company owners can grant Company Admin to eligible members in Company administration."
+msgstr "Tài khoản này là chủ của %(company_name)s và đã có quyền quản trị công ty. Chủ công ty có thể cấp quyền quản trị công ty cho thành viên đủ điều kiện trong mục Quản trị công ty."
+
+msgid "Manage company members"
+msgstr "Quản lý thành viên công ty"
+
+msgid "Company administration"
+msgstr "Quản trị công ty"
+
+msgid "Pending join requests"
+msgstr "Yêu cầu gia nhập đang chờ"
+
+msgid "Submitted join request"
+msgstr "Đã gửi yêu cầu gia nhập"
+
+msgid "Created company"
+msgstr "Đã tạo công ty"
+
+msgid "Renamed company"
+msgstr "Đã đổi tên công ty"
+
+msgid "Changed member limit"
+msgstr "Đã đổi giới hạn thành viên"
+
+msgid "Restore this company before changing its name."
+msgstr "Hãy khôi phục công ty trước khi đổi tên."
+
+msgid "This company name is already in use."
+msgstr "Tên công ty này đã được sử dụng."
+
+msgid "The company has reached its member limit. Ask the system owner to increase it."
+msgstr "Công ty đã đạt giới hạn thành viên. Hãy yêu cầu chủ hệ thống tăng giới hạn."
+
+msgid "Company creation code"
+msgstr "Mã tạo công ty"
+
+msgid "A code from the system owner is required to create a company."
+msgstr "Cần mã từ chủ hệ thống để tạo công ty."
+
+msgid "This company creation code is invalid, expired, or already used."
+msgstr "Mã tạo công ty không hợp lệ, đã hết hạn hoặc đã được sử dụng."
+
+msgid "Company name"
+msgstr "Tên công ty"
+
+msgid "Enter a company name of up to 150 characters."
+msgstr "Hãy nhập tên công ty tối đa 150 ký tự."
+
+msgid "Company name updated."
+msgstr "Đã cập nhật tên công ty."
+
+msgid "Maximum members"
+msgstr "Số thành viên tối đa"
+
+msgid "Member limit updated."
+msgstr "Đã cập nhật giới hạn thành viên."
+
+msgid "Company settings"
+msgstr "Cài đặt công ty"
+
+msgid "Member slots used: %(used)s of %(limit)s."
+msgstr "Đã dùng %(used)s trong số %(limit)s chỗ thành viên."
+
+msgid "Save company name"
+msgstr "Lưu tên công ty"
+
+msgid "The company owner reviews applications. Approved applicants receive the role shown below."
+msgstr "Chủ công ty duyệt yêu cầu gia nhập. Người được duyệt sẽ nhận vai trò hiển thị bên dưới."
+
+msgid "Requested role"
+msgstr "Vai trò đề nghị"
+
+msgid "Creating a company requires a code from the system owner. Joining an existing company requires its owner's approval."
+msgstr "Để tạo công ty cần có mã của chủ hệ thống. Để gia nhập công ty hiện có cần được chủ công ty duyệt."
+
+msgid "This company already exists. Its owner must approve access."
+msgstr "Công ty này đã tồn tại. Chủ công ty cần duyệt quyền truy cập."
+
+msgid "Your request is waiting for the company owner to review it."
+msgstr "Yêu cầu của bạn đang chờ chủ công ty xem xét."
+
+msgid "Company creation codes"
+msgstr "Mã tạo công ty"
+
+msgid "Give this code to the person who will register and own a new company. Each code can be used once within seven days."
+msgstr "Gửi mã cho người sẽ đăng ký và sở hữu công ty mới. Mỗi mã dùng một lần trong vòng 7 ngày."
+
+msgid "Copy this code before leaving the page."
+msgstr "Sao chép mã trước khi rời trang."
+
+msgid "Generate company code"
+msgstr "Tạo mã công ty"
+
+msgid "Member limit"
+msgstr "Giới hạn thành viên"
+
+msgid "Save member limit"
+msgstr "Lưu giới hạn thành viên"
+
+msgid "Activity history"
+msgstr "Lịch sử hoạt động"
+
+msgid "The company owner can review the request in Company administration → Join requests."
+msgstr "Chủ công ty có thể xử lý yêu cầu trong Quản trị công ty → Yêu cầu gia nhập."
+
+msgid "Company admins manage member accounts and can view pending join requests."
+msgstr "Quản trị viên công ty quản lý tài khoản thành viên và xem được yêu cầu gia nhập đang chờ."
+
+msgid "Ask the system owner for a company creation code. To join an existing company, use an invitation or submit a join request for its owner to approve."
+msgstr "Xin mã tạo công ty từ chủ hệ thống. Để gia nhập công ty hiện có, hãy dùng lời mời hoặc gửi yêu cầu để chủ công ty duyệt."
+
+msgid "Increase the member limit from %(limit)s to at least %(required)s before restoring this company."
+msgstr "Hãy tăng giới hạn thành viên từ %(limit)s lên ít nhất %(required)s trước khi khôi phục công ty."
+
+msgid "This company exceeds its member limit. Set the limit to at least %(required)s to cover its existing members."
+msgstr "Công ty đang vượt giới hạn thành viên. Hãy đặt giới hạn ít nhất %(required)s để đủ chỗ cho các thành viên hiện có."
+
+msgid "After restoration, %(count)s account will have workspace access."
+msgid_plural "After restoration, %(count)s accounts will have workspace access."
+msgstr[0] "Sau khi khôi phục, %(count)s tài khoản sẽ có quyền truy cập không gian làm việc."
+
+msgid "Individually locked accounts stay locked and still use a member slot."
+msgstr "Tài khoản bị khóa riêng vẫn giữ trạng thái khóa và vẫn chiếm chỗ thành viên."
+
+msgid "Update member limit"
+msgstr "Đi tới giới hạn thành viên"
+
+msgid "For companies new to SmartLedger."
+msgstr "Dành cho công ty chưa có trên SmartLedger."
+
+msgid "Joining an existing company? Enter its name or use your invitation code."
+msgstr "Để gia nhập công ty hiện có, hãy nhập tên công ty hoặc dùng mã mời."
+
+msgid "Request a company creation code"
+msgstr "Yêu cầu mã tạo công ty"
+
+msgid "Back to registration"
+msgstr "Quay lại đăng ký"
+
+msgid "Password requirements"
+msgstr "Yêu cầu về mật khẩu"
+
+msgid "The system team will review your request. Use the same company name and username when you register with the code."
+msgstr "Bộ phận quản trị sẽ xem xét yêu cầu. Khi có mã, hãy đăng ký bằng đúng tên công ty và tên đăng nhập đã gửi."
+
+msgid "Desired username"
+msgstr "Tên đăng nhập dự kiến"
+
+msgid "Contact email"
+msgstr "Email liên hệ"
+
+msgid "Invitation for %(company)s. The company owner will review your request."
+msgstr "Mã mời của %(company)s. Chủ công ty sẽ xem xét yêu cầu gia nhập của bạn."
+
+msgid "Copy code"
+msgstr "Sao chép mã"
+
+msgid "Code copied."
+msgstr "Đã sao chép mã."
+
+msgid "Select and copy the code manually."
+msgstr "Hãy chọn và sao chép mã thủ công."
+
+msgid "Selected invoice files"
+msgstr "Tệp hóa đơn đã chọn"
+
+msgid "gmail.co does not accept email. If you use Gmail, check for @gmail.com."
+msgstr "Tên miền gmail.co không nhận thư. Nếu bạn dùng Gmail, hãy kiểm tra lại đuôi @gmail.com."
+
+msgid "Send code request"
+msgstr "Gửi yêu cầu cấp mã"
+
+msgid "I already have a company creation code"
+msgstr "Tôi đã có mã tạo công ty"
+
+msgid "This company already exists. Send a join request from Create an account."
+msgstr "Công ty này đã tồn tại. Hãy gửi yêu cầu gia nhập từ trang Tạo tài khoản."
+
+msgid "This username is already in use. Choose another username."
+msgstr "Tên đăng nhập này đã được sử dụng. Hãy chọn tên đăng nhập khác."
+
+msgid "Code request sent. Return here with the code the system owner gives you."
+msgstr "Đã gửi yêu cầu cấp mã. Hãy quay lại trang này khi nhận được mã từ chủ hệ thống."
+
+msgid "This company creation code is invalid for this company and username, expired, or already used."
+msgstr "Mã tạo công ty không hợp lệ với tên công ty và tên đăng nhập này, đã hết hạn hoặc đã được sử dụng."
+
+msgid "Company and owner account created successfully. Sign in to open your workspace."
+msgstr "Đã tạo công ty và tài khoản chủ công ty. Hãy đăng nhập để mở không gian làm việc."
+
+msgid "Company code requests"
+msgstr "Yêu cầu mã tạo công ty"
+
+msgid "Review requests from people registering a new company."
+msgstr "Xem yêu cầu cấp mã của người đăng ký công ty mới."
+
+msgid "Requested"
+msgstr "Ngày gửi yêu cầu"
+
+msgid "No company code requests yet."
+msgstr "Chưa có yêu cầu cấp mã tạo công ty."
+
+msgid "Company created"
+msgstr "Đã tạo công ty"
+
+msgid "Code issued"
+msgstr "Đã cấp mã"
+
+msgid "Code expired"
+msgstr "Mã đã hết hạn"
+
+msgid "Awaiting code"
+msgstr "Chờ cấp mã"
+
+msgid "Request details"
+msgstr "Chi tiết yêu cầu"
+
+msgid "Code expires"
+msgstr "Mã hết hạn lúc"
+
+msgid "Company creation code generated"
+msgstr "Đã tạo mã công ty"
+
+msgid "Copy this code before leaving the page and share it with the requester."
+msgstr "Sao chép mã trước khi rời trang và gửi cho người yêu cầu."
+
+msgid "A replacement code disables the previous code."
+msgstr "Khi cấp mã thay thế, mã trước đó sẽ hết hiệu lực."
+
+msgid "Generate replacement code"
+msgstr "Tạo mã thay thế"
+
+msgid "Generate a code after confirming your agreement with this company. The code can be used once within seven days."
+msgstr "Tạo mã sau khi xác nhận thỏa thuận với công ty. Mã dùng được một lần trong vòng 7 ngày."
+
+msgid "The system owner can issue a code for this request."
+msgstr "Chủ hệ thống có thể cấp mã cho yêu cầu này."
+
+msgid "This request has already been used to create a company."
+msgstr "Yêu cầu này đã được dùng để tạo công ty."
+
+msgid "A valid code has already been issued for this request."
+msgstr "Yêu cầu này đã có mã còn hiệu lực."
+
+msgid "The company name or username is already in use."
+msgstr "Tên công ty hoặc tên đăng nhập đã được sử dụng."
+
+msgid "Issued company creation code"
+msgstr "Đã cấp mã tạo công ty"
+
+msgid "Notifications"
+msgstr "Thông báo"
+
+msgid "Unread notifications"
+msgstr "Thông báo chưa đọc"
+
+msgid "Mark all as read"
+msgstr "Đánh dấu tất cả là đã đọc"
+
+msgid "New join request"
+msgstr "Yêu cầu gia nhập mới"
+
+msgid "New company code request"
+msgstr "Yêu cầu cấp mã công ty mới"
+
+msgid "No unread notifications."
+msgstr "Không có thông báo chưa đọc."
+
+msgid "All join requests"
+msgstr "Tất cả yêu cầu gia nhập"
+
+msgid "Generated company invitation"
+msgstr "Đã tạo lời mời gia nhập công ty"
+
+msgid "Showing %(shown)s of %(total)s unread notifications."
+msgstr "Đang hiển thị %(shown)s trong số %(total)s thông báo chưa đọc."
+
+msgid "Could not update notifications. Please try again."
+msgstr "Chưa cập nhật được thông báo. Hãy thử lại."
+
+msgid "On Create an account, select Request a company creation code for a new company. Enter the code the system owner shares with you, create the account, then sign in. To join an existing company, use an invitation or submit a join request for its owner to approve."
+msgstr "Trên trang Tạo tài khoản, chọn Yêu cầu mã tạo công ty để đăng ký công ty mới. Khi nhận mã từ chủ hệ thống, hãy nhập mã, tạo tài khoản rồi đăng nhập. Để gia nhập công ty hiện có, dùng lời mời hoặc gửi yêu cầu cho chủ công ty duyệt."

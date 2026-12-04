@@ -1,0 +1,79 @@
+{% load i18n money %}
+{% if section == 'suppliers' %}
+<section class="card document-card report-card" id="supplier-totals" aria-labelledby="supplier-title">
+  <h2 id="supplier-title">{% translate "By supplier" %}</h2>
+  <p class="report-context">{% translate "Figures are grouped by seller tax code and currency. A dash indicates incomplete amounts." %}</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-labelledby="supplier-title"><table>
+    <thead><tr><th scope="col">{% translate "Supplier" %}</th><th scope="col">{% translate "Currency" %}</th>
+      <th scope="col" class="report-number">{% translate "Invoices" %}</th><th scope="col" class="report-number">{% translate "Subtotal" %}</th>
+      <th scope="col" class="report-number">{% translate "Tax amount" %}</th><th scope="col" class="report-number">{% translate "Total" %}</th></tr></thead>
+    <tbody>{% for row in accounting.suppliers %}<tr>
+      <th scope="row">{{ row.supplier_name }}<small>{{ row.supplier }}</small></th>
+      <td>{{ row.currency }}</td><td class="report-number">{{ row.count }}</td>
+      <td class="report-number">{{ row.subtotal|money_amount:row.currency }}</td>
+      <td class="report-number">{{ row.tax|money_amount:row.currency }}</td>
+      <td class="report-number">{{ row.amount|money_amount:row.currency }}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+
+{% elif section == 'tax' %}
+<section class="card document-card report-card" id="tax-rates" aria-labelledby="rate-title">
+  <h2 id="rate-title">{% translate "By tax rate" %}</h2>
+  <h3 class="report-context" id="line-rate-title">{% translate "Line amounts by tax rate" %}</h3>
+  <p class="report-context">{% translate "Line amounts are grouped by the rates recorded on the line items." %}</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-labelledby="line-rate-title"><table>
+    <thead><tr><th scope="col">{% translate "Currency" %}</th><th scope="col">{% translate "Tax rate (source text)" %}</th>
+      <th scope="col" class="report-number">{% translate "Line items" %}</th><th scope="col" class="report-number">{% translate "Sum of line amounts" %}</th></tr></thead>
+    <tbody>{% for row in accounting.line_rates %}<tr>
+      <td>{{ row.currency }}</td><th scope="row">{{ row.rate|default:_("Unspecified rate") }}</th>
+      <td class="report-number">{{ row.count }}</td><td class="report-number">{{ row.amount|money_amount:row.currency }}</td>
+    </tr>{% empty %}<tr><td colspan="4" class="empty">{% translate "No line items to summarize." %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <h3 class="report-context" id="xml-rate-title">{% translate "VAT recorded by rate in XML" %}</h3>
+  {% if accounting.xml_rates %}
+  <p class="report-context">{% translate "Includes only invoices with a VAT breakdown recorded in the original XML." %}</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-labelledby="xml-rate-title"><table>
+    <thead><tr><th scope="col">{% translate "Currency" %}</th><th scope="col">{% translate "Tax rate (source text)" %}</th>
+      <th scope="col" class="report-number">{% translate "Subtotal" %}</th><th scope="col" class="report-number">{% translate "Tax amount" %}</th></tr></thead>
+    <tbody>{% for row in accounting.xml_rates %}<tr>
+      <td>{{ row.currency }}</td><th scope="row">{{ row.rate|default:_("Unspecified rate") }}</th>
+      <td class="report-number">{{ row.subtotal|money_amount:row.currency }}</td><td class="report-number">{{ row.tax|money_amount:row.currency }}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}
+  <p class="report-context">{% translate "No recorded XML breakdown is available for this batch. Check the invoice totals for the recorded tax." %}</p>
+  {% endif %}
+</section>
+
+{% elif section == 'checks' %}
+<section class="card document-card report-card" id="invoice-checks" aria-labelledby="invoice-checks-title">
+  <div class="report-heading">
+    <h2 id="invoice-checks-title">{% translate "Invoice checks" %}</h2>
+    {% if flagged_only %}
+    <a href="?view=checks">{% translate "Show all invoices" %}</a>
+    {% elif accounting.flagged_count %}
+    <a href="?view=checks&amp;checks=flagged">{% translate "Show only flagged invoices" %} ({{ accounting.flagged_count }})</a>
+    {% endif %}
+  </div>
+  <p class="report-context">{% translate "Compare the sum of line amounts with the invoice subtotal, and check the payment total against subtotal plus tax. Differences may reflect discounts, charges, or rounding." %}</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-labelledby="invoice-checks-title"><table>
+    <thead><tr><th scope="col">{% translate "Invoice" %}</th><th scope="col">{% translate "Currency" %}</th>
+      <th scope="col" class="report-number">{% translate "Subtotal" %}</th><th scope="col" class="report-number">{% translate "Tax amount" %}</th>
+      <th scope="col" class="report-number">{% translate "Total" %}</th><th scope="col" class="report-number">{% translate "Sum of line amounts" %}</th>
+      <th scope="col" class="report-number">{% translate "Line sum minus subtotal" %}</th>
+      <th scope="col" class="report-number">{% translate "Total minus subtotal and tax" %}</th>
+      <th scope="col">{% translate "Items to check" %}</th></tr></thead>
+    <tbody>{% for row in check_rows %}<tr>
+      <th scope="row"><a href="{% url 'batch-review' batch.id row.document.id %}">{{ row.header.number }}</a>
+        <small>{{ row.header.symbol }} · {{ row.header.date }}<br>{{ row.header.seller_name }}</small></th>
+      <td>{{ row.header.currency }}</td><td class="report-number">{{ row.subtotal|money_amount:row.header.currency }}</td>
+      <td class="report-number">{{ row.tax|money_amount:row.header.currency }}</td><td class="report-number">{{ row.total|money_amount:row.header.currency }}</td>
+      <td class="report-number">{{ row.line_sum|money_amount:row.header.currency }}</td>
+      <td class="report-number{% if row.line_gap %} report-gap{% endif %}">{{ row.line_gap|money_amount:row.header.currency }}</td>
+      <td class="report-number{% if row.payment_gap %} report-gap{% endif %}">{{ row.payment_gap|money_amount:row.header.currency }}</td>
+      <td>{% for flag in row.flags %}<small>{% translate flag %}</small>{% empty %}—{% endfor %}</td>
+    </tr>{% empty %}<tr><td colspan="9" class="empty">{% translate "No flagged invoices in this batch." %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}

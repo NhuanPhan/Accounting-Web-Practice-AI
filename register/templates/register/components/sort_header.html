@@ -1,0 +1,11 @@
+{% load i18n %}
+{% with reverse_sort="-"|add:column sort_section=section|default:None %}
+<th scope="col"{% if sort == column %} aria-sort="ascending"{% elif sort == reverse_sort %} aria-sort="descending"{% endif %}>
+  <a class="table-sort"
+    href="{{ request.path }}{% if sort == column %}{% querystring sort=reverse_sort page=None batches=None exports=None section=sort_section %}{% elif sort == reverse_sort %}{% querystring sort=None page=None batches=None exports=None section=sort_section %}{% else %}{% querystring sort=column page=None batches=None exports=None section=sort_section %}{% endif %}"
+    title="{% if sort == column %}{% translate 'Sort descending' %}{% elif sort == reverse_sort %}{% translate 'Reset sorting' %}{% else %}{% translate 'Sort ascending' %}{% endif %}">
+    {% translate label %}
+    <span aria-hidden="true">{% if sort == column %}↑{% elif sort == reverse_sort %}↓{% else %}↕{% endif %}</span>
+  </a>
+</th>
+{% endwith %}

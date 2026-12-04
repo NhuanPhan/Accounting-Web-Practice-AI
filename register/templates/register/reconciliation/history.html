@@ -1,0 +1,63 @@
+{% extends 'register/base.html' %}
+{% load i18n %}
+{% block title %}{% translate "Reconciliation history" %}{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <h1>{% translate "Reconciliation history" %}</h1>
+    <p>{% translate "Open a saved comparison to review both sources and their results." %}</p>
+  </div>
+  <a class="button primary" href="{% url 'reconcile' %}">{% translate "New comparison" %}</a>
+</div>
+<section class="card document-card history-card" aria-label="{% translate 'Reconciliation history' %}">
+  <form method="get" action="{% url 'reconcile-history' %}" class="history-filters" data-live-filter data-clear-search="{% translate 'Clear search' %}">
+    <input type="hidden" name="sort" value="{{ sort }}">
+    {{ filters.non_field_errors }}
+    <div class="history-filter-fields">
+      {% for field in filters %}<div{% if field.name == 'q' %} class="history-search"{% endif %}>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+      <div class="record-controls"><button type="submit" class="button outline">{% translate "Filter" %}</button>
+        <span id="reconcile-history-clear" data-filter-region>{% if has_filters %}<a class="utility-link" href="?sort={{ sort|urlencode }}">{% translate "Clear filters" %}</a>{% endif %}</span>
+      </div>
+    </div>
+  </form>
+  <div id="reconcile-history-results" data-filter-region aria-live="polite">
+  <div class="table-scroll">
+    <table>
+      <thead><tr>
+        {% include 'register/components/sort_header.html' with column="workbook" label="Excel register" %}
+        {% include 'register/components/sort_header.html' with column="date" label="Compared on" %}
+        {% include 'register/components/sort_header.html' with column="period" label="Invoice date range" %}
+        {% include 'register/components/sort_header.html' with column="matched" label="Matched" %}
+        {% include 'register/components/sort_header.html' with column="exceptions" label="Invoice exceptions" %}
+        <th scope="col" class="record-action-cell">{% translate "Actions" %}</th>
+      </tr></thead>
+      <tbody>
+      {% for run in runs %}
+      <tr>
+        <th scope="row" class="reconcile-history-file">{{ run.workbook_name }}<small>{% translate "Worksheet" %} {{ run.worksheet }}</small></th>
+        <td class="record-date">{{ run.created_at|date:"Y-m-d H:i" }}<small>{{ run.actor.username|default:_("Former user") }}</small></td>
+        <td class="record-date">{{ run.invoice_date_from|date:"Y-m-d" }} – {{ run.invoice_date_to|date:"Y-m-d" }}</td>
+        <td>{{ run.matched_count }}</td><td>{{ run.exception_count }}</td>
+        <td class="record-action-cell"><a class="record-primary" href="{% url 'reconcile-result' run.id %}">{% translate "View results" %}</a></td>
+      </tr>
+      {% empty %}<tr><td class="empty" colspan="6">{% if has_filters %}{% translate "No saved comparisons match these filters." %}{% else %}{% translate "Saved comparisons will appear here." %}{% endif %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if runs.has_other_pages %}
+  <div class="history-footer">
+    <p>{% blocktranslate with first=runs.start_index last=runs.end_index total=runs.paginator.count %}Showing {{ first }}–{{ last }} of {{ total }}{% endblocktranslate %}</p>
+    <nav class="history-pages" aria-label="{% translate 'History pages' %}">
+      {% if runs.has_previous %}<a href="{% querystring page=runs.previous_page_number %}" aria-label="{% translate 'Previous' %}">‹</a>{% endif %}
+      {% for number in page_numbers %}
+        {% if number == runs.number %}<span aria-current="page">{{ number }}</span>
+        {% elif number == runs.paginator.ELLIPSIS %}<span>{{ number }}</span>
+        {% else %}<a href="{% querystring page=number %}">{{ number }}</a>{% endif %}
+      {% endfor %}
+      {% if runs.has_next %}<a href="{% querystring page=runs.next_page_number %}" aria-label="{% translate 'Next' %}">›</a>{% endif %}
+    </nav>
+  </div>
+  {% endif %}
+  </div>
+</section>
+{% endblock %}

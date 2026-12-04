@@ -1,0 +1,24 @@
+{% extends 'register/base.html' %}
+{% load i18n %}
+{% block title %}{% translate "Access denied" %}{% endblock %}
+{% block content %}
+<section class="card review-card" aria-labelledby="denied-heading">
+  <h1 id="denied-heading">{% translate "Access denied" %}</h1>
+  <p>{% if reason %}{{ reason }}{% else %}{% translate "You do not have permission to open this page or perform this action." %}{% endif %}</p>
+  <div class="actions">
+    {% if company %}
+    <a class="button outline" href="{% url 'profile' %}">{% translate "Back to settings" %}</a>
+    {% elif system_panel %}
+    <a class="button outline" href="{% url 'platform-users' %}">{% translate "User administration" %}</a>
+    {% elif has_join_request %}
+    <a class="button outline" href="{% url 'join-status' %}">{% translate "Join request" %}</a>
+    {% elif archived_workspace %}
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}<button class="button outline" type="submit">{% translate "Sign out" %}</button>
+    </form>
+    {% else %}
+    <a class="button outline" href="{% url 'login' %}">{% translate "Sign in" %}</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

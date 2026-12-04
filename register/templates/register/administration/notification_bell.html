@@ -1,0 +1,13 @@
+{% load i18n %}
+<details class="management-notifications" data-notification-scope="{{ notifications.scope }}"
+  data-notifications-url="{% if notifications.scope == 'company' %}{% url 'company-notifications' %}{% else %}{% url 'platform-notifications' %}{% endif %}">
+  <summary class="notification-bell" aria-label="{% translate 'Notifications' %}" aria-describedby="notification-summary">
+    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 6-3 7-3 9h18c0-2-3-3-3-9M10 21h4"/></svg>
+    <span class="nav-count notification-badge" data-notification-scope="{{ notifications.scope }}" data-notification-count="total" aria-hidden="true"{% if not notifications.counts.total %} hidden{% endif %}>{{ notifications.counts.total }}</span>
+  </summary>
+  <span class="sr-only" id="notification-summary" aria-live="polite" data-unread-label="{% translate 'Unread notifications' %}">{% if notifications.counts.total %}{% translate "Unread notifications" %} · {{ notifications.counts.total }}{% endif %}</span>
+  <div class="notification-panel card">
+    <div data-notification-content>{% include 'register/administration/notification_panel.html' %}</div>
+    <p class="notification-footer" data-notification-error role="alert" hidden>{% translate "Could not update notifications. Please try again." %}</p>
+  </div>
+</details>

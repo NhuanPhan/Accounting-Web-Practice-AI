@@ -1,0 +1,79 @@
+{% extends 'register/base.html' %}
+{% load i18n %}
+{% load static %}
+{% block title %}{% if requesting_code %}{% translate "Request a company creation code" %}{% else %}{% translate "Create an account" %}{% endif %}{% endblock %}
+{% block main_class %} login-main signup-main{% endblock %}
+{% block scripts %}<script src="{% static 'register/workspace/signup-company.js' %}?v=6" defer></script>{% endblock %}
+{% block content %}
+<section class="card login-card signup-card" aria-labelledby="signup-title">
+  {% if requesting_code %}
+  <a class="signup-back" href="{% url 'sign-up' %}"><span aria-hidden="true">←</span> {% translate "Back to registration" %}</a>
+  <h1 id="signup-title">{% translate "Request a company creation code" %}</h1>
+  <p>{% translate "The system team will review your request. Use the same company name and username when you register with the code." %}</p>
+  <form method="post" id="company-code-request-form" class="signup-form" action="{% url 'sign-up' %}?request_code=1"
+    data-code-request-check="{% url 'signup-company' %}">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="request_code">
+    {{ code_request.non_field_errors }}
+    {% for field in code_request %}
+    <div class="signup-field">
+      {% include 'registration/signup_field_label.html' with field=field only %}
+      {{ field }}
+      {% if field.name == 'workspace' %}<div id="request-company-feedback" class="signup-feedback" role="status">{{ field.errors.0 }}</div>
+      {% else %}{{ field.errors }}{% endif %}
+    </div>
+    {% endfor %}
+    <button class="button primary signup-submit" type="submit">{% translate "Send code request" %}</button>
+  </form>
+  {% else %}
+  <h1 id="signup-title">{% translate "Create an account" %}</h1>
+  <p>{% translate "Joining an existing company? Enter its name or use your invitation code." %}</p>
+  <a class="signup-route" href="{% url 'sign-up' %}?request_code=1" aria-labelledby="request-code-title"
+    aria-describedby="request-code-description">
+    <span class="signup-route-symbol" aria-hidden="true">+</span>
+    <span class="signup-route-copy">
+      <strong id="request-code-title">{% translate "Request a company creation code" %}</strong>
+      <span id="request-code-description">{% translate "For companies new to SmartLedger." %}</span>
+    </span>
+    <span class="signup-route-arrow" aria-hidden="true">→</span>
+  </a>
+  <form method="post" id="registration-form" class="signup-form" data-company-check="{% url 'signup-company' %}"
+    data-username-check="{% url 'signup-username' %}" data-invitation-check="{% url 'signup-invitation' %}">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <fieldset class="signup-section">
+      <legend>{% translate "Company" %}</legend>
+      <div class="signup-fields">
+        {% include 'registration/signup_field.html' with field=form.workspace only %}
+        {% include 'registration/signup_field.html' with field=form.invite only %}
+      </div>
+      <p class="notice" data-company-message role="status" hidden></p>
+      <div class="notice" data-join-confirmation {% if not form.existing_company or form.existing_company.archived_at %}hidden{% endif %}>
+        <p>{% translate "This company already exists. Its owner must approve access." %}</p>
+        <label class="check-option">{{ form.confirm_join }} {% translate "I want to send a request to join this company." %} <span class="signup-required" aria-hidden="true">*</span></label>
+      </div>
+      <details class="signup-code" data-activation-code {% if form.company_code.errors or form.company_code.value %}open{% endif %}
+        {% if form.existing_company and not form.existing_company.archived_at or form.invite.value %}hidden{% endif %}>
+        <summary>{% translate "I already have a company creation code" %}</summary>
+        {% include 'registration/signup_field.html' with field=form.company_code required=True only %}
+      </details>
+    </fieldset>
+    <fieldset class="signup-section">
+      <legend>{% translate "Account details" %}</legend>
+      {% include 'registration/signup_field.html' with field=form.username only %}
+      <div class="signup-fields">
+        {% include 'registration/signup_field.html' with field=form.password1 hide_help=True only %}
+        {% include 'registration/signup_field.html' with field=form.password2 only %}
+      </div>
+      <details class="signup-password-help" {% if form.password1.errors or form.password2.errors %}open{% endif %}>
+        <summary>{% translate "Password requirements" %}</summary>
+        <div class="helptext" id="{{ form.password1.auto_id }}_helptext">{{ form.password1.help_text|safe }}</div>
+      </details>
+    </fieldset>
+    <input type="hidden" id="id_confirm_company" name="confirm_company" value="{% if form.existing_company and not form.existing_company.archived_at %}{{ form.existing_company.pk }}{% endif %}">
+    <button class="button primary signup-submit" type="submit"><span data-create-label {% if form.existing_company and not form.existing_company.archived_at %}hidden{% endif %}>{% translate "Create account" %}</span><span data-request-label {% if not form.existing_company or form.existing_company.archived_at %}hidden{% endif %}>{% translate "Send join request" %}</span></button>
+  </form>
+  {% endif %}
+  <p class="auth-alternate"><a href="{% url 'login' %}">{% translate "Sign in to an existing account" %}</a></p>
+</section>
+{% endblock %}

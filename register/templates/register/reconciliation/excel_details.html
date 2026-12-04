@@ -1,0 +1,30 @@
+{% load i18n %}
+{% if excel_rows %}
+<div class="reconcile-excel-details">
+  {% if not hide_row_number %}
+  <p class="reconcile-excel-location">
+    {% translate "Company Excel" %} ·
+    {% if excel_rows|length == 1 %}
+      {% blocktranslate with row=excel_rows.0.number %}Row {{ row }}{% endblocktranslate %}
+    {% else %}
+      {% blocktranslate with rows=row_numbers|join:", " %}Rows {{ rows }}{% endblocktranslate %}
+    {% endif %}
+    {% if excel_date and not compared_fields %} · {% translate "Invoice date" %} {{ excel_date }}{% endif %}
+  </p>
+  {% endif %}
+  {% if result.extra_columns %}
+  <h5>{% translate "Excel columns without a comparison rule" %}</h5>
+  <p>{% translate "These columns have no comparison rule against XML invoice data or SmartLedger calculations." %}</p>
+  {% if not result.has_extra_cell_values %}<p>{% translate "Run this comparison again to see the cell contents." %}</p>{% endif %}
+  <dl class="reconcile-unmapped-fields">
+    {% for row in excel_rows %}
+    {% for field in row.fields %}
+      <div><dt><span>{{ field.cell }}</span> {{ field.header|default:_("Unnamed column") }}</dt>
+        {% if result.has_extra_cell_values %}<dd>{{ field.value|default:"—" }}</dd>{% endif %}
+      </div>
+    {% endfor %}
+    {% endfor %}
+  </dl>
+  {% endif %}
+</div>
+{% endif %}

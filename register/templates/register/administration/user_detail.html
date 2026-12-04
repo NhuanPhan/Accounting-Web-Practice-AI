@@ -1,0 +1,127 @@
+{% extends 'register/base.html' %}
+{% load i18n %}
+{% block title %}{% translate "Account details" %}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'platform-users' %}">← {% translate "User administration" %}</a>
+<div class="page-heading"><div>
+  <h1>{{ target.username }}</h1>
+  {% if target.email %}<p>{{ target.email }}</p>{% endif %}
+</div></div>
+<section class="card review-card">
+  <h2>{% translate "Account details" %}</h2>
+  <dl class="field-grid">
+    <div><dt>{% translate "System role" %}</dt><dd>{% if target.platformaccess %}{{ target.platformaccess.get_role_display }}{% else %}{% translate "User" %}{% endif %}</dd></div>
+    <div><dt>{% translate "Company" %}</dt><dd>{% if membership %}
+      <a href="{% url 'platform-company' membership.company_id %}">{{ membership.company.name }}</a>
+      {% if membership.company.archived_at %}<span class="status">{% translate "Archived" %}</span>{% endif %}
+    {% elif application.company %}
+      <a href="{% url 'platform-company' application.company_id %}">{{ application.company.name }}</a>
+    {% else %}—{% endif %}</dd></div>
+    <div><dt>{% translate "Company role" %}</dt><dd>{% if membership %}{% translate membership.get_role_display %}{% else %}—{% endif %}</dd></div>
+    <div><dt>{% translate "Status" %}</dt><dd>{% include 'register/administration/account_status.html' with account=target archived_at=membership.company.archived_at application=application only %}</dd></div>
+    <div><dt>{% translate "Last login" %}</dt><dd>{{ target.last_login|date:"Y-m-d H:i"|default:"—" }}</dd></div>
+  </dl>
+</section>
+
+{% if review_company %}
+<section class="card review-card" id="join-request" aria-labelledby="join-request-heading">
+  <h2 id="join-request-heading">{% translate "Join request" %}</h2>
+  <p><a href="{% url 'platform-company' review_company.pk %}">{{ review_company.name }}</a> · {{ application.created_at|date:"Y-m-d H:i" }}</p>
+  {% if review_company.archived_at %}
+  <p>{% translate "Restore this company before reviewing join requests." %}</p>
+  {% elif can_review_join %}
+  {% if not target.is_active %}<p>{% translate "Unlock the applicant's account before approving this request." %}</p>{% endif %}
+  {% if review_company_is_full %}<p>{% translate "The company has reached its member limit. Ask the system owner to increase it." %}</p>{% endif %}
+  <form method="post" action="{% url 'platform-user-update' target.pk %}">
+    {% csrf_token %}
+    <div class="actions">
+      <button class="button primary" type="submit" name="action" value="approve_join"{% if not target.is_active or review_company_is_full %} disabled{% endif %}>{% translate "Approve request" %}</button>
+      <button class="button outline" type="submit" name="action" value="decline_join">{% translate "Decline request" %}</button>
+    </div>
+  </form>
+  {% else %}
+  <p>{% translate "The company owner can review the request in Company administration → Join requests." %}</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if can_change_role %}
+<section class="card review-card">
+  <h2>{% translate "System admin access" %}</h2>
+  <p>{% translate "System admins can manage standard accounts across companies." %}</p>
+  <form method="post" action="{% url 'platform-user-update' target.pk %}">{% csrf_token %}
+    <div class="actions">
+      {% if target_role == 'admin' %}
+      <button class="button outline" type="submit" name="action" value="revoke">{% translate "Revoke system admin access" %}</button>
+      {% else %}
+      <button class="button outline" type="submit" name="action" value="grant">{% translate "Grant system admin access" %}</button>
+      {% endif %}
+    </div>
+  </form>
+</section>
+{% endif %}
+
+{% if can_change_company_role or company_owner %}
+<section class="card review-card">
+  <h2>{% translate "Company admin access" %}</h2>
+  {% if company_owner %}
+  <p>{% blocktranslate with company_name=membership.company.name %}As the owner of {{ company_name }}, this account already has company administration access. Company owners can grant Company Admin to eligible members in Company administration.{% endblocktranslate %}</p>
+  {% if not membership.company.archived_at and request.user.membership.company_id == membership.company_id and request.user.membership.can_manage_people %}
+  <div class="actions"><a class="button outline" href="{% url 'people' %}">{% translate "Manage company members" %}</a></div>
+  {% endif %}
+  {% else %}
+  <p>{% translate "Company admins manage member accounts and can view pending join requests." %}</p>
+  <form method="post" action="{% url 'platform-user-update' target.pk %}">{% csrf_token %}
+    <div class="actions">
+      {% if membership.role == 'admin' %}
+      <button class="button outline" type="submit" name="action" value="company_revoke">{% translate "Set role to Processor" %}</button>
+      {% else %}
+      <button class="button outline" type="submit" name="action" value="company_grant">{% translate "Grant company admin access" %}</button>
+      {% endif %}
+    </div>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if can_change_status %}
+<section class="card review-card">
+  <h2>{% translate "Account status" %}</h2>
+  {% if membership.company.archived_at or sole_owner %}
+  {% if membership.company.archived_at %}
+  <p>{% translate "Restore this company before changing the account status." %}</p>
+  {% else %}
+  <p>{% translate "Transfer company ownership before locking its last active owner." %}</p>
+  {% endif %}
+  {% if can_manage_company %}
+  <div class="actions"><a class="button outline" href="{% url 'platform-company' membership.company_id %}">{% translate "Manage company" %}</a></div>
+  {% endif %}
+  {% else %}
+  {% if target.is_active %}<p>{% translate "Locking this account ends its active sessions." %}</p>{% endif %}
+  <form method="post" action="{% url 'platform-user-update' target.pk %}">{% csrf_token %}
+    <label for="id_status_reason">{% translate "Reason" %}</label>
+    <input id="id_status_reason" name="reason" type="text" maxlength="500" required>
+    <div class="actions">
+      {% if target.is_active %}<button class="button outline" type="submit" name="action" value="lock">{% translate "Lock account" %}</button>
+      {% else %}<button class="button outline" type="submit" name="action" value="unlock">{% translate "Unlock account" %}</button>{% endif %}
+    </div>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if transfer_form %}
+<section class="card review-card">
+  <h2>{% translate "Transfer company ownership" %}</h2>
+  {% if has_successors %}
+  <p>{% translate "Choose an active member of this company. The current owner becomes a processor." %}</p>
+  <form method="post" action="{% url 'platform-user-update' target.pk %}">{% csrf_token %}
+    {{ transfer_form.successor.label_tag }}{{ transfer_form.successor }}
+    <div class="actions"><button class="button outline" type="submit" name="action" value="transfer">{% translate "Transfer ownership" %}</button></div>
+  </form>
+  {% else %}
+  <p>{% translate "Add an active company member before transferring ownership." %}</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,33 @@
+{% load i18n %}
+<button type="button" class="record-menu-trigger" id="more-{{ kind }}-{{ record.pk }}"
+        aria-label="{% translate 'More actions' %}" popovertarget="actions-{{ kind }}-{{ record.pk }}">
+  <span aria-hidden="true">⋯</span>
+</button>
+<div class="record-menu" popover id="actions-{{ kind }}-{{ record.pk }}">
+  {% if kind == 'document' %}
+    {% if not on_record_page %}
+    <a href="{% url 'review' record.pk %}">{% translate "View details" %}</a>
+    <a href="{% url 'original' record.pk %}">{% translate "Download original" %}</a>
+    {% endif %}
+    <a href="{% url 'review' record.pk %}#related-batches">{% translate "View related batches" %}</a>
+    {% if request.user.membership.can_manage %}
+    <a class="record-delete" href="{% url 'delete-document' record.pk %}">{% translate "Delete document" %}</a>
+    {% endif %}
+  {% elif kind == 'batch' %}
+    {% if record.completed_at and not on_record_page %}
+    <a href="{% url 'batch-calculations' record.pk %}">{% translate "View calculations" %}</a>
+    {% else %}
+    <a href="{% url 'history' %}#uploaded-batches">{% translate "View in History" %}</a>
+    {% endif %}
+    {% if request.user.membership.can_manage %}
+    <a class="record-delete" href="{% url 'delete-batch' record.pk %}">{% translate "Delete batch" %}</a>
+    {% endif %}
+  {% elif kind == 'export' %}
+    {% if record.batch_id and not record.batch.deleted_at %}
+    <a href="{% url 'batch' record.batch_id %}">{% translate "View source batch" %}</a>
+    {% endif %}
+    {% if request.user.membership.can_manage %}
+    <a class="record-delete" href="{% url 'delete-export' record.pk %}">{% translate "Delete Excel export" %}</a>
+    {% endif %}
+  {% endif %}
+</div>

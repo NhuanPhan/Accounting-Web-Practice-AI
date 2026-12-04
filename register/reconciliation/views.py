@@ -1,0 +1,148 @@
+from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
+from django.db.models.functions import Lower
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET, require_http_methods
+
+from ..documents.ingestion import EXPORTABLE_STATUSES
+from ..models import Document, ReconciliationRun
+from ..search import search_contains
+from ..table_sort import sort_table
+from ..reporting.exports import excel_download
+from ..workspace.access import company_for
+from .forms import ReconciliationForm, ReconciliationHistoryForm, ReconciliationPeriodForm
+from .service import (
+    MAX_WORKBOOK_ROWS, RECONCILIATION_COLUMNS, InvalidRegister, exception_fields, read_register, reconcile, template_workbook,
+)
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+@never_cache
+def reconcile_register(request):
+    company = company_for(request, write=True)
+    submitted = request.method == "POST"
+    period_form = ReconciliationPeriodForm(request.POST if submitted else request.GET or None)
+    form = ReconciliationForm(request.POST, request.FILES) if submitted else ReconciliationForm()
+    period = None
+    if period_form.is_valid():
+        start, end = period_form.cleaned_data["start"], period_form.cleaned_data["end"]
+        invoices = Document.objects.filter(
+            company=company, status__in=EXPORTABLE_STATUSES, invoice_date__range=(start, end),
+        ).order_by("invoice_date", "invoice_number", "id")
+        if not submitted:
+            invoices = invoices.only("filename", "seller_name", "seller_tax_code", "invoice_symbol",
+                                     "invoice_number", "invoice_date")
+        invoices = list(invoices[:MAX_WORKBOOK_ROWS + 1])
+        if len(invoices) > MAX_WORKBOOK_ROWS:
+            period_form.add_error("end", gettext("Choose a shorter period with up to %(count)s workspace invoices.")
+                                  % {"count": f"{MAX_WORKBOOK_ROWS:,}"})
+        else:
+            period = {"start": start, "end": end, "invoices": invoices}
+
+    if submitted and period and form.is_valid():
+        workbook = form.cleaned_data["workbook"]
+        try:
+            rows, issues, unresolved_keys, outside_period, worksheet, structure = read_register(workbook.read(), start, end)
+        except InvalidRegister as error:
+            form.add_error("workbook", gettext(str(error)))
+        else:
+            if not rows and outside_period and not issues:
+                form.add_error("workbook", gettext(
+                    "All invoice dates in %(workbook)s are outside the selected period. Change the period or "
+                    "choose the company register for these dates."
+                ) % {"workbook": workbook.name})
+            else:
+                matches, exceptions = reconcile(invoices, rows, unresolved_keys)
+                workspace_keys = {(doc.seller_tax_code, doc.invoice_symbol, doc.invoice_number) for doc in invoices}
+                no_shared_invoices = bool(workspace_keys and rows and not any(row.key in workspace_keys for row in rows))
+                run = ReconciliationRun.objects.create(
+                    company=company, actor=request.user, invoice_date_from=start, invoice_date_to=end,
+                    workbook_name=workbook.name, worksheet=worksheet, matched_count=len(matches),
+                    exception_count=len(exceptions),
+                    snapshot={"matches": matches, "exceptions": exceptions, "issues": issues,
+                              "outside_period": outside_period, "workspace_count": len(invoices), "usable": len(rows),
+                              "no_shared_invoices": no_shared_invoices, **structure},
+                )
+                return redirect("reconcile-result", run_id=run.id)
+    return render(request, "register/reconciliation/compare.html", {
+        "company": company, "period_form": period_form, "form": form, "period": period,
+        "column_names": RECONCILIATION_COLUMNS, "result": None,
+    })
+
+
+@login_required
+@require_GET
+@never_cache
+def reconciliation_history(request):
+    company = company_for(request, write=True)
+    runs = ReconciliationRun.objects.filter(company=company).select_related("actor").defer("snapshot")
+    filter_params = {key: request.GET[key] for key in ReconciliationHistoryForm.base_fields if request.GET.get(key)}
+    filters = ReconciliationHistoryForm(filter_params or None)
+    if filters.is_valid():
+        values = filters.cleaned_data
+        if values["q"]:
+            runs = runs.filter(search_contains(values["q"], "workbook_name", "actor__username"))
+        if values["start"]:
+            runs = runs.filter(created_at__date__gte=values["start"])
+        if values["end"]:
+            runs = runs.filter(created_at__date__lte=values["end"])
+        if values["status"] == "matched":
+            runs = runs.filter(matched_count__gt=0)
+        if values["status"] == "exceptions":
+            runs = runs.filter(exception_count__gt=0)
+    elif filters.is_bound:
+        runs = runs.none()
+    runs, sort = sort_table(
+        runs, request.GET.get("sort", ""),
+        {"workbook": Lower("workbook_name"), "date": "created_at",
+         "period": ("invoice_date_from", "invoice_date_to"), "matched": "matched_count", "exceptions": "exception_count"},
+        default="-date", aliases={"oldest": "date", "file": "workbook"},
+    )
+    page = Paginator(runs, 6).get_page(request.GET.get("page"))
+    return render(request, "register/reconciliation/history.html", {
+        "company": company, "runs": page, "filters": filters,
+        "has_filters": bool(filter_params), "sort": sort,
+        "page_numbers": page.paginator.get_elided_page_range(page.number, on_each_side=1, on_ends=1),
+    })
+
+
+@login_required
+@require_GET
+@never_cache
+def reconciliation_result(request, run_id):
+    company = company_for(request, write=True)
+    run = get_object_or_404(ReconciliationRun.objects.select_related("actor"), company=company, pk=run_id)
+    result = {**run.snapshot, "matched": run.matched_count}
+    result["issue_row_count"] = len({issue["row"] for issue in result["issues"]})
+    extra_columns = result.get("extra_columns", [])
+    extra_cells = result.get("extra_cells", {})
+    for item in result["matches"] + result["exceptions"]:
+        rows = [item["workbook"]["number"]] if item["workbook"] else item.get("row_numbers", [])
+        item["excel_rows"] = [
+            {"number": row, "fields": [
+                {"header": column["header"], "cell": f"{column['column']}{row}",
+                 "value": extra_cells.get(str(row), {}).get(column["column"], "")}
+                for column in extra_columns
+            ]}
+            for row in rows
+        ]
+    result["has_extra_cell_values"] = "extra_cells" in run.snapshot
+    for item in result["exceptions"]:
+        item["fields"] = exception_fields(item, result.get("columns", {}))
+    source_ids = {item["invoice"]["id"] for item in result["matches"] + result["exceptions"] if item["invoice"]}
+    active_source_ids = {
+        str(source_id) for source_id in Document.objects.filter(company=company, pk__in=source_ids).values_list("pk", flat=True)
+    }
+    return render(request, "register/reconciliation/result.html", {
+        "company": company, "run": run, "result": result, "active_source_ids": active_source_ids,
+    })
+
+
+@login_required
+@require_GET
+def download_reconciliation_template(request):
+    company_for(request)
+    return excel_download(template_workbook(), "reconciliation-template.xlsx")

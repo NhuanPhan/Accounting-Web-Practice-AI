@@ -1,0 +1,49 @@
+{% extends 'register/base.html' %}
+{% load i18n %}
+{% block title %}{% if target_company %}{% translate "Activity history" %}{% else %}{% translate "Audit log" %}{% endif %}{% endblock %}
+{% block content %}
+{% if back_url %}<a class="back" href="{{ back_url }}">← {% if company %}{% translate "Company administration" %}{% else %}{{ target_company.name }}{% endif %}</a>{% endif %}
+<div class="page-heading"><div>
+  {% if target_company %}<h1>{% translate "Activity history" %}</h1><p>{{ target_company.name }}</p>{% else %}<h1>{% translate "Audit log" %}</h1>{% endif %}
+</div></div>
+<section class="card document-card" aria-label='{% translate "Account activity" %}'>
+  <form method="get" action="{{ audit_url }}" class="filters admin-table-filters" data-live-filter data-clear-search="{% translate 'Clear search' %}">
+    <input type="hidden" name="sort" value="{{ sort }}">
+    <div><label for="audit-search">{% translate "Search" %}</label><input id="audit-search" type="search" name="q" value="{{ query }}" placeholder="{% translate 'User, account, or company' %}"></div>
+    <div><label for="audit-user">{% translate "User" %}</label><input id="audit-user" type="search" name="user" value="{{ audit_user }}" placeholder="{% translate 'Username' %}"></div>
+    <div><label for="audit-action">{% translate "Action" %}</label><select id="audit-action" name="action">
+      <option value="">{% translate "All actions" %}</option>
+      {% for value, label in actions %}<option value="{{ value }}"{% if action == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></div>
+    <div class="record-controls"><button type="submit" class="button outline">{% translate "Filter" %}</button>
+      <span id="audit-clear" data-filter-region>{% if query or audit_user or action %}<a class="utility-link" href="?sort={{ sort|urlencode }}">{% translate "Clear filters" %}</a>{% endif %}</span>
+    </div>
+  </form>
+  <div id="audit-results" data-filter-region aria-live="polite">
+  <div class="table-scroll">
+    <table>
+      <thead><tr>
+        {% include 'register/components/sort_header.html' with column="date" label="Date" %}
+        {% include 'register/components/sort_header.html' with column="user" label="User" %}
+        {% include 'register/components/sort_header.html' with column="target" label="Account or company" %}
+        {% include 'register/components/sort_header.html' with column="action" label="Action" %}
+        {% include 'register/components/sort_header.html' with column="reason" label="Reason" %}
+      </tr></thead>
+      <tbody>
+        {% for event in page %}<tr>
+          <td>{{ event.created_at|date:"Y-m-d H:i" }}</td>
+          <td>{% if event.actor_name %}{{ event.actor_name }}{% else %}{% translate "Server operator" %}{% endif %}</td>
+          <td>{% if system_panel and event.company_id %}<a href="{% url 'platform-company' event.company_id %}">{{ event.target_name }}</a>{% else %}{{ event.target_name }}{% endif %}</td>
+          <td>{{ event.get_action_display }}
+            {% if event.action == 'transfer' or event.action == 'rename_company' or event.action == 'member_limit' %}<small>{{ event.before }} → {{ event.after }}</small>
+            {% elif event.action == 'company_role' %}<small>{% translate event.before|capfirst %} → {% translate event.after|capfirst %}</small>
+            {% elif event.action == 'issue_invite' %}<small>{% translate event.after|capfirst %}</small>{% endif %}</td>
+          <td>{{ event.reason|default:"—" }}</td>
+        </tr>{% empty %}<tr><td colspan="5" class="empty">{% if query or audit_user or action %}{% translate "No activity matches these filters." %}{% else %}{% translate "No account activity yet." %}{% endif %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include 'register/components/pagination.html' with items=page %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'register/base.html' %}
+{% load i18n %}
+{% block title %}{% if pending_only %}{% translate "Join requests" %}{% else %}{% translate "Unassigned accounts" %}{% endif %}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'platform-users' %}">← {% translate "User administration" %}</a>
+<div class="page-heading"><h1>{% if pending_only %}{% translate "Join requests" %}{% else %}{% translate "Unassigned accounts" %}{% endif %}</h1></div>
+<section class="card document-card" aria-label="{% translate 'Accounts' %}">
+  {% url 'platform-users' as members_url %}
+  {% include 'register/administration/member_filters.html' with filter_url=members_url unassigned=True %}
+  <div id="member-filter-results" data-filter-region aria-live="polite">
+    <div class="table-scroll"><table>
+      <thead><tr>
+        {% include 'register/components/sort_header.html' with column="username" label="Username" %}
+        {% include 'register/components/sort_header.html' with column="company" label="Company" %}
+        {% include 'register/components/sort_header.html' with column="role" label="System role" %}
+        {% include 'register/components/sort_header.html' with column="status" label="Status" %}
+        {% include 'register/components/sort_header.html' with column="last_login" label="Last login" %}
+        <th scope="col" class="record-action-cell">{% translate "Actions" %}</th>
+      </tr></thead>
+      <tbody>{% for account in page %}<tr>
+        <th scope="row"><a class="file-link" href="{% url 'platform-user' account.pk %}">{{ account.username }}</a>
+          {% if account.email %}<small>{{ account.email }}</small>{% endif %}</th>
+        <td>{% if account.join_request.company %}{{ account.join_request.company.name }}{% else %}—{% endif %}</td>
+        <td>{% if account.platformaccess %}{{ account.platformaccess.get_role_display }}{% else %}{% translate "User" %}{% endif %}</td>
+        <td>{% include 'register/administration/account_status.html' with account=account application=account.join_request only %}</td>
+        <td>{{ account.last_login|date:"Y-m-d H:i"|default:"—" }}</td>
+        <td class="record-action-cell">
+          {% if account.join_request.status == 'pending' and account.join_request.company %}
+          <a class="record-primary" href="{% url 'platform-user' account.pk %}#join-request">{% translate "Review request" %}</a>
+          {% else %}—{% endif %}
+        </td>
+      </tr>{% empty %}<tr><td colspan="6" class="empty">{% translate "No accounts match these filters." %}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% include 'register/components/pagination.html' with items=page %}
+  </div>
+</section>
+{% endblock %}

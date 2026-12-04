@@ -1,0 +1,10 @@
+{% load i18n %}
+{% if code_record.used_at %}
+<span class="status ready">{% translate "Company created" %}</span>
+{% elif code_record.expires_at > now %}
+<span class="status ready">{% translate "Code issued" %}</span>
+{% elif code_record %}
+<span class="status">{% translate "Code expired" %}</span>
+{% else %}
+<span class="status">{% translate "Awaiting code" %}</span>
+{% endif %}

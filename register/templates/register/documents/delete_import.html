@@ -1,0 +1,46 @@
+{% extends 'register/base.html' %}
+{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>{{ title }}</h1></div>
+<section class="card review-card delete-card">
+  {% if kind == 'document' %}
+    <h2>{{ record.filename }}</h2>
+    <p>{% translate "This document will be removed from the workspace, calculations and future exports. Existing Excel exports will be kept." %}</p>
+  {% elif kind == 'batch' %}
+    <h2>{% translate "Batch" %} {{ record.id|stringformat:"s"|slice:":8" }}</h2>
+    <p>{% translate "This batch will be removed from History. Saved Excel exports will be kept. You can also delete the listed documents." %}</p>
+  {% else %}
+    <h2>{{ record.created_at|date:"Y-m-d H:i" }}</h2>
+    <p>{% translate "This saved workbook will be removed from History. Its source documents and batch will be kept." %}</p>
+  {% endif %}
+  <form method="post" class="delete-form">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% if kind == 'document' %}
+      <section class="delete-impact" aria-labelledby="delete-impact-title">
+        <h3 id="delete-impact-title">{% translate "Affected batches" %}</h3>
+        {% if related_batches %}
+        <p>{% translate "Deleting this document marks its rows as excluded in these batches." %}</p>
+        {% endif %}
+        {% include 'register/batches/related_batches.html' with confirm_batch_scope=True %}
+      </section>
+    {% endif %}
+    {% if candidates %}
+      <label class="check-option">{{ form.delete_documents }} {{ form.delete_documents.label }}</label>
+      <p class="form-hint">{% translate "No other active batch uses these documents." %}</p>
+      <ul class="delete-files">
+        {% for candidate in candidates %}
+          <li>{{ candidate.filename }}<input type="hidden" name="documents" value="{{ candidate.pk }}"></li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    <label class="check-option">{{ form.confirm }} {{ form.confirm.label }}</label>
+    {{ form.confirm.errors }}
+    <div class="actions">
+      <button class="button danger" type="submit">{{ title }}</button>
+      <a class="button outline" href="{{ return_url }}">{% translate "Cancel" %}</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

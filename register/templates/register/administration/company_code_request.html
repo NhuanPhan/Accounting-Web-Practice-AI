@@ -1,0 +1,44 @@
+{% extends 'register/base.html' %}
+{% load i18n static %}
+{% block scripts %}{% if code %}<script src="{% static 'register/components/copy-code.js' %}" defer></script>{% endif %}{% endblock %}
+{% block title %}{{ application.company_name }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'platform-company-codes' %}">← {% translate "Company code requests" %}</a>
+{% with code_record=application.creation_code %}
+<div class="page-heading">
+  <h1>{{ application.company_name }}</h1>
+  {% include 'register/administration/company_code_status.html' %}
+</div>
+<section class="card review-card" aria-labelledby="code-request-heading">
+  <h2 id="code-request-heading">{% translate "Request details" %}</h2>
+  <dl class="field-grid">
+    <div><dt>{% translate "Username" %}</dt><dd>{{ application.username }}</dd></div>
+    <div><dt>{% translate "Contact email" %}</dt><dd>{{ application.contact_email }}</dd></div>
+    <div><dt>{% translate "Requested" %}</dt><dd>{{ application.created_at|date:"Y-m-d H:i" }}</dd></div>
+    {% if code_record and not code_record.used_at %}
+    <div><dt>{% translate "Code expires" %}</dt><dd>{{ code_record.expires_at|date:"Y-m-d H:i" }}</dd></div>
+    {% endif %}
+  </dl>
+  {% if code %}
+  <div class="notice" role="status">
+    <strong>{% translate "Company creation code generated" %}</strong>
+    <p>{% translate "Copy this code before leaving the page and share it with the requester." %}</p>
+    {% include 'register/components/copy_code.html' with code=code only %}
+  </div>
+  {% endif %}
+  {% if can_issue_code and not code and not code_record.used_at %}
+  <form method="post">{% csrf_token %}
+    {% if code_record.expires_at > now %}
+    <p>{% translate "A replacement code disables the previous code." %}</p>
+    <div class="actions"><button class="button outline" type="submit" name="action" value="replace">{% translate "Generate replacement code" %}</button></div>
+    {% else %}
+    <p>{% translate "Generate a code after confirming your agreement with this company. The code can be used once within seven days." %}</p>
+    <div class="actions"><button class="button primary" type="submit" name="action" value="issue">{% translate "Generate company code" %}</button></div>
+    {% endif %}
+  </form>
+  {% elif not can_issue_code and not code_record.used_at %}
+  <p>{% translate "The system owner can issue a code for this request." %}</p>
+  {% endif %}
+</section>
+{% endwith %}
+{% endblock %}

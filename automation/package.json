@@ -1,0 +1,13 @@
+{
+  "name": "smartledger-test-automation",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test:browser": "node --test --test-concurrency=1 \"browser/suites/**/*.test.cjs\""
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

@@ -1,0 +1,47 @@
+{% load i18n money %}
+<details class="card review-card source purchase-cost" id="purchase-cost" {% if purchase_cost or cost_form.is_bound %}open{% endif %}>
+  <summary>{% translate "Purchase costs" %}</summary>
+  <p>{% translate "Track costs by project or trip. Enter only additional costs that are separate from this invoice." %}</p>
+  {% if cost_form %}
+  <form method="post">
+    {% csrf_token %}
+    {{ cost_form.revision }}{{ cost_form.revision.errors }}
+    {{ cost_form.non_field_errors }}
+    <div class="field-grid">
+      {% for field in cost_form.visible_fields %}
+      <div>{{ field.label_tag }}{{ field }}{{ field.errors }}{% if field.help_text %}<p class="form-hint" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</p>{% endif %}</div>
+      {% endfor %}
+    </div>
+    <div class="actions"><button class="button primary" type="submit" name="action" value="costing">{% translate "Save purchase costs" %}</button></div>
+  </form>
+  {% elif purchase_cost %}
+  <p>{{ purchase_cost.parameters.target }}{% if purchase_cost.parameters.category %} · {{ purchase_cost.parameters.category }}{% endif %}</p>
+  {% endif %}
+  {% if purchase_cost %}
+  {% if purchase_cost.error %}
+  <p class="notice review-notice">{% translate purchase_cost.error %}</p>
+  {% else %}
+  <dl class="field-grid">
+    <div><dt>{% translate "Invoice subtotal" %}</dt><dd>{{ purchase_cost.subtotal|money_amount:purchase_cost.parameters.currency }}</dd></div>
+    <div><dt>{% translate "Additional cost before tax" %}</dt><dd>{{ purchase_cost.charge|money_amount:purchase_cost.parameters.currency }} {{ purchase_cost.parameters.currency }}</dd></div>
+    <div><dt>{% translate "Purchase cost after allocation" %}</dt><dd>{{ purchase_cost.total|money_amount:purchase_cost.parameters.currency }}</dd></div>
+  </dl>
+  {% if purchase_cost.charge %}
+  <p class="form-hint">{% translate "The summary uses the invoice subtotal. This table shows the allocation on individual lines." %}</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th scope="col">{% translate "Line" %}</th><th scope="col">{% translate "Description" %}</th>
+        <th scope="col" class="report-number">{% translate "Line amount" %}</th><th scope="col" class="report-number">{% translate "Allocated cost" %}</th>
+        <th scope="col" class="report-number">{% translate "Cost after allocation" %}</th></tr></thead>
+      <tbody>{% for row in purchase_cost.rows %}<tr>
+        <th scope="row">{{ row.number }}</th><td>{{ row.description }}</td>
+        <td class="report-number">{{ row.amount|money_amount:purchase_cost.parameters.currency }}</td>
+        <td class="report-number">{{ row.share|money_amount:purchase_cost.parameters.currency }}</td>
+        <td class="report-number">{{ row.cost|money_amount:purchase_cost.parameters.currency }}</td>
+      </tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  {% endif %}
+  {% endif %}
+  {% endif %}
+</details>
