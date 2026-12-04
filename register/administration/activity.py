@@ -5,6 +5,7 @@ from django.shortcuts import render
 from django.utils.translation import gettext
 
 from ..models import PlatformAuditEvent
+from ..search import folded_search_text, search_contains
 from ..table_sort import sort_table
 
 
@@ -14,11 +15,10 @@ def render_activity(request, events, url, *, actions=PlatformAuditEvent.Action.c
     user = request.GET.get("user", "").strip()[:150]
     action = request.GET.get("action", "")
     if query:
-        events = events.filter(Q(actor_name__icontains=query) | Q(target_name__icontains=query)
-                               | Q(reason__icontains=query) | Q(before__icontains=query) | Q(after__icontains=query))
+        events = events.filter(search_contains(query, "actor_name", "target_name", "reason", "before", "after"))
     if user:
-        named = Q(actor_name__icontains=user)
-        if user.casefold() in str(gettext("Server operator")).casefold():
+        named = search_contains(user, "actor_name")
+        if folded_search_text(user) in folded_search_text(gettext("Server operator")):
             named |= Q(actor_name="")
         events = events.filter(named)
     if action in dict(actions):

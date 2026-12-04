@@ -1,0 +1,117 @@
+{% extends 'register/base.html' %}
+{% load i18n static %}
+{% block scripts %}
+<script src="{% static 'register/reconciliation/workbook-picker.js' %}" defer></script>
+{% endblock %}
+{% block title %}{% translate "Reconcile invoices" %}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'register' %}">{% translate "← Supplier invoices" %}</a>
+<div class="page-heading">
+  <div>
+    <h1>{% translate "Reconcile invoices" %}</h1>
+    <p>{% translate "Compare invoices already in SmartLedger with a separate Excel register." %}</p>
+  </div>
+  <div class="actions heading-actions">
+    <a class="button outline" href="{% url 'reconcile-history' %}">{% translate "Reconciliation history" %}</a>
+    <a class="button outline" href="{% url 'reconcile-template' %}">{% translate "Download Excel template" %}</a>
+  </div>
+</div>
+
+<details class="card reconcile-help">
+  <summary>{% translate "How reconciliation works" %}</summary>
+  <div class="guide-content">
+    <ol class="reconcile-steps">
+      <li>{% translate "Import your invoices into SmartLedger. The comparison uses invoices marked Ready to export or Approved." %}</li>
+      <li>{% translate "Choose the invoice date range and preview the SmartLedger invoices included in the comparison." %}</li>
+      <li>{% translate "Export the purchase invoice register for the same company and period from your accounting software, or use the register your team maintains in Excel." %}</li>
+    </ol>
+    <p>{% translate "The comparison pairs invoices by seller tax code, invoice symbol, and invoice number, then checks invoice date, currency, and total." %}</p>
+    <p><strong>{% translate "Required headers in row 1" %}</strong></p>
+    <p class="reconcile-headers">{{ column_names|join:" · " }}</p>
+    <p>{% translate "Use the Vietnamese headers in the template or the English headers from earlier versions." %}</p>
+    <p>{% translate "Use the Invoices sheet or the first sheet. Keep the tax code, invoice symbol, and invoice number as text. Upload up to 1,000 rows in one .xlsx file of up to 2 MB." %}</p>
+    <p>{% translate "If your sheet uses other headers, copy the six matching columns into the template. A missing required header stops the comparison. Invalid data in individual rows is reported by row number, while valid rows are still compared." %}</p>
+    <dl class="field-grid reconcile-results-guide">
+      <div><dt>{% translate "Matched" %}</dt><dd>{% translate "The invoice is present in both sources and the checked values agree." %}</dd></div>
+      <div><dt>{% translate "Missing from workbook" %}</dt><dd>{% translate "The invoice is in SmartLedger only." %}</dd></div>
+      <div><dt>{% translate "Missing from workspace invoices" %}</dt><dd>{% translate "The invoice is in the Excel register only." %}</dd></div>
+    </dl>
+    <p>{% translate "For example, if both sources have the same invoice but SmartLedger shows 110,000 VND and Excel shows 115,000 VND, the result is Total differs." %}</p>
+  </div>
+</details>
+
+<section class="card review-card reconcile-source" aria-labelledby="smartledger-source-title">
+  <h2 id="smartledger-source-title">{% translate "SmartLedger invoices" %} <span class="reconcile-source-name">{{ company.name }}</span></h2>
+  <p>{% translate "Choose the invoice dates and review the files SmartLedger will use." %}</p>
+  <form method="get" action="{% url 'reconcile' %}">
+    {{ period_form.non_field_errors }}
+    <div class="field-grid reconcile-fields">
+      <div>{{ period_form.start.label_tag }}{{ period_form.start }}{{ period_form.start.errors }}</div>
+      <div>{{ period_form.end.label_tag }}{{ period_form.end }}{{ period_form.end.errors }}</div>
+    </div>
+    <div class="actions"><button class="button outline" type="submit">{% translate "Preview SmartLedger invoices" %}</button></div>
+  </form>
+  {% if period %}
+  <div class="reconcile-preview">
+    <p id="preview-count">{% blocktranslate count count=period.invoices|length %}{{ count }} invoice selected{% plural %}{{ count }} invoices selected{% endblocktranslate %} · {{ period.start|date:"Y-m-d" }} – {{ period.end|date:"Y-m-d" }}</p>
+    {% if period.invoices %}
+    <div class="table-scroll reconcile-preview-table" tabindex="0" role="region" aria-labelledby="preview-count">
+      <table>
+        <thead><tr>
+          <th scope="col">{% translate "Source file" %}</th>
+          <th scope="col">{% translate "Seller" %}</th>
+          <th scope="col">{% translate "Invoice" %}</th>
+          <th scope="col">{% translate "Invoice date" %}</th>
+        </tr></thead>
+        <tbody>
+          {% for invoice in period.invoices %}
+          <tr>
+            <td><a href="{% url 'review' invoice.id %}">{{ invoice.filename }}</a></td>
+            <td>{{ invoice.seller_name }}<small>{{ invoice.seller_tax_code }}</small></td>
+            <td>{{ invoice.invoice_number }}<small>{{ invoice.invoice_symbol }}</small></td>
+            <td>{{ invoice.invoice_date|date:"Y-m-d" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p>{% translate "No SmartLedger invoices are ready to compare for these dates." %}</p>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+
+<section class="card review-card reconcile-source" aria-labelledby="workbook-title">
+  <h2 id="workbook-title">{% translate "Company purchase register" %}</h2>
+  <p>{% translate "Use an Excel export of purchase invoices from your company's accounting software or the register your team maintains in Excel. Use the same company and invoice dates shown above." %}</p>
+  {% if period %}
+  <p class="reconcile-scope">{% translate "Invoice dates used for both sources" %} · {{ period.start|date:"Y-m-d" }} – {{ period.end|date:"Y-m-d" }}</p>
+  <form method="post" action="{% url 'reconcile' %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input name="start" type="hidden" value="{{ period.start|date:'Y-m-d' }}">
+    <input name="end" type="hidden" value="{{ period.end|date:'Y-m-d' }}">
+    {{ form.non_field_errors }}
+    <div class="reconcile-workbook">
+        {{ form.workbook.label_tag }}
+        <div class="workbook-picker" data-workbook-picker>
+          {{ form.workbook }}
+          <div class="workbook-picker-content" hidden>
+            <span class="workbook-picker-icon" aria-hidden="true"><span class="nav-icon documents-icon"></span></span>
+            <div class="workbook-picker-text">
+              <span data-workbook-name aria-live="polite">{% translate "No workbook selected" %}</span>
+              <small>.xlsx · 2 MB</small>
+            </div>
+            <span class="button outline workbook-picker-action" aria-hidden="true">{% translate "Choose Excel file" %}</span>
+          </div>
+        </div>
+        {{ form.workbook.errors }}
+    </div>
+    <div class="actions"><button class="button primary" type="submit">{% translate "Compare registers" %}</button></div>
+  </form>
+  {% else %}
+  <p class="reconcile-scope">{% translate "Preview the SmartLedger invoices to enable Excel upload." %}</p>
+  {% endif %}
+</section>
+
+{% endblock %}

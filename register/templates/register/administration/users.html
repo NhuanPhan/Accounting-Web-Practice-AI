@@ -10,11 +10,11 @@
   <div id="member-filter-results" data-filter-region aria-live="polite">
     <div class="table-scroll"><table>
       <thead><tr>
-        {% include 'register/sort_header.html' with column="username" label="Username" %}
-        {% include 'register/sort_header.html' with column="company" label="Company" %}
-        {% include 'register/sort_header.html' with column="role" label="System role" %}
-        {% include 'register/sort_header.html' with column="status" label="Status" %}
-        {% include 'register/sort_header.html' with column="last_login" label="Last login" %}
+        {% include 'register/components/sort_header.html' with column="username" label="Username" %}
+        {% include 'register/components/sort_header.html' with column="company" label="Company" %}
+        {% include 'register/components/sort_header.html' with column="role" label="System role" %}
+        {% include 'register/components/sort_header.html' with column="status" label="Status" %}
+        {% include 'register/components/sort_header.html' with column="last_login" label="Last login" %}
         <th scope="col" class="record-action-cell">{% translate "Actions" %}</th>
       </tr></thead>
       <tbody>{% for account in page %}<tr>
@@ -31,7 +31,7 @@
         </td>
       </tr>{% empty %}<tr><td colspan="6" class="empty">{% translate "No accounts match these filters." %}</td></tr>{% endfor %}</tbody>
     </table></div>
-    {% include 'register/pagination.html' with items=page %}
+    {% include 'register/components/pagination.html' with items=page %}
   </div>
 </section>
 {% endblock %}

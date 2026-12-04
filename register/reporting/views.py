@@ -80,7 +80,7 @@ def processing_history(request):
     page_params = {**filter_params, "section": section}
     if sort:
         page_params["sort"] = sort
-    return render(request, "register/history.html", {
+    return render(request, "register/reporting/history.html", {
         "company": company, "filters": filters, "filter_query": urlencode(filter_params),
         "section": section, "batches": batch_page, "exports": export_page, "active_page": active_page,
         "sort": sort, "page_query": urlencode(page_params),

@@ -418,6 +418,22 @@ p, small { color: var(--dim); }
 .drop-hint, .selection { color: var(--dim); font-weight: 400; }
 .selection { width: 100%; text-align: center; font-size: .81rem; }
 .selection:empty { display: none; }
+.selected-files {
+  max-block-size: 10rem;
+  margin: .7rem 0;
+  padding: .5rem 1rem .5rem 2rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-muted);
+  font-size: .83rem;
+}
+.selected-files li + li { margin-block-start: .25rem; }
+.copy-code { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .75rem; margin-block-start: .55rem; }
+.copy-code code { overflow-wrap: anywhere; }
+.copy-code-feedback { color: var(--dim); font-size: .82rem; }
+.copy-code-feedback:empty { display: none; }
 .upload-footer p { font-size: .82rem; }
 .upload-footer small { font-size: .76rem; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 42px; white-space: nowrap; padding: .58rem .9rem; border: 1px solid transparent; border-radius: 9px; text-decoration: none; font-weight: 650; font-size: .88rem; }

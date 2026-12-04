@@ -2,7 +2,7 @@
 
 ## Cấu trúc mã nguồn
 
-SmartLedger dùng một repo và một ứng dụng Django. Mỗi gói nghiệp vụ quản lý route, giao diện hoặc dịch vụ thuộc quy trình của mình. Tên route và nhãn ứng dụng `register` được giữ ổn định để các liên kết hiện tại và lịch sử migration tiếp tục hoạt động.
+SmartLedger dùng một repo với hai phần độc lập về cách chạy. Ứng dụng Django nằm ở `accounting/` và `register/`. Bộ kiểm thử có cấu hình, dependencies trình duyệt và công cụ thu bằng chứng riêng ở `automation/`. Một PR có thể cập nhật nghiệp vụ, testcase và tài liệu cùng lúc, và CI chạy chúng trên cùng commit. Xem xét repo riêng khi ứng dụng và automation có vòng đời phát hành hoặc quyền truy cập riêng.
 
 | Gói | Phạm vi |
 |---|---|
@@ -14,9 +14,13 @@ SmartLedger dùng một repo và một ứng dụng Django. Mỗi gói nghiệp 
 | `register/reporting/` | Tính toán, phân bổ chi phí, nội dung workbook và lịch sử xuất. |
 | `register/reconciliation/` | Đọc sổ đối chiếu, so sánh với hóa đơn trong công ty, hiển thị chi tiết từng dòng và lưu lịch sử đối chiếu. |
 | `register/excel/` | Đọc workbook có giới hạn, ánh xạ tiêu đề tiếng Việt và tiếng Anh, định dạng sheet dùng chung. |
-| `register/tests/` và `tests/browser/` | Kiểm thử Django theo nghiệp vụ, dữ liệu mẫu dùng chung và kiểm thử trình duyệt. |
+| `register/models/` | Model nhóm theo nghiệp vụ. `register.models` là điểm import dùng chung. |
+| `register/templates/register/` và `register/static/register/` | Template và JavaScript theo nghiệp vụ, cùng các thành phần dùng chung. |
+| `automation/` | Cấu hình kiểm thử cách ly, test Django, suite trình duyệt, dữ liệu giả lập và trình thu log và ảnh. |
 
-Các model và migration nằm trong `register/models.py` và `register/migrations/`. Template dùng chung thuộc `register/templates/`. JavaScript chọn tệp được tải trên từng màn hình cần dùng. Sắp xếp bảng dùng chung `register/table_sort.py`. Lịch sử xuất Excel đọc số lượng hóa đơn từ cơ sở dữ liệu và chỉ tải danh sách tham chiếu khi có nghiệp vụ cần dùng.
+Luồng xử lý đi từ `accounting/urls.py` đến URL và view của mô-đun, rồi đến form, dịch vụ nghiệp vụ và model. View kết xuất template của mô-đun hoặc trả tệp tải xuống. Template kế thừa `register/base.html`, dùng lại thành phần trong `components/` và tải JavaScript khi màn hình cần.
+
+Tên route, nhãn Django `register`, điểm import `register.models` và các migration cũ giữ ổn định để liên kết và cơ sở dữ liệu hiện có tiếp tục hoạt động. Chạy `makemigrations --check --dry-run` khi di chuyển model. Sắp xếp và tìm kiếm dùng chung nằm trong `register/table_sort.py` và `register/search.py`. Xem [quy tắc phát triển](../CODEX_RULES.md) và [hướng dẫn automation](../automation/README.md).
 
 ## Kiến trúc đề xuất
 

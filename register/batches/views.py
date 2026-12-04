@@ -50,7 +50,7 @@ def batch_result(request, batch_id, calculation_only=False):
     check_rows = accounting["checks"] if accounting else []
     if flagged_only:
         check_rows = [row for row in check_rows if row["flags"]]
-    return render(request, "register/batch.html", {
+    return render(request, "register/batches/detail.html", {
         "company": company, "batch": batch, "rows": rows, "included_count": len(documents),
         "excluded_count": len(rows) - len(documents),
         "repeated_count": sum(row["duplicate"] == "identical" for row in rows),

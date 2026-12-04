@@ -3,7 +3,7 @@
 {% load static %}
 {% block title %}{% translate "Create an account" %}{% endblock %}
 {% block main_class %} login-main{% endblock %}
-{% block scripts %}<script src="{% static 'register/signup-company.js' %}?v=4" defer></script>{% endblock %}
+{% block scripts %}<script src="{% static 'register/workspace/signup-company.js' %}?v=5" defer></script>{% endblock %}
 {% block content %}
 <section class="card login-card">
   <h1>{% translate "Create an account" %}</h1>
@@ -33,7 +33,8 @@
     {% endfor %}
     <button class="button primary" type="submit" name="action" value="request_code">{% translate "Send code request" %}</button>
   </form>
-  <form method="post" data-company-check="{% url 'signup-company' %}" data-username-check="{% url 'signup-username' %}" {% if requesting_code %}hidden{% endif %}>{% csrf_token %}
+  <form method="post" data-company-check="{% url 'signup-company' %}" data-username-check="{% url 'signup-username' %}"
+    data-invitation-check="{% url 'signup-invitation' %}" {% if requesting_code %}hidden{% endif %}>{% csrf_token %}
     <p class="signup-join-hint">{% translate "Joining an existing company? Enter its name or use your invitation code." %}</p>
     {{ form.non_field_errors }}
     {% for field in form.visible_fields %}{% if field.name != 'confirm_join' and field.name != 'company_code' %}
@@ -44,6 +45,13 @@
       {% else %}{{ field.errors }}{% endif %}
       {% if field.help_text %}<div class="helptext" id="{{ field.auto_id }}_helptext">{{ field.help_text|safe }}</div>{% endif %}
     </div>
+    {% if field.name == 'invite' %}
+    <p class="notice" data-company-message role="status" hidden></p>
+    <div class="notice" data-join-confirmation {% if not form.existing_company or form.existing_company.archived_at %}hidden{% endif %}>
+      <p>{% translate "This company already exists. Its owner must approve access." %}</p>
+      <label class="check-option">{{ form.confirm_join }} {% translate "I want to send a request to join this company." %} <span class="signup-required" aria-hidden="true">*</span></label>
+    </div>
+    {% endif %}
     {% endif %}{% endfor %}
     <details class="signup-code" data-activation-code {% if form.company_code.errors %}open{% endif %}
       {% if form.existing_company and not form.existing_company.archived_at or form.invite.value %}hidden{% endif %}>
@@ -54,11 +62,6 @@
       </div>
     </details>
     <input type="hidden" id="id_confirm_company" name="confirm_company" value="{% if form.existing_company and not form.existing_company.archived_at %}{{ form.existing_company.pk }}{% endif %}">
-    <p class="notice" data-company-message role="status" hidden></p>
-    <div class="notice" data-join-confirmation {% if not form.existing_company or form.existing_company.archived_at %}hidden{% endif %}>
-      <p>{% translate "This company already exists. Its owner must approve access." %}</p>
-      <label class="check-option">{{ form.confirm_join }} {% translate "I want to send a request to join this company." %} <span class="signup-required" aria-hidden="true">*</span></label>
-    </div>
     <button class="button primary" type="submit"><span data-create-label {% if form.existing_company and not form.existing_company.archived_at %}hidden{% endif %}>{% translate "Create account" %}</span><span data-request-label {% if not form.existing_company or form.existing_company.archived_at %}hidden{% endif %}>{% translate "Send join request" %}</span></button>
   </form>
   <p class="auth-alternate"><a href="{% url 'login' %}">{% translate "Sign in to an existing account" %}</a></p>

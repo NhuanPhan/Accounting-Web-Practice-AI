@@ -1,0 +1,157 @@
+{% extends 'register/base.html' %}
+{% load i18n static %}
+{% block title %}{% translate "Utilities" %}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>{% translate "Utilities" %}</h1></div></div>
+<div class="utility-preferences">
+  <section class="card review-card" aria-labelledby="language-title">
+    <h2 id="language-title">{% translate "Language" %}</h2>
+    <p>{% translate "Change the interface language on this browser." %}</p>
+    {% include 'register/components/language_picker.html' %}
+  </section>
+  <section class="card review-card" aria-labelledby="appearance-title">
+    <h2 id="appearance-title">{% translate "Appearance" %}</h2>
+    <p>{% translate "Choose a color theme for this browser." %}</p>
+    <form class="theme-picker" method="post" action="{% url 'set-theme' %}" aria-label="{% translate 'Color theme' %}">
+      {% csrf_token %}
+      <button class="button outline" type="submit" name="theme" value="light"
+              aria-pressed="{% if request.COOKIES.smartledger_theme == 'dark' %}false{% else %}true{% endif %}">{% translate "Light" %}</button>
+      <button class="button outline" type="submit" name="theme" value="dark"
+              aria-pressed="{% if request.COOKIES.smartledger_theme == 'dark' %}true{% else %}false{% endif %}">{% translate "Dark" %}</button>
+    </form>
+  </section>
+</div>
+<section class="card review-card" aria-labelledby="guide-title">
+  <h2 id="guide-title">{% translate "User guide" %}</h2>
+  <div class="guide-sections">
+    <details name="user-guide">
+      <summary>{% translate "Upload invoices" %}</summary>
+      <div class="guide-content">
+        <p>{% translate "On Overview, select or drop up to 20 files, each up to 2 MB. Select Process files to read and check the batch." %}</p>
+        <dl class="field-grid">
+          <div>
+            <dt>{% translate "Original invoice XML" %}</dt>
+            <dd>{% translate "Upload the original XML directly if its structure is supported. Each XML file should contain one invoice." %}</dd>
+          </div>
+          <div>
+            <dt>{% translate "Electronic invoice PDF" %}</dt>
+            <dd>{% translate "Use a text-based PDF with a layout like the example. Scanned PDFs are not supported yet." %}</dd>
+          </div>
+          <div>
+            <dt>{% translate "XLSX from a tax or public services portal" %}</dt>
+            <dd>{% translate "Use the invoice template for one invoice per file. To compare a list with invoices already in SmartLedger, put the list into the reconciliation template." %}
+              {% if request.user.membership.can_process %}<a href="{% url 'reconcile-template' %}">{% translate "Download the reconciliation template" %}</a>{% endif %}
+            </dd>
+          </div>
+        </dl>
+        {% if request.user.membership.can_process %}
+        <div class="actions">
+          <a href="{% url 'register' %}">{% translate "Go to Overview" %}</a>
+          <a href="{% url 'invoice-example' %}">{% translate "Download an XML example" %}</a>
+          <a href="{% url 'invoice-template' %}">{% translate "Excel template" %}</a>
+          <a href="{% static 'register/smartledger-invoice-example.pdf' %}" download>{% translate "Download a PDF example" %}</a>
+        </div>
+        {% endif %}
+      </div>
+    </details>
+    <details name="user-guide">
+      <summary>{% translate "Review and correct" %}</summary>
+      <div class="guide-content">
+        <p>{% translate "In Batch results, open flagged files and compare the extracted values with the original. Save corrections with a note. Resolve warnings and duplicate entries before including an invoice in the export." %}</p>
+        <p>{% translate "An identical file is counted once per batch. Different files with the same seller tax code, invoice symbol and invoice number are flagged for review. Compare the originals before confirming the correct one." %}</p>
+      </div>
+    </details>
+    <details name="user-guide">
+      <summary>{% translate "Check totals and export Excel" %}</summary>
+      <div class="guide-content">
+        <p>{% translate "Open View calculations to check totals by currency. Select Download Excel to save the workbook. For a partial export, review the excluded files and confirm that only ready invoices should be exported." %}</p>
+        <p>{% translate "Use the supplier, tax rate and invoice check views to investigate differences. Each currency is totaled separately and VAT uses the recorded source amounts." %}</p>
+      </div>
+    </details>
+    <details name="user-guide">
+      <summary>{% translate "Purchase costs" %}</summary>
+      <div class="guide-content">
+        <p>{% translate "Open an invoice and select Purchase costs. Enter a project or trip code, an expense category, and any separate cost before tax in the invoice currency. Allocate the extra cost by line value or quantity." %}</p>
+        <p>{% translate "Review the allocation in View calculations → Purchase costs. The workbook includes the grouped totals and line allocations." %}</p>
+      </div>
+    </details>
+    <details name="user-guide">
+      <summary>{% translate "Reconcile invoices" %}</summary>
+      <div class="guide-content">
+        <p>{% translate "Choose the invoice dates and preview the SmartLedger source files. Upload the purchase register exported from your company's accounting software or maintained by your team for the same company and period." %}</p>
+        <p>{% translate "Use the Invoices sheet or the first sheet. Keep the tax code, invoice symbol, and invoice number as text. Upload up to 1,000 rows in one .xlsx file of up to 2 MB." %}</p>
+        <p>{% translate "Review missing invoices, duplicates, and differences in date, currency, or total. Correct flagged workbook rows before comparing again." %}</p>
+        <p>{% translate "Open Matched to review the values in both sources. Use Reconciliation history to reopen a saved comparison." %}</p>
+        {% if request.user.membership.can_process %}
+        <div class="actions">
+          <a href="{% url 'reconcile' %}">{% translate "Reconcile invoices" %}</a>
+          <a href="{% url 'reconcile-template' %}">{% translate "Download the reconciliation template" %}</a>
+        </div>
+        {% endif %}
+      </div>
+    </details>
+    <details name="user-guide">
+      <summary>{% translate "Find results in History" %}</summary>
+      <div class="guide-content">
+        <p>{% translate "On Overview, expand Recent uploads to see the four most recent batches. In History, choose Uploaded batches or Excel exports, then use the filters and page numbers. Use View results to reopen a batch or Download Excel to retrieve a saved workbook." %}</p>
+        <p>{% translate "In Documents, search by supplier, invoice number, or filename and filter by status or invoice date. Use the ⋯ menu to open details, download the original, or see related batches." %}</p>
+        <div class="actions">
+          <a href="{% url 'history' %}">{% translate "View history" %}</a>
+          <a href="{% url 'documents' %}">{% translate "Documents" %}</a>
+        </div>
+      </div>
+    </details>
+    <details name="user-guide">
+      <summary>{% translate "Delete mistaken imports" %}</summary>
+      <div class="guide-content">
+        <p>{% translate "Company owners can use the ⋯ menu to delete a document, batch, or saved Excel export. Review the confirmation and choose Cancel to go back." %}</p>
+        <ul>
+          <li>{% translate "For a document, check Affected batches before confirming. The document is excluded from those batches and future exports. Previously saved Excel files remain available." %}</li>
+          <li>{% translate "In History, Delete batch removes the selected batch. You can also select its listed documents that are unused by other active batches. Delete Excel export removes only the selected saved workbook." %}</li>
+        </ul>
+        <p>{% translate "Deleted records are removed from the workspace and retained internally with the deletion date and user." %}</p>
+      </div>
+    </details>
+    <details name="user-guide">
+      <summary>{% translate "Settings and workspace access" %}</summary>
+      <div class="guide-content">
+        <p>{% translate "Open Settings to update your profile or check your roles. Choose Security → Change password when you need to change your password." %}</p>
+        <p>{% translate "On Create an account, select Request a company creation code for a new company. Enter the code the system owner shares with you, create the account, then sign in. To join an existing company, use an invitation or submit a join request for its owner to approve." %}</p>
+        <dl class="field-grid">
+          <div><dt>{% translate "Owner" %}</dt><dd>{% translate "Manages members in Company administration, configures calculation settings, and confirms cleanup." %}</dd></div>
+          <div><dt>{% translate "Company admin" %}</dt><dd>{% translate "Company admins manage member accounts and can view pending join requests." %}</dd></div>
+          <div><dt>{% translate "Processor" %}</dt><dd>{% translate "Uploads and corrects invoices, reconciles registers, and creates Excel exports." %}</dd></div>
+          <div><dt>{% translate "Viewer" %}</dt><dd>{% translate "Opens company records and downloads existing files." %}</dd></div>
+        </dl>
+        <div class="actions">
+          <a href="{% url 'profile' %}">{% translate "Settings" %}</a>
+          {% if request.user.membership.can_manage_people %}
+          <a href="{% url 'people' %}">{% translate "Company administration" %}</a>
+          {% endif %}
+        </div>
+      </div>
+    </details>
+    {% with system_role=request.user.platformaccess.role %}
+    {% if system_role == 'owner' or system_role == 'admin' %}
+    <details name="user-guide">
+      <summary>{% translate "System administration" %}</summary>
+      <div class="guide-content">
+        <p>{% translate "Open User administration and select an account to manage its status. System admins can lock or unlock eligible standard accounts with a reason. Check Audit log for changes." %}</p>
+        {% if system_role == 'owner' %}
+        <p>{% translate "The system owner can grant or revoke System admin, transfer company ownership, and archive or restore a company. The system owner's own company is protected from archiving." %}</p>
+        <p>{% translate "Archiving closes the workspace and blocks standard member sign-in. Restore the company before changing account status. Individually locked accounts still require Unlock account." %}</p>
+        {% endif %}
+        <div class="actions">
+          <a href="{% url 'platform-users' %}">{% translate "User administration" %}</a>
+          <a href="{% url 'platform-audit' %}">{% translate "Audit log" %}</a>
+        </div>
+      </div>
+    </details>
+    {% endif %}
+    {% endwith %}
+  </div>
+  {% if not request.user.membership.can_process %}
+  <p class="notice">{% translate "Your viewer role lets you open records and download existing files. A processor or owner can upload, correct and export invoices." %}</p>
+  {% endif %}
+</section>
+{% endblock %}

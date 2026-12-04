@@ -23,20 +23,20 @@ try {
     }
     if ($DeploymentEvidence) {
         if ($BrowserChannel) { $env:SMARTLEDGER_TEST_BROWSER_CHANNEL = $BrowserChannel }
-        $arguments = @('-m', 'tests.deployment_evidence')
+        $arguments = @('-m', 'automation.deployment_evidence')
         if ($EvidenceDir) { $arguments += @('--output-root', $EvidenceDir) }
         & $python @arguments
         if ($LASTEXITCODE -ne 0) { throw 'Deployment evidence checks failed. Review execution.log.' }
         return
     }
-    & $python manage.py test --settings=tests.settings
+    & $python manage.py test automation.django --settings=automation.settings
     if ($LASTEXITCODE -ne 0) { throw 'Django tests failed.' }
     if ($Browser -or $EvidenceDir) {
         $node = Get-Command node.exe -ErrorAction Stop
         $env:SMARTLEDGER_TEST_PYTHON = $python
         if ($BrowserChannel) { $env:SMARTLEDGER_TEST_BROWSER_CHANNEL = $BrowserChannel }
         if ($EvidenceDir) { $env:SMARTLEDGER_TEST_EVIDENCE_DIR = $EvidenceDir }
-        & $node.Source --test tests/browser/smartledger.test.cjs
+        & $node.Source --test --test-concurrency=1 'automation/browser/suites/*.test.cjs'
         if ($LASTEXITCODE -ne 0) { throw 'Browser tests failed.' }
     }
 } finally {

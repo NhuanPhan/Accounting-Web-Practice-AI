@@ -14,13 +14,15 @@ from django.views.decorators.debug import sensitive_variables
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
 from ..models import Company, CompanyCreationRequest, CompanyJoinRequest, Membership, PlatformAccess, PlatformAuditEvent
+from ..search import search_contains
 from ..table_sort import sort_table
 from ..workspace.membership import can_grant_company_role, decide_join_request, is_company_manager, set_company_role
 from .access import SYSTEM_MANAGERS, platform_role, require_platform_role
 from .activity import render_activity
 from .company_removal import company_inventory, remove_company, remove_queued_company_files, require_removable, sign_confirmation
 from .forms import AccountActionForm, CompanyStatusForm, MemberLimitForm, OwnerTransferForm
-from .provisioning import issue_company_code
+from .notifications import pending_join_request_count
+from .provisioning import issue_company_code, pending_company_code_requests
 from .services import (
     AccountChangeError, can_manage_status, change_company_status, change_role, change_status, has_other_active_owner,
     set_member_limit, transfer_company_owner,
@@ -63,9 +65,9 @@ def users(request):
     ).prefetch_related(Prefetch("membership_set", queryset=owners.select_related("user"), to_attr="company_owners"))
     if query:
         members = Membership.objects.filter(company_id=OuterRef("pk")).filter(
-            Q(user__username__icontains=query) | Q(user__email__icontains=query)
+            search_contains(query, "user__username", "user__email")
         )
-        companies = companies.filter(Q(name__icontains=query) | Q(Exists(members)))
+        companies = companies.filter(search_contains(query, "name") | Q(Exists(members)))
     if status in {"active", "archived"}:
         companies = companies.filter(archived_at__isnull=status == "active")
     companies, sort = sort_table(
@@ -76,6 +78,8 @@ def users(request):
     return render(request, "register/administration/companies.html", {
         "system_panel": True, "page": Paginator(companies, MANAGED_PAGE_SIZE).get_page(request.GET.get("page")),
         "query": query, "status": status, "sort": sort,
+        "pending_joins": pending_join_request_count(),
+        "pending_codes": pending_company_code_requests().count(),
     })
 
 
@@ -92,9 +96,9 @@ def pending_accounts():
 def filter_accounts(request, accounts, *, company_members=False):
     query = request.GET.get("q", "").strip()[:150]
     if query:
-        matches = Q(username__icontains=query) | Q(email__icontains=query)
+        matches = search_contains(query, "username", "email")
         if not company_members:
-            matches |= Q(join_request__company__name__icontains=query)
+            matches |= search_contains(query, "join_request__company__name")
         accounts = accounts.filter(matches)
     status = request.GET.get("status", "")
     locked = locked_accounts()

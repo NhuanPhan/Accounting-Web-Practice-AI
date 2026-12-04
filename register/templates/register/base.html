@@ -8,11 +8,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% translate "Overview" %}{% endblock %} · SmartLedger</title>
-  <link rel="stylesheet" href="{% static 'register/register.css' %}?v=33">
-  <script src="{% static 'register/record-actions.js' %}?v=2" defer></script>
-  <script src="{% static 'register/filter-controls.js' %}" defer></script>
+  <link rel="stylesheet" href="{% static 'register/register.css' %}?v=34">
+  <script src="{% static 'register/components/record-actions.js' %}?v=2" defer></script>
+  <script src="{% static 'register/components/filter-controls.js' %}" defer></script>
   {% if alerts.bell %}
-  <script type="module" src="{% static 'register/management-notifications.js' %}"></script>
+  <script type="module" src="{% static 'register/administration/management-notifications.js' %}?v=2"></script>
   {% endif %}
   {% block scripts %}{% endblock %}
 </head>
@@ -20,7 +20,7 @@
   <div class="app-frame">
     {% if company or system_panel %}
     <aside class="sidebar">
-      {% include 'register/brand.html' %}
+      {% include 'register/components/brand.html' %}
       <nav class="side-nav" aria-label='{% translate "Workspace" %}'>
         {% with view=request.resolver_match.url_name %}
         {% if company %}
@@ -63,7 +63,7 @@
     </aside>
     {% else %}
     <aside class="auth-aside">
-      {% include 'register/brand.html' %}
+      {% include 'register/components/brand.html' %}
       <div class="auth-intro">
         <p>{% translate "Supplier invoices" %}<br>{% translate "to Excel." %}</p>
         <div class="ledger-graphic" aria-hidden="true">
@@ -72,7 +72,7 @@
           <div class="graphic-check">✓</div>
         </div>
       </div>
-      {% include 'register/language_picker.html' %}
+      {% include 'register/components/language_picker.html' %}
     </aside>
     {% endif %}
     <div class="workspace">

@@ -4,6 +4,7 @@ from django.db.models.functions import Cast, Replace
 from django.utils.translation import gettext_lazy as _
 
 from ..models import UploadBatchItem
+from ..search import search_contains
 
 
 class HistoryFilters(forms.Form):
@@ -48,9 +49,9 @@ class HistoryFilters(forms.Form):
 
         query = self.cleaned_data["q"]
         if query:
-            items = UploadBatchItem.objects.filter(filename__icontains=query)
+            items = UploadBatchItem.objects.filter(search_contains(query, "filename"))
             batch_match = Q(Exists(items.filter(batch_id=OuterRef("pk"))))
-            export_match = Q(actor__username__icontains=query) | Q(Exists(items.filter(batch_id=OuterRef("batch_id"))))
+            export_match = search_contains(query, "actor__username") | Q(Exists(items.filter(batch_id=OuterRef("batch_id"))))
             reference = query.removeprefix("#").replace("-", "")
             if reference and all(char in "0123456789abcdefABCDEF" for char in reference):
                 batches = batches.alias(code=compact_batch_id("pk"))

@@ -27,10 +27,10 @@
   <div class="table-scroll">
     <table>
       <thead><tr>
-        {% include 'register/sort_header.html' with column="username" label="Username" %}
-        {% include 'register/sort_header.html' with column="company_role" label="Company role" %}
-        {% include 'register/sort_header.html' with column="role" label="System role" %}
-        {% include 'register/sort_header.html' with column="status" label="Account status" %}
+        {% include 'register/components/sort_header.html' with column="username" label="Username" %}
+        {% include 'register/components/sort_header.html' with column="company_role" label="Company role" %}
+        {% include 'register/components/sort_header.html' with column="role" label="System role" %}
+        {% include 'register/components/sort_header.html' with column="status" label="Account status" %}
       </tr></thead>
       <tbody>
         {% for account in page %}<tr>
@@ -43,7 +43,7 @@
       </tbody>
     </table>
   </div>
-  {% include 'register/pagination.html' with items=page %}
+  {% include 'register/components/pagination.html' with items=page %}
   </div>
 </section>
 

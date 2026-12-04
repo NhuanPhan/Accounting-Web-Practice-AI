@@ -23,11 +23,11 @@
   <div class="table-scroll">
     <table>
       <thead><tr>
-        {% include 'register/sort_header.html' with column="date" label="Date" %}
-        {% include 'register/sort_header.html' with column="user" label="User" %}
-        {% include 'register/sort_header.html' with column="target" label="Account or company" %}
-        {% include 'register/sort_header.html' with column="action" label="Action" %}
-        {% include 'register/sort_header.html' with column="reason" label="Reason" %}
+        {% include 'register/components/sort_header.html' with column="date" label="Date" %}
+        {% include 'register/components/sort_header.html' with column="user" label="User" %}
+        {% include 'register/components/sort_header.html' with column="target" label="Account or company" %}
+        {% include 'register/components/sort_header.html' with column="action" label="Action" %}
+        {% include 'register/components/sort_header.html' with column="reason" label="Reason" %}
       </tr></thead>
       <tbody>
         {% for event in page %}<tr>
@@ -43,7 +43,7 @@
       </tbody>
     </table>
   </div>
-  {% include 'register/pagination.html' with items=page %}
+  {% include 'register/components/pagination.html' with items=page %}
   </div>
 </section>
 {% endblock %}

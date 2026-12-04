@@ -15,6 +15,8 @@ Các yêu cầu bổ sung cho bản hiện tại nằm trong [phạm vi MVP](PRD
 
 ## Bản bàn giao trước Phase 2
 
+Xem [bàn giao Phase 1](phase-1/HANDOVER.md) để tra phạm vi, giới hạn của bản hiện tại và checklist staging. [Hướng dẫn người dùng](phase-1/USER_GUIDE.md) đi từ đăng ký đến tải và đối chiếu Excel.
+
 | Phần | Trạng thái bàn giao |
 |---|---|
 | Đăng ký và gia nhập | Công ty mới gửi yêu cầu cấp mã trên trang đăng ký. System Owner cấp mã gắn với công ty và tên đăng nhập. Company Owner duyệt thành viên gia nhập theo giới hạn của công ty. |

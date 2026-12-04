@@ -3,14 +3,15 @@ from django.urls import path
 from django.views.i18n import set_language
 
 from ..administration.login import SmartLedgerLoginView
-from . import activity, notifications, views
+from . import activity, notifications, signup, views
 
 urlpatterns = [
     path("login/", SmartLedgerLoginView.as_view(), name="login"),
-    path("sign-up/", views.sign_up, name="sign-up"),
-    path("sign-up/company/", views.check_company, name="signup-company"),
-    path("sign-up/username/", views.check_username, name="signup-username"),
-    path("join-status/", views.join_status, name="join-status"),
+    path("sign-up/", signup.sign_up, name="sign-up"),
+    path("sign-up/company/", signup.check_company, name="signup-company"),
+    path("sign-up/invitation/", signup.check_invitation, name="signup-invitation"),
+    path("sign-up/username/", signup.check_username, name="signup-username"),
+    path("join-status/", signup.join_status, name="join-status"),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("profile/", views.profile, name="profile"),
     path("settings/password/", views.change_password, name="change-password"),

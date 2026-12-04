@@ -1,0 +1,130 @@
+{% extends 'register/base.html' %}
+{% load static i18n money %}
+{% block title %}{% if calculation_only %}{% translate "Calculations and export" %}{% else %}{% translate "Batch results" %}{% endif %}{% endblock %}
+{% block content %}
+{% if calculation_only %}<a class="back" href="{% url 'batch' batch.id %}">{% translate "← Batch results" %}</a>
+{% else %}<a class="back" href="{% url 'register' %}">{% translate "← Supplier invoices" %}</a>{% endif %}
+<div class="page-heading">
+  <div><h1>{% if calculation_only %}{% translate "Calculations and export" %}{% else %}{% translate "Batch results" %}{% endif %}</h1>
+    <p>{{ batch.created_at|date:"Y-m-d H:i" }} · {% blocktranslate count count=rows|length %}{{ count }} file{% plural %}{{ count }} files{% endblocktranslate %}</p></div>
+  <div class="actions heading-actions">
+  {% if batch.completed_at and not calculation_only %}<a class="button outline" href="{% url 'batch-calculations' batch.id %}">{% translate "View calculations" %}</a>{% endif %}
+  {% if request.user.membership.can_manage and not calculation_only %}{% include 'register/components/record_actions.html' with kind='batch' record=batch on_record_page=True %}{% endif %}
+  {% if included_count and not excluded_count and request.user.membership.can_process %}
+  <form method="post" action="{% url 'batch-export' batch.id %}">{% csrf_token %}
+    <button class="button primary" type="submit">{% translate "Download Excel" %}</button>
+  </form>
+  {% endif %}
+  </div>
+</div>
+
+{% if not batch.completed_at %}
+<p class="notice" role="status">{% translate "This batch is still processing or was interrupted. Refresh this page or upload the files again." %}</p>
+{% else %}
+{% if repeated_count or conflict_count %}
+<section class="notice review-notice" aria-labelledby="duplicate-title">
+  <h2 id="duplicate-title">{% translate "Duplicates found" %}</h2>
+  {% if repeated_count %}
+  <p>{% blocktranslate count count=repeated_count %}{{ count }} repeated file was automatically excluded from Excel.{% plural %}{{ count }} repeated files were automatically excluded from Excel.{% endblocktranslate %}</p>
+  {% endif %}
+  {% if conflict_count %}
+  <p>{% blocktranslate count count=conflict_count %}{{ count }} file needs review because it shares invoice details with another file.{% plural %}{{ count }} files need review because they share invoice details with another file.{% endblocktranslate %}
+    {% translate "Open the flagged files to compare the versions." %}</p>
+  {% endif %}
+  <p><a href="{% if calculation_only %}{% url 'batch' batch.id %}{% endif %}#files-title">{% translate "View file results" %}</a></p>
+</section>
+{% endif %}
+
+<div class="metrics" aria-label='{% translate "File results" %}'>
+  <div><span>{% translate "Files received" %}</span><strong>{{ rows|length }}</strong></div>
+  <div><span>{% translate "Ready for Excel" %}</span><strong>{{ included_count }}</strong></div>
+  <div><span>{% translate "Excluded from Excel" %}</span><strong>{{ excluded_count }}</strong></div>
+</div>
+
+{% if included_count and excluded_count and request.user.membership.can_process %}
+<form class="notice review-notice partial-export" method="post" action="{% url 'batch-export' batch.id %}">
+  {% csrf_token %}
+  <label><input type="checkbox" name="allow_partial" value="yes" required> {% blocktranslate count count=included_count %}Export only the {{ count }} ready invoice.{% plural %}Export only the {{ count }} ready invoices.{% endblocktranslate %}</label>
+  <button class="button primary" type="submit">{% translate "Download partial Excel" %}</button>
+</form>
+{% endif %}
+
+{% if calculation_only and included_count %}
+<nav class="report-nav" aria-label='{% translate "Calculation report sections" %}'>
+  {% url 'batch-calculations' batch.id as calculation_url %}
+  <a href="{{ calculation_url }}" {% if section == 'overview' %}aria-current="page"{% endif %}>{% translate "Batch totals" %}</a>
+  <a href="{{ calculation_url }}?view=suppliers" {% if section == 'suppliers' %}aria-current="page"{% endif %}>{% translate "By supplier" %}</a>
+  <a href="{{ calculation_url }}?view=tax" {% if section == 'tax' %}aria-current="page"{% endif %}>{% translate "By tax rate" %}</a>
+  <a href="{{ calculation_url }}?view=checks" {% if section == 'checks' %}aria-current="page"{% endif %}>{% translate "Invoice checks" %}</a>
+  <a href="{{ calculation_url }}?view=costs" {% if section == 'costs' %}aria-current="page"{% endif %}>{% translate "Purchase costs" %}</a>
+</nav>
+{% endif %}
+
+{% if totals %}
+<section class="currency-summary" aria-labelledby="totals-title">
+  <h2 id="totals-title">{% if calculation_only %}{% translate "Batch totals" %}{% else %}{% translate "Invoice totals by currency" %}{% endif %}</h2>
+  <div class="currency-grid">
+    {% for total in totals %}
+    <article class="card currency-card">
+      <header class="currency-card-heading">
+        <h3>{{ total.currency }}</h3>
+        <span>{% blocktranslate count count=total.count %}{{ count }} invoice{% plural %}{{ count }} invoices{% endblocktranslate %}</span>
+      </header>
+      {% if total.supplier %}<p class="currency-supplier">{% translate "Seller tax code" %} {{ total.supplier }}</p>{% endif %}
+      <dl>
+        <div class="currency-total"><dt>{% translate "Total" %}</dt><dd class="batch-total">{{ total.amount|money_amount:total.currency }}</dd></div>
+        {% if options.include_source_tax %}
+        <div class="currency-breakdown">
+          <div><dt>{% translate "Subtotal" %}</dt><dd>{{ total.subtotal|money_amount:total.currency }}</dd></div>
+          <div><dt>{% translate "Tax amount" %}</dt><dd>{{ total.tax|money_amount:total.currency }}</dd></div>
+        </div>
+        {% endif %}
+      </dl>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if accounting %}
+{% include 'register/reporting/batch_accounting.html' %}
+{% elif cost_report %}
+{% include 'register/reporting/batch_costing.html' %}
+{% elif calculation_only and not included_count %}
+<p class="notice">{% translate "Open Batch results to review which files still need attention before calculations can run." %}</p>
+{% endif %}
+
+{% if not calculation_only %}
+<section class="card document-card" aria-labelledby="files-title">
+  <h2 id="files-title">{% translate "File results" %}</h2>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th scope="col">{% translate "File" %}</th><th scope="col">{% translate "Invoice" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col">{% translate "Details" %}</th>
+        <th scope="col" class="record-action-cell">{% translate "Actions" %}</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td>{% if row.item.document and not row.item.skipped_reason and not row.removed %}
+            <a href="{% url 'batch-review' batch.id row.item.document.id %}">{{ row.item.filename }}</a>
+            {% else %}{{ row.item.filename }}{% endif %}</td>
+          <td>{% if row.removed %}—{% else %}{{ row.item.document.invoice_number|default:"—" }}{% endif %}</td>
+          <td><span class="status {% if row.included %}ready{% endif %}">{% translate row.status %}</span></td>
+          <td>{% for reason in row.reasons %}<div>{% translate reason %}</div>{% empty %}{% translate "Included in Excel" %}{% endfor %}
+            {% if not row.removed and row.item.document.status == 'unsupported' and row.item.filename|lower|slice:"-4:" == '.pdf' %}
+            <small><a href="{% static 'register/smartledger-invoice-example.pdf' %}" download>{% translate "Download a supported PDF example" %}</a></small>
+            {% endif %}
+          </td>
+          <td class="record-action-cell">
+            {% if row.item.document and not row.item.skipped_reason and not row.removed %}
+              {% include 'register/components/record_actions.html' with kind='document' record=row.item.document %}
+            {% else %}—{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}

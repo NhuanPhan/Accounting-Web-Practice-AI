@@ -8,19 +8,28 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from ..models import CompanyCreationRequest, CompanyJoinRequest, PlatformNotificationRead
+from ..workspace.membership import pending_company_requests
 from .access import SYSTEM_MANAGERS, platform_role, require_platform_role
 from .provisioning import pending_company_code_requests
 
 NOTIFICATION_LIMIT = 6
 
 
+def actionable_join_requests():
+    return CompanyJoinRequest.objects.filter(
+        status=CompanyJoinRequest.Status.PENDING, user__is_active=True, user__membership__isnull=True,
+        company__isnull=False, company__archived_at__isnull=True,
+    )
+
+
+def pending_join_request_count(company=None):
+    return (pending_company_requests(company) if company else actionable_join_requests()).count()
+
+
 def unread_requests(user, *, company=None):
     codes = (CompanyCreationRequest.objects.none() if company else
              pending_company_code_requests().exclude(notification_reads__user=user))
-    joins = CompanyJoinRequest.objects.filter(
-        status=CompanyJoinRequest.Status.PENDING, user__is_active=True, user__membership__isnull=True,
-        company__isnull=False, company__archived_at__isnull=True,
-    ).exclude(notification_reads__user=user)
+    joins = actionable_join_requests().exclude(notification_reads__user=user)
     if company:
         joins = joins.filter(company=company)
     return codes, joins
@@ -56,8 +65,10 @@ def notification_snapshot(user, *, include_items, company=None):
 
 def notification_response(request, *, include_items, company=None):
     snapshot = notification_snapshot(request.user, include_items=include_items, company=company)
-    response = {"counts": snapshot["counts"]}
-    if company and platform_role(request.user) in SYSTEM_MANAGERS:
+    response = {"counts": snapshot["counts"], "pending_joins": pending_join_request_count(company)}
+    if company is None:
+        response["pending_codes"] = pending_company_code_requests().count()
+    elif platform_role(request.user) in SYSTEM_MANAGERS:
         response["system_counts"] = notification_snapshot(request.user, include_items=False)["counts"]
     if include_items:
         response["panel"] = render_to_string(

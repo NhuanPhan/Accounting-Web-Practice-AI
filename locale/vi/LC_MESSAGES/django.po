@@ -2184,6 +2184,21 @@ msgstr "Tên đăng nhập dự kiến"
 msgid "Contact email"
 msgstr "Email liên hệ"
 
+msgid "Invitation for %(company)s. The company owner will review your request."
+msgstr "Mã mời của %(company)s. Chủ công ty sẽ xem xét yêu cầu gia nhập của bạn."
+
+msgid "Copy code"
+msgstr "Sao chép mã"
+
+msgid "Code copied."
+msgstr "Đã sao chép mã."
+
+msgid "Select and copy the code manually."
+msgstr "Hãy chọn và sao chép mã thủ công."
+
+msgid "Selected invoice files"
+msgstr "Tệp hóa đơn đã chọn"
+
 msgid "gmail.co does not accept email. If you use Gmail, check for @gmail.com."
 msgstr "Tên miền gmail.co không nhận thư. Nếu bạn dùng Gmail, hãy kiểm tra lại đuôi @gmail.com."
 

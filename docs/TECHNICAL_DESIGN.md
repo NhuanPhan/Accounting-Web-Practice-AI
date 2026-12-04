@@ -1,17 +1,17 @@
 # Thiết kế kỹ thuật và kế hoạch kiểm thử
 
-*Phase 5 · Bản dự thảo để duyệt*
+Tài liệu thiết kế kỹ thuật và điều kiện nghiệm thu pilot. Xem [bàn giao Phase 1](phase-1/HANDOVER.md) để biết phạm vi đã chạy.
 
 ## Cấu trúc dự án
 
 | Vị trí | Vai trò hiện tại |
 |---|---|
 | `accounting/settings.py`, `accounting/urls.py` | Cấu hình môi trường, session, lưu trữ, cơ sở dữ liệu và định tuyến. |
-| `register/models.py`, `register/migrations/` | Dữ liệu chứng từ, quyền theo công ty, lịch sử và lược đồ. |
-| `register/invoices.py`, `register/processing.py` | Đọc XML, chuẩn hóa, kiểm tra, lưu bản gốc và lập workbook. |
-| `register/reconciliation.py` | Đọc một XLSX theo phạm vi kỳ, xác thực dòng và đối chiếu. |
-| `register/views.py`, `register/forms.py`, `register/templates/` | Điều phối yêu cầu web, xác thực biểu mẫu và hiển thị kết quả. |
-| `register/tests.py`, `samples/` | Kiểm thử tích hợp và hóa đơn XML giả lập. |
+| `register/models/`, `register/migrations/` | Dữ liệu chứng từ, quyền theo công ty, lịch sử và lược đồ. |
+| `register/documents/`, `register/batches/`, `register/reporting/` | Đọc và chuẩn hóa chứng từ, xử lý theo lô, tính toán và lập workbook. |
+| `register/reconciliation/` | Đọc một XLSX theo phạm vi kỳ, xác thực dòng và đối chiếu. |
+| `register/*/views.py`, `register/*/forms.py`, `register/templates/` | Điều phối yêu cầu web, xác thực biểu mẫu và hiển thị kết quả. |
+| `automation/`, `samples/` | Kiểm thử Django và Playwright với hóa đơn giả lập. |
 
 Giao diện hiện dùng HTTP trả HTML hoặc tệp tải xuống. Thiết kế pilot mở rộng các endpoint theo phạm vi lô. Khi đến nhu cầu kết nối hệ thống khác, xác nhận đối tượng dùng API, phiên bản và cơ chế xác thực trước khi thêm API JSON.
 
@@ -72,4 +72,4 @@ Các đường dẫn dưới đây tính từ `DLHDon`. Dùng bảng này để 
 | Bảo mật và đồng thời | Hai công ty, hai phiên tải tệp, sửa cùng phiên bản, phạm vi lô và quyền xác nhận ngoại lệ, nhập XLSX có công thức, tải tệp quá giới hạn. | Phạm vi dữ liệu tách biệt. Phiên bản lỗi thời không ghi đè. Thông tin tài chính và thông tin đăng nhập nằm ngoài log. |
 | Hiệu năng và phục hồi | Một lô điển hình, lô sát giới hạn, hai người thao tác cùng lúc, sao lưu và khôi phục DB kèm tệp gốc. | Ghi lại thời gian và dung lượng để so với ngưỡng pilot đã duyệt. Sau restore đối chiếu số hồ sơ, phiên bản, bản ghi xuất và hash. |
 
-Baseline hiện tại có 10 kiểm thử tích hợp đạt với dữ liệu giả lập. Khi duyệt các bước tiếp theo, hành vi kế toán cần fixture đối chiếu và thử nghiệm của người dùng trước khi đánh dấu đạt.
+Danh mục ca hiện hành nằm trong [ma trận kiểm thử](../automation/COVERAGE.md). Hành vi kế toán mới cần fixture đối chiếu và thử nghiệm của người dùng trước khi nghiệm thu pilot.

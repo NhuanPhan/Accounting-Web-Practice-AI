@@ -1,10 +1,8 @@
 # SmartLedger · Quy tắc làm việc với Codex
 
-*Bản dự thảo để chủ repo review.*
-
 ## Phạm vi
 
-Áp dụng cho `NhuanPhan/Accounting-Web-Practice-AI`. SmartLedger dùng một repo Django, chia mã nguồn theo nghiệp vụ. Xem [yêu cầu MVP](docs/PRD.md) và [kiến trúc hệ thống](docs/ARCHITECTURE.md) trước khi sửa luồng liên quan.
+Áp dụng cho `NhuanPhan/Accounting-Web-Practice-AI`. Repo chứa ứng dụng Django và framework automation riêng trong `automation/`. Xem [yêu cầu MVP](docs/PRD.md), [kiến trúc hệ thống](docs/ARCHITECTURE.md) và [quy tắc automation](automation/RULES.md) khi sửa luồng liên quan.
 
 ## Nhánh Git và phát hành
 
@@ -16,10 +14,12 @@
 ## Mã nguồn và dữ liệu
 
 - Đặt nghiệp vụ vào mô-đun tương ứng. `documents/` và `batches/` xử lý chứng từ và lô. `reporting/` và `excel/` xử lý tính toán và workbook. `reconciliation/` xử lý đối chiếu. `workspace/` và `administration/` xử lý tài khoản và quyền.
+- Bắt đầu từ URL và view của mô-đun. Đặt kiểm tra dữ liệu biểu mẫu trong form, quy tắc dùng lại trong dịch vụ và ràng buộc dữ liệu trong model. Đặt template và JavaScript cạnh nhóm giao diện cùng nghiệp vụ. Dùng `components/` cho phần dùng chung.
 - Tận dụng hàm và mẫu giao diện dùng chung. Theo quy ước của mã hiện tại, dùng `snake_case` cho hàm và biến Python, `PascalCase` cho lớp. Giữ route và dữ liệu cũ tương thích khi có thể. Tạo migration khi đổi schema.
 - Kiểm tra quyền phía máy chủ và lọc theo công ty trước khi đọc, sửa, xóa hoặc tải dữ liệu. Giữ tệp gốc và khả năng truy từ kết quả về chứng từ. Giữ số 0 đầu của mã định danh và dùng `Decimal` khi tính tiền.
 - Cập nhật cả English và Tiếng Việt khi đổi chữ trên giao diện. Tiêu đề cột trong Excel xuất ra dùng tiếng Việt. Cập nhật hướng dẫn hoặc PRD khi thay đổi cách dùng hoặc quy tắc nghiệp vụ.
 - Dùng dữ liệu giả lập cho test và ảnh minh chứng. Giữ token, `.env`, cơ sở dữ liệu, bản sao lưu và chứng từ người dùng ngoài Git. Bản local chạy bằng SQLite và công cụ miễn phí.
+- Khi thay đổi cách dùng, cập nhật hướng dẫn người dùng và mục bàn giao của phase liên quan. Khi thêm hoặc đổi testcase, cập nhật ma trận coverage trong `automation/`.
 
 ## Kiểm tra trước khi bàn giao
 

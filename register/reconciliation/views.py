@@ -1,6 +1,5 @@
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import Q
 from django.db.models.functions import Lower
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext
@@ -9,6 +8,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 
 from ..documents.ingestion import EXPORTABLE_STATUSES
 from ..models import Document, ReconciliationRun
+from ..search import search_contains
 from ..table_sort import sort_table
 from ..reporting.exports import excel_download
 from ..workspace.access import company_for
@@ -67,7 +67,7 @@ def reconcile_register(request):
                               "no_shared_invoices": no_shared_invoices, **structure},
                 )
                 return redirect("reconcile-result", run_id=run.id)
-    return render(request, "register/reconcile.html", {
+    return render(request, "register/reconciliation/compare.html", {
         "company": company, "period_form": period_form, "form": form, "period": period,
         "column_names": RECONCILIATION_COLUMNS, "result": None,
     })
@@ -84,7 +84,7 @@ def reconciliation_history(request):
     if filters.is_valid():
         values = filters.cleaned_data
         if values["q"]:
-            runs = runs.filter(Q(workbook_name__icontains=values["q"]) | Q(actor__username__icontains=values["q"]))
+            runs = runs.filter(search_contains(values["q"], "workbook_name", "actor__username"))
         if values["start"]:
             runs = runs.filter(created_at__date__gte=values["start"])
         if values["end"]:
@@ -102,7 +102,7 @@ def reconciliation_history(request):
         default="-date", aliases={"oldest": "date", "file": "workbook"},
     )
     page = Paginator(runs, 6).get_page(request.GET.get("page"))
-    return render(request, "register/reconcile_history.html", {
+    return render(request, "register/reconciliation/history.html", {
         "company": company, "runs": page, "filters": filters,
         "has_filters": bool(filter_params), "sort": sort,
         "page_numbers": page.paginator.get_elided_page_range(page.number, on_each_side=1, on_ends=1),
@@ -136,7 +136,7 @@ def reconciliation_result(request, run_id):
     active_source_ids = {
         str(source_id) for source_id in Document.objects.filter(company=company, pk__in=source_ids).values_list("pk", flat=True)
     }
-    return render(request, "register/reconcile_result.html", {
+    return render(request, "register/reconciliation/result.html", {
         "company": company, "run": run, "result": result, "active_source_ids": active_source_ids,
     })
 

@@ -71,7 +71,7 @@ def delete_record(request, record_id, kind):
             record.save(update_fields=["deleted_at", "deleted_by"])
             messages.success(request, success)
             return redirect(return_url)
-    return render(request, "register/delete_import.html", {
+    return render(request, "register/documents/delete_import.html", {
         "company": company, "title": title, "kind": kind, "record": record,
         "candidates": candidates, "form": form, "return_url": return_url,
         "related_batches": affected_batches,

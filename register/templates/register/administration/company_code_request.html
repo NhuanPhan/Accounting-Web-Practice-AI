@@ -1,5 +1,6 @@
 {% extends 'register/base.html' %}
-{% load i18n %}
+{% load i18n static %}
+{% block scripts %}{% if code %}<script src="{% static 'register/components/copy-code.js' %}" defer></script>{% endif %}{% endblock %}
 {% block title %}{{ application.company_name }}{% endblock %}
 {% block content %}
 <a class="back" href="{% url 'platform-company-codes' %}">← {% translate "Company code requests" %}</a>
@@ -22,7 +23,7 @@
   <div class="notice" role="status">
     <strong>{% translate "Company creation code generated" %}</strong>
     <p>{% translate "Copy this code before leaving the page and share it with the requester." %}</p>
-    <code>{{ code }}</code>
+    {% include 'register/components/copy_code.html' with code=code only %}
   </div>
   {% endif %}
   {% if can_issue_code and not code and not code_record.used_at %}

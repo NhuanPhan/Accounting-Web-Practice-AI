@@ -5,7 +5,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db import IntegrityError
-from django.db.models import Count, Q
+from django.db.models import Count
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -16,6 +16,7 @@ from django.views.decorators.http import require_GET, require_POST, require_http
 from ..models import Document, UploadBatch
 from ..reporting.costing import document_cost
 from ..reporting.forms import PurchaseCostForm
+from ..search import search_contains
 from ..workspace.access import company_for
 from .batch_links import related_batches
 from .forms import HeaderForm, LineFormSet
@@ -36,8 +37,7 @@ def dashboard(request, documents_only=False):
     status = request.GET.get("status", "")
     date_from, date_to = request.GET.get("from", ""), request.GET.get("to", "")
     if query:
-        documents = documents.filter(Q(seller_name__icontains=query) | Q(seller_tax_code__icontains=query) |
-                                     Q(invoice_number__icontains=query) | Q(filename__icontains=query))
+        documents = documents.filter(search_contains(query, "seller_name", "seller_tax_code", "invoice_number", "filename"))
     if status in Document.Status.values:
         documents = documents.filter(status=status)
     try:
@@ -47,7 +47,7 @@ def dashboard(request, documents_only=False):
             documents = documents.filter(invoice_date__lte=date.fromisoformat(date_to))
     except ValueError:
         messages.error(request, gettext("Enter filter dates in YYYY-MM-DD format."))
-    return render(request, "register/dashboard.html", {
+    return render(request, "register/documents/dashboard.html", {
         "company": company, "page": Paginator(documents, DOCUMENT_PAGE_SIZE).get_page(request.GET.get("page")),
         "query": query, "status": status, "statuses": Document.Status.choices,
         "approved_count": counts.get(Document.Status.APPROVED, 0),
@@ -160,7 +160,7 @@ def review_document(request, document_id, batch_id=None):
                         return redirect(view, **params)
     source = document.extracted
     warnings = (batch_validation(current) if batch else invoice_warnings(current)) if current else []
-    return render(request, "register/review.html", {
+    return render(request, "register/documents/review.html", {
         "company": company, "document": document, "batch": batch, "current": current, "header_form": header_form,
         "related_batches": linked_batches, "document_exportable": document.status in EXPORTABLE_STATUSES,
         "line_forms": line_forms, "warnings": warnings,
