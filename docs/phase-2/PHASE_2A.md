@@ -2,6 +2,12 @@
 
 Bản review Phase 2A dùng dữ liệu mẫu. Công ty xem số liệu nguồn, xác nhận phiên bản sử dụng và truy lại cả khi đã sửa hóa đơn ở lần sau. [Roadmap Phase 2](../DEVELOPMENT_ROADMAP.md).
 
+## Tải XML từ Cổng Hóa đơn điện tử
+
+1. Trong **Tổng quan** hoặc **Tài liệu**, vào phần **Tải hóa đơn lên** và bấm **Cổng Hóa đơn điện tử của Cục Thuế**. Cổng chính thức mở trong tab mới. [Cổng Hóa đơn điện tử](https://hoadondientu.gdt.gov.vn/)
+2. Đăng nhập trên cổng, tra cứu hóa đơn mua vào và tải tệp XML gốc.
+3. Quay lại tab SmartLedger, chọn các tệp XML vừa tải và bấm **Xử lý tệp**.
+
 ## Thử luồng mua vào
 
 1. Vào **Tổng quan → Tải hóa đơn lên**. Tệp mẫu có tiền trước thuế **100.000 VND**, VAT **10.000 VND** và tổng **110.000 VND**. Sau khi xử lý, bấm tên tệp trong kết quả lô. Phần nguồn hiển thị công ty, người nhập và thời điểm nhập. Tải lại cùng XML ở lô khác để kiểm tra chứng từ trong danh sách vẫn chỉ có một bản. [XML mẫu](../../samples/example-invoice.xml)

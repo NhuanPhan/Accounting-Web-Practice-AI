@@ -391,6 +391,23 @@ p, small { color: var(--dim); }
 .panel-heading, .upload-footer { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
 .utility-link { display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; text-decoration: none; font-size: .82rem; font-weight: 650; }
 .utility-link:hover { text-decoration: underline; }
+.invoice-portal-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-top: .85rem;
+  padding: .65rem .85rem;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-muted);
+  text-decoration: none;
+}
+.invoice-portal-link:hover { background: var(--surface-hover); }
+.invoice-portal-link:hover strong { text-decoration: underline; }
+.invoice-portal-link strong { display: block; font-size: .88rem; }
+.invoice-portal-link small { display: block; margin-top: .15rem; }
+.invoice-portal-arrow { flex-shrink: 0; font-size: 1.1rem; }
 .recent-panel { position: relative; align-self: start; }
 .recent-uploads summary {
   display: flex;

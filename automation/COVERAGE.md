@@ -31,14 +31,14 @@ Chạy từng module bằng `python manage.py test automation.django.<module> --
 
 ## Playwright
 
-**54 ca** trong **10 suite** thuộc **6 module**. Mã đi cùng tên ca trong log và là tiền tố của ảnh evidence.
+**55 ca** trong **10 suite** thuộc **6 module**. Mã đi cùng tên ca trong log và là tiền tố của ảnh evidence.
 
 | Suite | Mã và nội dung kiểm thử |
 |---|---|
 | [Approval](browser/suites/documents/approval.test.cjs) | `APV-01` Nhập trùng, truy nguồn, xác nhận, xuất và đối chiếu bản đã lưu. `APV-02` Thiết lập duyệt hai bước, lọc hàng chờ và duyệt bằng tài khoản khác. |
 | [Authentication](browser/suites/workspace/authentication.test.cjs) | `AUTH-01` Tạo chủ công ty và đăng nhập. |
 | [Settings](browser/suites/workspace/settings.test.cjs) | `SET-01` Hồ sơ, vai trò và trang bảo mật. `SET-02` Email sai. `SET-03` Mật khẩu hiện tại sai. `SET-04` Xác nhận mật khẩu khác nhau. `SET-05` Đổi mật khẩu. |
-| [Invoices](browser/suites/documents/invoices.test.cjs) | `INV-01` XML/PDF/XLSX và tệp gốc. `INV-02` Chọn và tải 20 XML, ghi thời gian xử lý. `INV-03` Phân trang và lọc theo ngày. `INV-04` Xuất phần hợp lệ khi có tệp lỗi. `INV-05` Rà soát hóa đơn xung đột. `INV-06` Tìm nhà cung cấp không dấu. `INV-07` Hủy hoặc xác nhận xóa. |
+| [Invoices](browser/suites/documents/invoices.test.cjs) | `INV-01` XML/PDF/XLSX và tệp gốc. `INV-02` Chọn và tải 20 XML, ghi thời gian xử lý. `INV-03` Phân trang và lọc theo ngày. `INV-04` Xuất phần hợp lệ khi có tệp lỗi. `INV-05` Rà soát hóa đơn xung đột. `INV-06` Tìm nhà cung cấp không dấu. `INV-07` Hủy hoặc xác nhận xóa. `INV-08` Mở Cổng Hóa đơn điện tử trong tab riêng và quay lại tải XML. |
 | [Reporting](browser/suites/reporting/reporting.test.cjs) | `RPT-01` Chi phí hóa đơn và lô. `RPT-02` Các tab tính toán. `RPT-03` Tùy chỉnh phép tổng hợp và kết quả. `RPT-04` Tải đúng Excel đã lưu. `RPT-05` Phân trang và sắp xếp lịch sử. `RPT-06` Xóa tìm kiếm và đặt lại bộ lọc. `RPT-07` Xóa lô giữ workbook đã lưu. `RPT-08` Xóa bản xuất. |
 | [Reconciliation](browser/suites/reconciliation/reconciliation.test.cjs) | `REC-01` Hai sổ không khớp. `REC-02` Mở chi tiết các giá trị đã khớp. `REC-03` Sai lệch trường và cột Excel bổ sung. `REC-04` Mở lại và lọc kết quả đã lưu. |
 | [Workspace access](browser/suites/workspace/workspace-access.test.cjs) | `WRK-01` Quyền Viewer và đổi vai trò. `WRK-02` Cách ly hồ sơ giữa công ty. `WRK-03` Sao chép mã mời và tự điền công ty. `WRK-04` Xác thực trước khi gửi yêu cầu. `WRK-05` Tin đã đọc và số yêu cầu chờ. `WRK-06` Duyệt có giới hạn thành viên. `WRK-07` Company Admin khóa thành viên và xem audit. `WRK-08` Đổi tên và thay đổi giới hạn. |

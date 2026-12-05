@@ -2480,3 +2480,12 @@ msgstr "Phiên bản"
 
 msgid "View saved values"
 msgstr "Xem số liệu đã lưu"
+
+msgid "Tax Authority Electronic Invoice Portal"
+msgstr "Cổng Hóa đơn điện tử của Cục Thuế"
+
+msgid "Sign in on the portal to download invoice XML files."
+msgstr "Đăng nhập trên cổng để tải tệp XML hóa đơn."
+
+msgid "Opens in a new tab."
+msgstr "Mở trong tab mới."

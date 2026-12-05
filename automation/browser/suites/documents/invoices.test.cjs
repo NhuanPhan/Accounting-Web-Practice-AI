@@ -167,3 +167,43 @@ browserTest("INV-07", "Document deletion and cancel", async (t) => {
   await page.getByText("This document was deleted from the workspace.", { exact: true }).waitFor();
   await captureEvidence(page, "delete-document-batch-exclusion");
 });
+
+
+browserTest("INV-08", "Open the tax portal in a new tab", async (t) => {
+  const page = await openPage(t);
+  await register(page, "tax-portal");
+  const portalUrl = "https://hoadondientu.gdt.gov.vn/";
+  const portalLink = page.getByRole("link", { name: /^Tax Authority Electronic Invoice Portal/ });
+  await portalLink.waitFor();
+  assert.equal(await portalLink.getAttribute("href"), portalUrl);
+  assert.match(await portalLink.getAttribute("rel"), /\bnoreferrer\b/);
+  await captureEvidence(page, "tax-portal-shortcut");
+
+  const context = page.context();
+  await context.route(portalUrl, (route) => route.fulfill({
+    contentType: "text/html",
+    body: "<h1>Tax portal test page</h1>",
+  }));
+  const overviewUrl = page.url();
+  const [portalTab] = await Promise.all([
+    context.waitForEvent("page", { timeout: 7000 }),
+    portalLink.click(),
+  ]);
+  await portalTab.getByRole("heading", { name: "Tax portal test page", exact: true }).waitFor();
+  assert.equal(portalTab.url(), portalUrl);
+  assert.equal(await portalTab.evaluate(() => window.opener === null), true);
+  assert.equal(page.url(), overviewUrl);
+  await portalTab.close();
+
+  await upload(page, [sampleXml]);
+  await page.getByText("Included in Excel", { exact: true }).waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("link", { name: "Documents", exact: true }).click();
+  await portalLink.waitFor();
+  assert.equal(await portalLink.getAttribute("href"), portalUrl);
+  assert.equal(await portalLink.evaluate((link) => {
+    const bounds = link.getBoundingClientRect();
+    return bounds.left >= 0 && bounds.right <= window.innerWidth && link.scrollWidth <= link.clientWidth;
+  }), true);
+  await captureEvidence(page, "tax-portal-shortcut-mobile");
+});

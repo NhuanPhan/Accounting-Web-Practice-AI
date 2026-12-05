@@ -23,6 +23,14 @@
 {% if request.user.membership.can_process %}<section class="card upload" aria-labelledby="upload-title">
   <div class="panel-heading"><h2 id="upload-title">{% translate "Upload invoices" %}</h2>
     <a href="{% url 'invoice-template' %}" class="utility-link">{% translate "Excel template" %} <span aria-hidden="true">↓</span></a></div>
+  <a class="invoice-portal-link" href="https://hoadondientu.gdt.gov.vn/" target="_blank" rel="noopener noreferrer">
+    <span>
+      <strong>{% translate "Tax Authority Electronic Invoice Portal" %}</strong>
+      <small>{% translate "Sign in on the portal to download invoice XML files." %}</small>
+    </span>
+    <span class="invoice-portal-arrow" aria-hidden="true">↗</span>
+    <span class="sr-only">{% translate "Opens in a new tab." %}</span>
+  </a>
   <form action="{% url 'import-batch' %}" method="post" enctype="multipart/form-data" class="upload-form"
     data-file-selected='{% translate "file selected" %}' data-files-selected='{% translate "files selected" %}'
     data-uploading='{% translate "Uploading your files…" %}' data-upload-prefix='{% translate "Uploading" %}'
