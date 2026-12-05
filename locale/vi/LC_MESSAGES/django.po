@@ -2484,8 +2484,23 @@ msgstr "Xem số liệu đã lưu"
 msgid "Tax Authority Electronic Invoice Portal"
 msgstr "Cổng Hóa đơn điện tử của Cục Thuế"
 
-msgid "Sign in on the portal to download invoice XML files."
-msgstr "Đăng nhập trên cổng để tải tệp XML hóa đơn."
-
 msgid "Opens in a new tab."
 msgstr "Mở trong tab mới."
+
+msgid "Invoice and tax portals"
+msgstr "Cổng hóa đơn và thuế"
+
+msgid "Look up purchase invoices and download XML files."
+msgstr "Tra cứu hóa đơn mua vào và tải XML."
+
+msgid "VNPT Invoice"
+msgstr "Hóa đơn điện tử VNPT"
+
+msgid "Access VNPT’s invoice issuance service."
+msgstr "Phát hành và quản lý hóa đơn VNPT."
+
+msgid "Tax Public Services Portal"
+msgstr "Cổng Dịch vụ công Thuế"
+
+msgid "Submit and track tax procedure applications."
+msgstr "Nộp và theo dõi hồ sơ thủ tục thuế."

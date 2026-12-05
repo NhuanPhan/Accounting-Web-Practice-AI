@@ -2,11 +2,18 @@
 
 Bản review Phase 2A dùng dữ liệu mẫu. Công ty xem số liệu nguồn, xác nhận phiên bản sử dụng và truy lại cả khi đã sửa hóa đơn ở lần sau. [Roadmap Phase 2](../DEVELOPMENT_ROADMAP.md).
 
+## Mở cổng hóa đơn và thuế
+
+Trong **Tổng quan** hoặc **Tài liệu**, mục **Cổng hóa đơn và thuế** nằm ngay trên **Tải hóa đơn lên**. Mỗi thẻ mở trang tương ứng trong tab mới.
+
+- **Phát hành hóa đơn VNPT.** Mở trang VNPT Invoice để tra cứu thông tin dịch vụ và phát hành hóa đơn tại VNPT. Dùng đường dẫn đăng nhập do VNPT cấp riêng cho doanh nghiệp. [VNPT Invoice](https://vnpt-invoice.com.vn/) · [Hướng dẫn đăng nhập của VNPT](https://vnpt-invoice.com.vn/cau-hoi-thuong-gap/co-nhung-buoc-nao-de-su-dung-nhanh-chong-dich-vu-cua-hoa-don-dien-tu-vnpt-invoice-7)
+- **Cổng Dịch vụ công Thuế.** Nộp và theo dõi hồ sơ thủ tục hành chính thuế. [Cổng Dịch vụ công Thuế](https://dichvucong.gdt.gov.vn/)
+- **Cổng Hóa đơn điện tử của Cục Thuế.** Tra cứu hóa đơn mua vào và tải tệp XML gốc. [Cổng Hóa đơn điện tử](https://hoadondientu.gdt.gov.vn/)
+
 ## Tải XML từ Cổng Hóa đơn điện tử
 
-1. Trong **Tổng quan** hoặc **Tài liệu**, vào phần **Tải hóa đơn lên** và bấm **Cổng Hóa đơn điện tử của Cục Thuế**. Cổng chính thức mở trong tab mới. [Cổng Hóa đơn điện tử](https://hoadondientu.gdt.gov.vn/)
-2. Đăng nhập trên cổng, tra cứu hóa đơn mua vào và tải tệp XML gốc.
-3. Quay lại tab SmartLedger, chọn các tệp XML vừa tải và bấm **Xử lý tệp**.
+1. Chọn thẻ **Cổng Hóa đơn điện tử của Cục Thuế**. Đăng nhập trên cổng, tra cứu hóa đơn mua vào và tải tệp XML gốc.
+2. Quay lại tab SmartLedger, chọn các tệp XML vừa tải trong **Tải hóa đơn lên** và bấm **Xử lý tệp**.
 
 ## Thử luồng mua vào
 

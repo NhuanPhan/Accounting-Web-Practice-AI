@@ -1,0 +1,6 @@
+{% load i18n %}
+<a class="invoice-portal-link" href="{{ url }}" target="_blank" rel="noopener noreferrer">
+  <span><strong>{{ title }}</strong><small>{{ note }}</small></span>
+  <span class="invoice-portal-arrow" aria-hidden="true">↗</span>
+  <span class="sr-only">{% translate "Opens in a new tab." %}</span>
+</a>

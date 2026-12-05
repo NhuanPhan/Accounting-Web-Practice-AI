@@ -391,23 +391,36 @@ p, small { color: var(--dim); }
 .panel-heading, .upload-footer { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
 .utility-link { display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; text-decoration: none; font-size: .82rem; font-weight: 650; }
 .utility-link:hover { text-decoration: underline; }
+.invoice-portals { padding: 1.1rem 1.3rem; }
+.invoice-portals-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; margin-top: .7rem; }
 .invoice-portal-link {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: .75rem;
-  margin-top: .85rem;
-  padding: .65rem .85rem;
+  gap: .5rem;
+  padding: .8rem .85rem;
   border: 1px solid var(--line);
   border-radius: 9px;
   background: var(--surface-muted);
   text-decoration: none;
 }
-.invoice-portal-link:hover { background: var(--surface-hover); }
+.invoice-portal-link:hover { background: var(--surface-hover); border-color: var(--accent-border-hover); }
 .invoice-portal-link:hover strong { text-decoration: underline; }
-.invoice-portal-link strong { display: block; font-size: .88rem; }
-.invoice-portal-link small { display: block; margin-top: .15rem; }
-.invoice-portal-arrow { flex-shrink: 0; font-size: 1.1rem; }
+.invoice-portal-link strong { display: block; font-size: .92rem; }
+.invoice-portal-link small { display: block; margin-top: .22rem; }
+.invoice-portal-arrow {
+  display: grid;
+  place-items: center;
+  flex: 0 0 1.7rem;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  background: var(--accent-fill);
+  color: var(--accent-ink);
+  font-size: 1rem;
+}
+@media (max-width: 760px) {
+  .invoice-portals-grid { grid-template-columns: minmax(0, 1fr); }
+}
 .recent-panel { position: relative; align-self: start; }
 .recent-uploads summary {
   display: flex;
@@ -1070,7 +1083,7 @@ h3.report-context { margin-top: 1rem; font-size: .95rem; }
   .report-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .report-nav a:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .metric span::before { margin-right: .27rem; width: 6px; height: 6px; }
-  .upload, .review-card { padding-inline: 1rem; }
+  .upload, .review-card, .invoice-portals { padding-inline: 1rem; }
   .recent-uploads summary { padding-inline-start: 1rem; }
   .recent-history { inset-inline-end: 1rem; }
   .batch-list:has(> li:nth-child(4)) { grid-template-columns: minmax(0, 1fr); }

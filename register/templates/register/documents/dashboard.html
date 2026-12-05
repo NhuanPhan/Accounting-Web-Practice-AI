@@ -20,17 +20,19 @@
 </div>{% endif %}
 
 <div class="workflow-grid">
-{% if request.user.membership.can_process %}<section class="card upload" aria-labelledby="upload-title">
+{% if request.user.membership.can_process %}
+<section class="card invoice-portals" aria-labelledby="invoice-portals-title">
+  <h2 id="invoice-portals-title">{% translate "Invoice and tax portals" %}</h2>
+  <div class="invoice-portals-grid">
+    {% include "register/documents/portal_link.html" with url="https://hoadondientu.gdt.gov.vn/" title=_("Tax Authority Electronic Invoice Portal") note=_("Look up purchase invoices and download XML files.") only %}
+    {% include "register/documents/portal_link.html" with url="https://vnpt-invoice.com.vn/" title=_("VNPT Invoice") note=_("Access VNPT’s invoice issuance service.") only %}
+    {% include "register/documents/portal_link.html" with url="https://dichvucong.gdt.gov.vn/" title=_("Tax Public Services Portal") note=_("Submit and track tax procedure applications.") only %}
+  </div>
+</section>
+
+<section class="card upload" aria-labelledby="upload-title">
   <div class="panel-heading"><h2 id="upload-title">{% translate "Upload invoices" %}</h2>
     <a href="{% url 'invoice-template' %}" class="utility-link">{% translate "Excel template" %} <span aria-hidden="true">↓</span></a></div>
-  <a class="invoice-portal-link" href="https://hoadondientu.gdt.gov.vn/" target="_blank" rel="noopener noreferrer">
-    <span>
-      <strong>{% translate "Tax Authority Electronic Invoice Portal" %}</strong>
-      <small>{% translate "Sign in on the portal to download invoice XML files." %}</small>
-    </span>
-    <span class="invoice-portal-arrow" aria-hidden="true">↗</span>
-    <span class="sr-only">{% translate "Opens in a new tab." %}</span>
-  </a>
   <form action="{% url 'import-batch' %}" method="post" enctype="multipart/form-data" class="upload-form"
     data-file-selected='{% translate "file selected" %}' data-files-selected='{% translate "files selected" %}'
     data-uploading='{% translate "Uploading your files…" %}' data-upload-prefix='{% translate "Uploading" %}'
