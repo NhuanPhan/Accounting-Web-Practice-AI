@@ -126,9 +126,11 @@ browserTest("UI-04", "Desktop recent uploads layout", async (t) => {
   const uploadPanel = page.getByRole("region", { name: "Upload invoices", exact: true });
   const recent = page.getByRole("region", { name: "Recent uploads", exact: true });
   const documents = page.getByRole("region", { name: "Documents", exact: true });
+  const documentsTop = () => documents.evaluate((section) => section.getBoundingClientRect().top + window.scrollY);
   const uploadBounds = await uploadPanel.boundingBox();
   const recentBounds = await recent.boundingBox();
   const collapsedDocuments = await documents.boundingBox();
+  const collapsedTop = await documentsTop();
   assert.equal(recentBounds.x, uploadBounds.x);
   assert.equal(recentBounds.width, uploadBounds.width);
   assert.ok(recentBounds.y >= uploadBounds.y + uploadBounds.height);
@@ -141,10 +143,11 @@ browserTest("UI-04", "Desktop recent uploads layout", async (t) => {
   assert.equal(await recentLinks.count(), 4);
   const positions = await recentLinks.evaluateAll((links) => links.map((link) => link.getBoundingClientRect().top));
   assert.ok(positions.every((top) => top === positions[0]));
-  assert.ok((await documents.boundingBox()).y > collapsedDocuments.y);
+  assert.ok((await documentsTop()) > collapsedTop);
   await captureEvidence(page, "expanded");
   await recent.locator("summary").click();
-  assert.equal((await documents.boundingBox()).y, collapsedDocuments.y);
+  await recentLinks.first().waitFor({ state: "hidden" });
+  assert.equal(await documentsTop(), collapsedTop);
 });
 
 
