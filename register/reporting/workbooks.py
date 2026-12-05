@@ -8,13 +8,14 @@ from ..excel.labels import INVOICE_COLUMNS_VI, LINE_COLUMNS_VI
 from ..excel.writer import append_excel_row, finish_sheet
 from .calculations import batch_accounting, batch_totals
 from .costing import batch_costing
+from .exports import CONFIRMED_EXPORT
 
-TEMPLATE_VERSION = "purchase-register-v2"
-BATCH_TEMPLATE_VERSION = "invoice-batch-v4"
+TEMPLATE_VERSION = "purchase-register-v3"
+BATCH_TEMPLATE_VERSION = "invoice-batch-v5"
 BATCH_RULES_VERSION = "purchase-allocation-v3"
 
 
-def workbook_for(documents, batch_rows=None, options=None, input_template=False):
+def workbook_for(documents, batch_rows=None, options=None, input_template=False, export_info=None):
     workbook = Workbook()
     headers = workbook.active
     headers.title = "Invoices"
@@ -72,10 +73,37 @@ def workbook_for(documents, batch_rows=None, options=None, input_template=False)
             append_accounting_report(workbook, batch_accounting(documents))
             append_purchase_costs(workbook, batch_costing(documents))
         finish_sheet(files, [42, 22, 24, 100, 39])
+    if export_info:
+        append_export_info(workbook, *export_info)
     output = BytesIO()
     workbook.save(output)
     output.seek(0)
     return output
+
+
+def append_export_info(workbook, metadata, invoices):
+    confirmed = metadata["purpose"] == CONFIRMED_EXPORT
+    sheet = workbook.create_sheet("Thông tin xuất")
+    sheet.append(["Loại tệp", "Excel đã xác nhận nội bộ" if confirmed else "Excel đối soát"])
+    details = [
+        ("Công ty", metadata["company_name"]),
+        ("Người xuất", metadata["actor_name"]),
+        ("Từ ngày hóa đơn", metadata["invoice_date_from"]),
+        ("Đến ngày hóa đơn", metadata["invoice_date_to"]),
+        ("Phạm vi sử dụng", "Kiểm tra trước khi ghi sổ, kê khai hoặc lập báo cáo tài chính." if confirmed
+         else "Dùng để đối chiếu. Có thể gồm hóa đơn chưa được xác nhận nội bộ."),
+    ]
+    for name, value in details:
+        append_excel_row(sheet, [("label", name), ("value", value)])
+    sheet.append([])
+    sheet.append(["Mã hồ sơ nguồn", "Phiên bản", "Mã quyết định duyệt", "Tên tệp gốc"])
+    for invoice in invoices:
+        append_excel_row(sheet, [("id", invoice["id"]), ("revision", str(invoice["revision"])),
+                                 ("decision", str(invoice["decision_id"]) if invoice["decision_id"] else ""),
+                                 ("filename", invoice["filename"])])
+    finish_sheet(sheet, [40, 73, 24, 48])
+    sheet.auto_filter.ref = f"A8:D{sheet.max_row}"
+    workbook.active = sheet
 
 
 def append_calculation_sheet(workbook, name, columns, rows):

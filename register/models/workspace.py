@@ -13,12 +13,17 @@ def company_registration_key(name):
 
 
 class Company(models.Model):
+    class ApprovalMode(models.TextChoices):
+        SOLO = "solo", _("Self-confirmation")
+        TWO_STEP = "two_step", _("Two-step approval")
+
     name = models.CharField(max_length=150, unique=True)
     registration_key = models.CharField(max_length=64, null=True, unique=True, editable=False)
     group_by_supplier = models.BooleanField(default=False)
     include_source_tax = models.BooleanField(default=False)
     archived_at = models.DateTimeField(null=True, blank=True)
     max_members = models.PositiveIntegerField(default=2, validators=[MinValueValidator(1)])
+    approval_mode = models.CharField(max_length=12, choices=ApprovalMode.choices, default=ApprovalMode.SOLO)
 
     class Meta:
         constraints = [models.CheckConstraint(condition=models.Q(max_members__gte=1), name="company_member_limit_positive")]

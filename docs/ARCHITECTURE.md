@@ -24,6 +24,8 @@ Tên route, nhãn Django `register`, điểm import `register.models` và các m
 
 ## Kiến trúc đề xuất
 
+Sơ đồ và các bước dưới đây mô tả luồng Phase 1.
+
 ```mermaid
 flowchart LR
     U["Người dùng"] --> W["Trình duyệt"]
@@ -43,6 +45,11 @@ flowchart LR
 2. Khi nhận XML, hệ thống kiểm tra kích thước, tính SHA-256 theo công ty và giữ bản gốc riêng. Bộ đọc nhận diện cấu trúc, chuẩn hóa phần đầu và dòng hàng, rồi kiểm tra điều kiện xuất. Lỗi và cảnh báo gắn với từng tệp.
 3. Dữ liệu đạt kiểm tra đi thẳng vào khâu tổng hợp. Với ngoại lệ, người dùng xem nguồn, sửa hoặc xác nhận theo quy tắc đã thống nhất. Hệ thống ghi phiên bản và chạy lại kiểm tra.
 4. Hệ thống xác định các bản ghi đủ điều kiện trong lô, tính theo bộ quy tắc đã chốt và tạo workbook tải xuống. Mỗi lần xuất lưu dữ liệu đầu vào và phiên bản quy tắc để truy lại. Đối chiếu với XLSX độc lập là một thao tác riêng khi cần.
+
+### Duyệt và xuất Excel ở Phase 2A
+
+- `register/documents/invoice.py` kiểm dữ liệu nguồn. `register/documents/approval.py` quyết định theo công ty, người dùng, phiên bản và chế độ duyệt. `Document.status` theo dõi xử lý tệp, `Document.approval_state` theo dõi quyết định nội bộ. `Review` giữ hành động, phiên bản, người thực hiện, chế độ và số liệu tại thời điểm quyết định.
+- `register/reporting/exports.py` chọn các phiên bản đủ điều kiện cho bản đã xác nhận và lưu tập phiên bản cùng bản chụp dữ liệu đối chiếu. Bản xuất từ lô có nhãn đối soát. `register/reconciliation/views.py` dùng bản chụp của lần xuất đã chọn và tra lịch sử quyết định theo phạm vi công ty.
 
 ## Đánh giá công nghệ
 
@@ -70,4 +77,4 @@ Theo dõi mã tác vụ, thời lượng, số tệp thành công và lỗi từ
 
 Mặc định vận hành là local. Nhánh cloud chỉ được chọn nếu người thử thứ hai cần truy cập từ xa và nhóm có dữ liệu phù hợp để demo. Ước tính chi phí vận hành cho môi trường trả phí sẽ dựa trên lượng XML/PDF, dung lượng giữ bản gốc và yêu cầu sao lưu sau pilot.
 
-Tích hợp trực tiếp nhà cung cấp hóa đơn hoặc hệ thống cơ quan thuế là quyết định riêng sau pilot. Đánh giá tài liệu và API chính thức, quyền truy cập, xác thực, điều khoản và phí, quy định áp dụng và yêu cầu bảo vệ dữ liệu trước khi đề xuất tích hợp.
+Phase 2A dự kiến kết nối chỉ đọc một nguồn hóa đơn mua vào được cấp quyền cho một công ty pilot. Xác minh phương thức tích hợp, quyền, môi trường thử, điều khoản và phí trước khi bật đồng bộ. Dùng XML mẫu để thử luồng nội bộ trong lúc chờ quyền. Xem [mốc triển khai Phase 2](DEVELOPMENT_ROADMAP.md#mốc-thực-hiện) để tra điều kiện nghiệm thu đồng bộ và pilot.

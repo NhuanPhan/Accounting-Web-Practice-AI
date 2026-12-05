@@ -1,13 +1,14 @@
-# SmartLedger Phase 1 · Ma trận kiểm thử
+# SmartLedger · Ma trận kiểm thử
 
 [Cách chạy và tải evidence](README.md) · [Quy tắc thêm ca](RULES.md)
 
 ## Django
 
-Chạy từng module bằng `python manage.py test automation.django.<module> --settings=automation.settings`. Bộ hiện tại có **95 ca** trong **18 suite** thuộc **6 module**.
+Chạy từng module bằng `python manage.py test automation.django.<module> --settings=automation.settings`. Bộ hiện tại có **112 ca** trong **20 suite** thuộc **6 module**.
 
 | Suite | Số ca | Luồng và hồi quy được kiểm tra |
 |---|---:|---|
+| [approval](django/documents/test_approval.py) | 9 | Tự xác nhận, hai bước, tách người lập và người duyệt, chính sách đang chờ, yêu cầu cũ, sửa phiên bản đã khóa, dữ liệu bắt buộc, quyền thiết lập và nhập lại bản đã loại. |
 | [batches](django/batches/test_batches.py) | 5 | Nhập hỗn hợp, trạng thái từng tệp, hành vi lô trùng và xuất lô. |
 | [cleanup](django/documents/test_cleanup.py) | 3 | Xóa và nhập lại, ảnh hưởng đến lô dùng chung, quyền và xác nhận hết hạn. |
 | [company_activity](django/workspace/test_company_activity.py) | 2 | Hoạt động do thao tác thành viên tạo ra và phạm vi công ty. |
@@ -17,7 +18,8 @@ Chạy từng module bằng `python manage.py test automation.django.<module> --
 | [company_roles](django/workspace/test_company_roles.py) | 2 | Phạm vi cấp Company Admin và quyền quản lý thành viên. |
 | [documents](django/documents/test_documents.py) | 7 | Kiểm tra và sửa hóa đơn, phiên bản cũ, trùng khóa và quyền thao tác. |
 | [history](django/reporting/test_history.py) | 5 | Lọc, phân trang, sắp xếp, tải lại workbook và tìm kiếm không dấu. |
-| [ingestion](django/documents/test_ingestion.py) | 8 | XML/PDF/XLSX, giới hạn tệp, sai định dạng và ô công thức. |
+| [ingestion](django/documents/test_ingestion.py) | 12 | XML/PDF/XLSX, giới hạn tệp, sai định dạng, ô công thức, chênh tiền/VAT nguồn, giá trị VAT trống và độ chính xác Decimal. |
+| [export versions](django/reporting/test_export_versions.py) | 4 | Nhãn Excel đối soát, quyết định duyệt đúng phiên bản, số liệu lần xuất sau khi sửa nguồn và cách ly GET/POST theo công ty. |
 | [join_requests](django/workspace/test_join_requests.py) | 11 | Nhận biết công ty, xác nhận gia nhập, tên đăng nhập trùng, xác thực mã mời, CSRF và điều kiện duyệt. |
 | [notifications](django/administration/test_notifications.py) | 4 | Phạm vi tin, trạng thái đã đọc theo tài khoản và số yêu cầu chờ. |
 | [reconciliation](django/reconciliation/test_reconciliation.py) | 13 | Ngày, tiền tệ, tổng tiền, thiếu hoặc trùng, dữ liệu Excel lỗi, cột bổ sung và lịch sử. |
@@ -29,10 +31,11 @@ Chạy từng module bằng `python manage.py test automation.django.<module> --
 
 ## Playwright
 
-**52 ca** trong **9 suite** thuộc **6 module**. Mã đi cùng tên ca trong log và là tiền tố của ảnh evidence.
+**54 ca** trong **10 suite** thuộc **6 module**. Mã đi cùng tên ca trong log và là tiền tố của ảnh evidence.
 
 | Suite | Mã và nội dung kiểm thử |
 |---|---|
+| [Approval](browser/suites/documents/approval.test.cjs) | `APV-01` Nhập trùng, truy nguồn, xác nhận, xuất và đối chiếu bản đã lưu. `APV-02` Thiết lập duyệt hai bước, lọc hàng chờ và duyệt bằng tài khoản khác. |
 | [Authentication](browser/suites/workspace/authentication.test.cjs) | `AUTH-01` Tạo chủ công ty và đăng nhập. |
 | [Settings](browser/suites/workspace/settings.test.cjs) | `SET-01` Hồ sơ, vai trò và trang bảo mật. `SET-02` Email sai. `SET-03` Mật khẩu hiện tại sai. `SET-04` Xác nhận mật khẩu khác nhau. `SET-05` Đổi mật khẩu. |
 | [Invoices](browser/suites/documents/invoices.test.cjs) | `INV-01` XML/PDF/XLSX và tệp gốc. `INV-02` Chọn và tải 20 XML, ghi thời gian xử lý. `INV-03` Phân trang và lọc theo ngày. `INV-04` Xuất phần hợp lệ khi có tệp lỗi. `INV-05` Rà soát hóa đơn xung đột. `INV-06` Tìm nhà cung cấp không dấu. `INV-07` Hủy hoặc xác nhận xóa. |
@@ -45,4 +48,4 @@ Chạy từng module bằng `python manage.py test automation.django.<module> --
 
 ## Ngoài bộ chạy này
 
-OCR, bố cục nhà cung cấp mới, trích xuất trên dịch vụ thuế, dữ liệu doanh nghiệp thực tế, smoke test trên staging với PostgreSQL và khôi phục dữ liệu cần ca nghiệm thu riêng. Ca tải 20 XML ghi thời gian đo trên máy chạy và kiểm tra đủ kết quả. Ngưỡng đáp ứng pilot được xác nhận riêng.
+Đồng bộ theo lịch từ nguồn hóa đơn được cấp quyền, OCR, bố cục nhà cung cấp mới, dữ liệu doanh nghiệp thực tế, smoke test trên staging với PostgreSQL và khôi phục dữ liệu cần ca nghiệm thu riêng. Ca tải 20 XML ghi thời gian đo trên máy chạy và kiểm tra đủ kết quả. Ngưỡng đáp ứng pilot được xác nhận riêng.

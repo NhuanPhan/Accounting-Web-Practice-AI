@@ -30,7 +30,7 @@ class BatchTests(RegisterTestCase):
         workbook = load_workbook(BytesIO(b"".join(response.streaming_content)))
         self.assertEqual(workbook.sheetnames, [
             "Summary", "Invoices", "Line items", "File results", "Suppliers", "Invoice checks", "Line tax rates", "XML VAT",
-            "Purchase costs", "Cost allocations",
+            "Purchase costs", "Cost allocations", "Thông tin xuất",
         ])
         self.assertEqual(list(workbook["Summary"].values)[1:], [("USD", 1, 110000), ("VND", 1, 110000)])
         self.assertEqual(tuple(cell.value for cell in workbook["Summary"][1]),

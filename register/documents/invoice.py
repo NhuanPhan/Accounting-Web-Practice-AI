@@ -1,9 +1,10 @@
 import re
 from datetime import date
-from decimal import Decimal
+from decimal import Decimal, localcontext
 
 from defusedxml import ElementTree
 from defusedxml.common import DefusedXmlException
+from django.utils.translation import gettext_noop
 
 MAX_BATCH_FILES = 20
 MAX_FILE_BYTES = 2 * 1024 * 1024
@@ -111,6 +112,35 @@ def parse_invoice(raw):
     return value(common, "PBan")[:50], invoice_data
 
 
+def xml_vat_warnings(invoice):
+    rows = invoice.get("vat_breakdown", [])
+    if not rows:
+        return []
+
+    warnings = []
+    malformed = False
+    checks = (
+        ("subtotal", gettext_noop("The XML VAT breakdown subtotal differs from the stated subtotal.")),
+        ("tax", gettext_noop("The XML VAT breakdown tax differs from the stated tax.")),
+    )
+    with localcontext() as context:
+        context.prec = 40
+        for field, mismatch_warning in checks:
+            try:
+                amounts = [decimal_text(row[field]) for row in rows]
+            except ValueError:
+                malformed = True
+                continue
+            stated = invoice["header"].get(field, "")
+            # A breakdown may omit amounts, for example tax for an exempt rate.
+            if stated and DECIMAL_PATTERN.fullmatch(stated) and all(amounts):
+                if sum(map(Decimal, amounts), Decimal(0)) != Decimal(stated):
+                    warnings.append(mismatch_warning)
+    if malformed:
+        warnings.append(gettext_noop("One or more XML VAT amounts use an unsupported number format."))
+    return warnings
+
+
 def invoice_warnings(invoice):
     header = invoice["header"]
     warnings = [f"Missing {label.lower()}." for name, label in HEADER_LABELS.items()
@@ -131,8 +161,11 @@ def invoice_warnings(invoice):
     else:
         if all(normalized):
             subtotal, tax, total = map(Decimal, normalized)
-            if subtotal + tax != total:
-                warnings.append("Subtotal plus tax differs from the stated total.")
+            with localcontext() as context:
+                context.prec = 40
+                if subtotal + tax != total:
+                    warnings.append("Subtotal plus tax differs from the stated total.")
+    warnings.extend(xml_vat_warnings(invoice))
     return warnings
 
 
@@ -146,14 +179,6 @@ def batch_validation(invoice):
     currency = header["currency"]
     if currency and not re.fullmatch(r"[A-Za-z]{3}", currency):
         warnings.append("Currency must be a three-letter code.")
-    for key in ("subtotal", "tax", "total"):
-        try:
-            decimal_text(header[key])
-        except ValueError:
-            message = "One or more totals use an unsupported number format."
-            if message not in warnings:
-                warnings.append(message)
-            break
     for number, line in enumerate(invoice["lines"], start=1):
         invalid_numbers = [LINE_LABELS[key] for key in LINE_LABELS if key in MONEY_FIELDS
                            and line[key] and not DECIMAL_PATTERN.fullmatch(line[key])]

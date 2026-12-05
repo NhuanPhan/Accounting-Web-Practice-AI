@@ -31,11 +31,13 @@ def process_batch(batch, user, files):
     for item in items:
         document = item.document
         if (item.skipped_reason or document.status != Document.Status.REVIEW
+                or document.approval_state != Document.ApprovalState.DRAFT
                 or batch_validation(document.current) or matching_documents(document).exists()):
             continue
         try:
             with transaction.atomic():
                 Document.objects.filter(pk=document.pk, status=Document.Status.REVIEW,
+                                        approval_state=Document.ApprovalState.DRAFT,
                                         revision=document.revision).update(
                     status=Document.Status.READY, normalized=normalized_invoice(document.current))
         except IntegrityError:
@@ -59,6 +61,10 @@ def batch_results(batch):
             status, reasons = "Excluded", [item.skipped_reason]
             if item.skipped_reason == REPEATED_FILE:
                 duplicate = "identical"
+        elif document.approval_state == Document.ApprovalState.EXCLUDED:
+            status, reasons = "Excluded", []
+        elif document.approval_state == Document.ApprovalState.PENDING:
+            status, reasons = Document.ApprovalState.PENDING.label, []
         elif document.status == Document.Status.REVIEW:
             status, reasons = document.get_status_display(), batch_validation(document.current)
             if matching_documents(document).exists():

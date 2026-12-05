@@ -110,3 +110,8 @@ class CalculationSettingsForm(forms.ModelForm):
             "group_by_supplier": gettext_lazy("Break down totals by supplier within each currency"),
             "include_source_tax": gettext_lazy("Include source subtotals and tax totals"),
         }
+
+
+class InvoiceApprovalSettingsForm(forms.Form):
+    approval_mode = forms.ChoiceField(choices=Company.ApprovalMode.choices,
+                                      label=gettext_lazy("Invoice approval mode"))

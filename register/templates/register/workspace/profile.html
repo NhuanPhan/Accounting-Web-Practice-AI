@@ -50,6 +50,16 @@
       </form>
     </section>
     {% endif %}
+    {% if approval_settings %}
+    <section class="card settings-panel" aria-labelledby="invoice-approval-heading">
+      <h2 id="invoice-approval-heading">{% translate "Invoice approval" %}</h2>
+      <p>{% translate "In two-step mode, a company owner approves a version submitted by another user. Pending submissions keep their original mode." %}</p>
+      <form method="post" action="{% url 'invoice-approval-settings' %}">{% csrf_token %}
+        {{ approval_settings.approval_mode.label_tag }}{{ approval_settings.approval_mode }}
+        <div class="actions"><button class="button outline" type="submit">{% translate "Save approval mode" %}</button></div>
+      </form>
+    </section>
+    {% endif %}
   </div>
 </div>
 {% endblock %}

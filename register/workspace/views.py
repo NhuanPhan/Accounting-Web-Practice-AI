@@ -26,8 +26,8 @@ from ..models import Company, CompanyJoinRequest, Invitation, Membership, Platfo
 from ..search import search_contains
 from ..table_sort import sort_table
 from .access import company_for
-from .forms import COMPANY_ROLES, CalculationSettingsForm, CompanyNameForm, ProfileForm, RoleForm
-from .membership import decide_join_request, pending_company_requests, rename_company, set_company_role
+from .forms import COMPANY_ROLES, CalculationSettingsForm, CompanyNameForm, InvoiceApprovalSettingsForm, ProfileForm, RoleForm
+from .membership import decide_join_request, pending_company_requests, rename_company, set_company_role, set_invoice_approval_mode
 from .registration import hash_code
 
 User = get_user_model()
@@ -63,6 +63,8 @@ def profile(request):
     return render(request, "register/workspace/profile.html", {
         "company": company, "details": details,
         "settings_form": CalculationSettingsForm(instance=company) if request.user.membership.can_manage else None,
+        "approval_settings": InvoiceApprovalSettingsForm(initial={"approval_mode": company.approval_mode})
+        if request.user.membership.role == Membership.Role.OWNER else None,
     })
 
 
@@ -92,6 +94,21 @@ def calculation_settings(request):
     if settings.is_valid():
         settings.save()
         messages.success(request, _("Calculation settings saved."))
+    return redirect("profile")
+
+
+@login_required
+@require_POST
+def invoice_approval_settings(request):
+    company = company_for(request)
+    if request.user.membership.role != Membership.Role.OWNER:
+        raise PermissionDenied
+    form = InvoiceApprovalSettingsForm(request.POST)
+    if form.is_valid():
+        set_invoice_approval_mode(request.user.pk, company.pk, form.cleaned_data["approval_mode"])
+        messages.success(request, _("Invoice approval mode saved."))
+    else:
+        messages.error(request, _("Select an available invoice approval mode."))
     return redirect("profile")
 
 

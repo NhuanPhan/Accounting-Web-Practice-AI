@@ -50,14 +50,14 @@ def sample_xlsx(invoice_number="0000789"):
     return output.getvalue()
 
 
-def reconciliation_sample_xlsx(currency="USD"):
+def reconciliation_sample_xlsx(currency="USD", *, total=110000):
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Invoices"
     sheet.append(["Seller tax code", "Invoice symbol", "Invoice number", "Export date",
                   "Invoice date", "Currency", "Total", "Total Agency"])
     sheet.append(["0000000001", "C26DEMO", "0000123", date(2026, 1, 1),
-                  date(2026, 11, 25), currency, 110000, 250])
+                  date(2026, 11, 25), currency, total, 250])
     output = BytesIO()
     workbook.save(output)
     return output.getvalue()

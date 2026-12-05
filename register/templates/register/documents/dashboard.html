@@ -14,7 +14,7 @@
 </div>
 
 {% if not documents_only %}<div class="metrics" aria-label='{% translate "Document counts" %}'>
-  <div class="metric metric-ready"><span>{% translate "Ready for Excel" %}</span><strong>{{ ready_count }}</strong></div>
+  <div class="metric metric-ready"><span>{% translate "Ready for reconciliation" %}</span><strong>{{ ready_count }}</strong></div>
   <div class="metric metric-review"><span>{% translate "Needs review" %}</span><strong>{{ review_count }}</strong></div>
   <div class="metric metric-error"><span>{% translate "Import errors" %}</span><strong>{{ failed_count }}</strong></div>
 </div>{% endif %}
@@ -74,11 +74,14 @@
 
 <section class="card document-card" aria-labelledby="document-title">
   <h2 id="document-title">{% if documents_only %}{% translate "Invoice files" %}{% else %}{% translate "Documents" %}{% endif %}</h2>
-  <form method="get" class="filters" data-live-filter data-clear-search="{% translate 'Clear search' %}">
+  <form method="get" class="filters invoice-filters" data-live-filter data-clear-search="{% translate 'Clear search' %}">
     <div><label for="document-search">{% translate "Search" %}</label><input id="document-search" name="q" type="search" value="{{ query }}" placeholder='{% translate "Supplier, invoice number, or file" %}'></div>
-    <label>{% translate "Status" %}<select name="status"><option value="">{% translate "All statuses" %}</option>
-      {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{% translate label %}</option>{% endfor %}
-    </select></label>
+    <div><label for="document-status">{% translate "Import status" %}</label><select id="document-status" name="status"><option value="">{% translate "All statuses" %}</option>
+      {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{% if value == 'ready' %}{% translate "Ready for reconciliation" %}{% else %}{% translate label %}{% endif %}</option>{% endfor %}
+    </select></div>
+    <div><label for="document-approval">{% translate "Invoice approval" %}</label><select id="document-approval" name="approval"><option value="">{% translate "All statuses" %}</option>
+      {% for value, label in approval_states %}<option value="{{ value }}" {% if value == approval_state %}selected{% endif %}>{% translate label %}</option>{% endfor %}
+    </select></div>
     <label>{% translate "Invoice date from" %}<input name="from" type="date" value="{{ date_from }}"></label>
     <label>{% translate "Invoice date to" %}<input name="to" type="date" value="{{ date_to }}"></label>
     <div class="record-controls"><button type="submit" class="button outline">{% translate "Filter" %}</button>
@@ -88,7 +91,7 @@
   <div id="document-results" data-filter-region aria-live="polite">
   <div class="table-scroll">
     <table>
-      <thead><tr><th scope="col">{% translate "File" %}</th><th scope="col">{% translate "Invoice" %}</th><th scope="col">{% translate "Supplier" %}</th><th scope="col">{% translate "Invoice date" %}</th><th scope="col">{% translate "Status" %}</th>
+      <thead><tr><th scope="col">{% translate "File" %}</th><th scope="col">{% translate "Invoice" %}</th><th scope="col">{% translate "Supplier" %}</th><th scope="col">{% translate "Invoice date" %}</th><th scope="col">{% translate "Import status" %}</th><th scope="col">{% translate "Invoice approval" %}</th>
         <th scope="col" class="record-action-cell">{% translate "Actions" %}</th></tr></thead>
       <tbody>
       {% for item in page %}
@@ -97,10 +100,11 @@
         <td>{{ item.invoice_number|default:'—' }}{% if item.invoice_symbol %}<small>{{ item.invoice_symbol }}</small>{% endif %}</td>
         <td>{{ item.seller_name|default:'—' }}</td>
         <td class="record-date">{{ item.invoice_date|date:'Y-m-d'|default:'—' }}</td>
-        <td><span class="status {{ item.status }}">{% translate item.get_status_display %}</span></td>
+        <td><span class="status {{ item.status }}">{% if item.status == 'ready' or item.status == 'approved' %}{% translate "Ready for reconciliation" %}{% else %}{% translate item.get_status_display %}{% endif %}</span></td>
+        <td>{% if item.status == 'invalid' or item.status == 'unsupported' %}—{% else %}<span class="status {{ item.approval_state }}">{% translate item.get_approval_state_display %}</span>{% endif %}</td>
         <td class="record-action-cell">{% include 'register/components/record_actions.html' with kind='document' record=item %}</td>
       </tr>
-      {% empty %}<tr><td colspan="6" class="empty">{% if has_filters %}{% translate "No documents match these filters." %}{% else %}{% translate "Uploaded invoices will appear here." %}{% endif %}</td></tr>{% endfor %}
+      {% empty %}<tr><td colspan="7" class="empty">{% if has_filters %}{% translate "No documents match these filters." %}{% else %}{% translate "Uploaded invoices will appear here." %}{% endif %}</td></tr>{% endfor %}
       </tbody>
     </table>
   </div>

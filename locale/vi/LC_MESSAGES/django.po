@@ -2318,3 +2318,165 @@ msgstr "Chưa cập nhật được thông báo. Hãy thử lại."
 
 msgid "On Create an account, select Request a company creation code for a new company. Enter the code the system owner shares with you, create the account, then sign in. To join an existing company, use an invitation or submit a join request for its owner to approve."
 msgstr "Trên trang Tạo tài khoản, chọn Yêu cầu mã tạo công ty để đăng ký công ty mới. Khi nhận mã từ chủ hệ thống, hãy nhập mã, tạo tài khoản rồi đăng nhập. Để gia nhập công ty hiện có, dùng lời mời hoặc gửi yêu cầu cho chủ công ty duyệt."
+
+msgid "The XML VAT breakdown subtotal differs from the stated subtotal."
+msgstr "Tổng tiền trước thuế theo thuế suất trong XML khác số tiền trước thuế trên hóa đơn."
+
+msgid "The XML VAT breakdown tax differs from the stated tax."
+msgstr "Tổng tiền thuế theo thuế suất trong XML khác số tiền thuế trên hóa đơn."
+
+msgid "One or more XML VAT amounts use an unsupported number format."
+msgstr "Một hoặc nhiều khoản tiền trong bảng thuế GTGT của XML có định dạng số chưa được hỗ trợ."
+
+msgid "Self-confirmation"
+msgstr "Tự xác nhận"
+
+msgid "Two-step approval"
+msgstr "Duyệt hai bước"
+
+msgid "Needs confirmation"
+msgstr "Cần xác nhận"
+
+msgid "Awaiting approval"
+msgstr "Chờ duyệt"
+
+msgid "Self-confirmed"
+msgstr "Đã tự xác nhận"
+
+msgid "Submitted for approval"
+msgstr "Đã trình duyệt"
+
+msgid "Returned for review"
+msgstr "Đã trả về rà soát"
+
+msgid "Submission withdrawn"
+msgstr "Đã rút yêu cầu duyệt"
+
+msgid "Excluded from accounting"
+msgstr "Loại khỏi dữ liệu kế toán"
+
+msgid "Opened a new revision"
+msgstr "Đã mở phiên bản mới"
+
+msgid "Changed invoice approval mode"
+msgstr "Đã đổi chế độ duyệt hóa đơn"
+
+msgid "Invoice approval mode"
+msgstr "Chế độ duyệt hóa đơn"
+
+msgid "Invoice approval"
+msgstr "Duyệt hóa đơn"
+
+msgid "Save approval mode"
+msgstr "Lưu chế độ duyệt"
+
+msgid "Invoice approval mode saved."
+msgstr "Đã lưu chế độ duyệt hóa đơn."
+
+msgid "Select an available invoice approval mode."
+msgstr "Hãy chọn chế độ duyệt hóa đơn hợp lệ."
+
+msgid "Confirm and lock"
+msgstr "Xác nhận và khóa"
+
+msgid "Submit for approval"
+msgstr "Trình duyệt"
+
+msgid "Approve and lock"
+msgstr "Duyệt và khóa"
+
+msgid "Return for review"
+msgstr "Trả về rà soát"
+
+msgid "Withdraw submission"
+msgstr "Rút yêu cầu duyệt"
+
+msgid "Start a new revision"
+msgstr "Mở phiên bản mới"
+
+msgid "Correct missing or invalid invoice fields before continuing."
+msgstr "Hãy bổ sung hoặc sửa các trường hóa đơn chưa hợp lệ trước khi tiếp tục."
+
+msgid "This approval action is unavailable for this invoice."
+msgstr "Thao tác duyệt này không khả dụng với hóa đơn."
+
+msgid "Enter a reason for this decision."
+msgstr "Hãy nhập lý do cho quyết định này."
+
+msgid "Invoice approval updated."
+msgstr "Đã cập nhật trạng thái duyệt hóa đơn."
+
+msgid "In two-step mode, a company owner approves a version submitted by another user. Pending submissions keep their original mode."
+msgstr "Chế độ hai bước yêu cầu chủ công ty duyệt phiên bản do người khác gửi. Yêu cầu đang chờ giữ chế độ tại thời điểm gửi."
+
+msgid "Add a reason when saving corrections."
+msgstr "Hãy ghi lý do khi lưu chỉnh sửa."
+
+msgid "Revision %(revision)s"
+msgstr "Phiên bản %(revision)s"
+
+msgid "This invoice has a Phase 1 approval. Confirm the current revision to include it in an approved export."
+msgstr "Hóa đơn này có xác nhận từ Phase 1. Hãy xác nhận phiên bản hiện tại để đưa vào bản xuất đã duyệt."
+
+msgid "Submitted by %(actor)s. A different company owner must approve this revision."
+msgstr "%(actor)s đã trình duyệt. Chủ của công ty này phải duyệt và phải khác người trình."
+
+msgid "The actions below use the saved values. Save any corrections before confirming or submitting this revision."
+msgstr "Các thao tác bên dưới dùng dữ liệu đã lưu. Hãy lưu chỉnh sửa trước khi xác nhận hoặc trình duyệt phiên bản này."
+
+msgid "Add a reason for unresolved warnings, returns, exclusions or starting a new revision."
+msgstr "Ghi lý do cho cảnh báo còn lại, khi trả về, loại trừ hoặc mở phiên bản mới."
+
+msgid "Phase 1 approval"
+msgstr "Xác nhận từ Phase 1"
+
+msgid "Invoice source"
+msgstr "Nguồn hóa đơn"
+
+msgid "Uploaded by"
+msgstr "Người tải lên"
+
+msgid "Imported at"
+msgstr "Thời điểm nhập"
+
+msgid "Import status"
+msgstr "Trạng thái nhập"
+
+msgid "Ready for reconciliation"
+msgstr "Sẵn sàng đối soát"
+
+msgid "Batch downloads are reconciliation workbooks and may include invoices awaiting confirmation."
+msgstr "Tệp Excel tải từ lô dùng để đối soát và có thể chứa hóa đơn chưa được xác nhận."
+
+msgid "Workbook type"
+msgstr "Loại tệp Excel"
+
+msgid "Confirmed workbook"
+msgstr "Excel đã xác nhận"
+
+msgid "Reconciliation workbook"
+msgstr "Excel đối soát"
+
+msgid "Historical export"
+msgstr "Bản xuất lịch sử"
+
+msgid "Compare this export"
+msgstr "Đối chiếu bản xuất này"
+
+msgid "Saved Excel export"
+msgstr "Bản xuất Excel đã lưu"
+
+msgid "This comparison uses the invoice versions and dates saved with the export."
+msgstr "Lần đối chiếu này dùng phiên bản hóa đơn và khoảng ngày đã lưu cùng bản xuất."
+
+msgid "This export exceeds the comparison limit of 1,000 invoices."
+msgstr "Bản xuất này vượt giới hạn đối chiếu 1.000 hóa đơn."
+
+msgid "Choose a different invoice period"
+msgstr "Chọn kỳ hóa đơn khác"
+
+msgid "Version"
+msgstr "Phiên bản"
+
+msgid "View saved values"
+msgstr "Xem số liệu đã lưu"

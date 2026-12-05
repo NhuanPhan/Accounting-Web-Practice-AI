@@ -19,6 +19,7 @@ urlpatterns = [
     path("utilities/theme/", views.set_theme, name="set-theme"),
     path("language/", set_language, name="set_language"),
     path("settings/calculations/", views.calculation_settings, name="calculation-settings"),
+    path("settings/invoice-approval/", views.invoice_approval_settings, name="invoice-approval-settings"),
     path("people/", views.people, name="people"),
     path("people/activity/", activity.company_activity, name="company-activity"),
     path("people/alerts/", views.company_alerts, name="company-alerts"),

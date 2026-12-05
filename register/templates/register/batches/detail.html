@@ -21,6 +21,9 @@
 {% if not batch.completed_at %}
 <p class="notice" role="status">{% translate "This batch is still processing or was interrupted. Refresh this page or upload the files again." %}</p>
 {% else %}
+{% if included_count and request.user.membership.can_process %}
+<p class="notice">{% translate "Batch downloads are reconciliation workbooks and may include invoices awaiting confirmation." %}</p>
+{% endif %}
 {% if repeated_count or conflict_count %}
 <section class="notice review-notice" aria-labelledby="duplicate-title">
   <h2 id="duplicate-title">{% translate "Duplicates found" %}</h2>

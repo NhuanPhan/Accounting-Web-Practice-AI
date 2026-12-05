@@ -14,7 +14,9 @@ from django.views.decorators.http import require_GET, require_POST
 from ..models import Document, Export, UploadBatch
 from ..table_sort import JSONArrayLength, sort_table
 from ..workspace.access import company_for
-from .exports import archive_export, excel_download
+from .exports import (
+    CONFIRMED_EXPORT, approved_documents, archive_export, excel_download, export_filename, export_options, exported_invoice,
+)
 from .history_filters import HistoryFilters
 from .workbooks import TEMPLATE_VERSION, workbook_for
 
@@ -23,19 +25,21 @@ from .workbooks import TEMPLATE_VERSION, workbook_for
 @require_POST
 def export_register(request):
     company = company_for(request, write=True)
-    documents = list(Document.objects.filter(company=company, status=Document.Status.APPROVED)
+    documents = list(approved_documents(Document.objects.filter(company=company))
                      .order_by("invoice_date", "seller_name", "invoice_number", "id"))
     if not documents:
         messages.info(request, gettext("Approve an invoice before exporting."))
         return redirect("register")
-    workbook = workbook_for(documents)
+    invoices = [exported_invoice(document) for document in documents]
+    metadata = export_options(company, request.user, CONFIRMED_EXPORT, invoices)
+    workbook = workbook_for(documents, export_info=(metadata, invoices))
     try:
         archive_export(workbook, company=company, actor=request.user, template_version=TEMPLATE_VERSION,
-                       documents=[{"id": str(document.id), "revision": document.revision} for document in documents])
+                       calculation_options=metadata, documents=invoices)
     except OSError:
         messages.error(request, gettext("Excel could not be saved to history. Try the download again."))
         return redirect("register")
-    return excel_download(workbook, "purchase-register.xlsx")
+    return excel_download(workbook, export_filename(CONFIRMED_EXPORT))
 
 
 @login_required
@@ -98,5 +102,4 @@ def download_export(request, export_id):
         workbook = record.file.open("rb")
     except FileNotFoundError as error:
         raise Http404(gettext("The saved workbook is unavailable.")) from error
-    filename = f"invoice-batch-{record.batch_id}.xlsx" if record.batch_id else "purchase-register.xlsx"
-    return excel_download(workbook, filename)
+    return excel_download(workbook, export_filename(record.calculation_options.get("purpose"), record.batch_id))

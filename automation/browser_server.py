@@ -48,6 +48,7 @@ def main():
     (data_dir / "example-invoice.xlsx").write_bytes(sample_xlsx())
     (data_dir / "matching-register.xlsx").write_bytes(sample_xlsx("0000123"))
     (data_dir / "different-register.xlsx").write_bytes(reconciliation_sample_xlsx())
+    (data_dir / "different-total.xlsx").write_bytes(reconciliation_sample_xlsx("VND", total=115000))
     with make_server("127.0.0.1", 0, application, handler_class=QuietRequestHandler) as server:
         print(f"SMARTLEDGER_TEST_URL=http://127.0.0.1:{server.server_port}", flush=True)
         server.serve_forever()

@@ -10,7 +10,9 @@ from ..documents.invoice import MAX_BATCH_FILES
 from ..models import UploadBatch
 from ..reporting.calculations import batch_accounting, batch_totals, calculation_options
 from ..reporting.costing import batch_costing
-from ..reporting.exports import archive_export, excel_download
+from ..reporting.exports import (
+    RECONCILIATION_EXPORT, archive_export, excel_download, export_filename, export_options, exported_invoice,
+)
 from ..reporting.workbooks import BATCH_RULES_VERSION, BATCH_TEMPLATE_VERSION, workbook_for
 from ..workspace.access import company_for
 from .service import batch_results, process_batch
@@ -75,16 +77,17 @@ def export_batch(request, batch_id):
         messages.error(request, gettext("Review the excluded files and confirm a partial download."))
         return redirect("batch", batch_id=batch.pk)
     options = calculation_options(company)
-    workbook = workbook_for(documents, batch_rows=rows, options=options)
+    invoices = [exported_invoice(document) for document in documents]
+    metadata = export_options(company, request.user, RECONCILIATION_EXPORT, invoices, options)
+    workbook = workbook_for(documents, batch_rows=rows, options=options, export_info=(metadata, invoices))
     try:
         archive_export(workbook, company=company, batch=batch, actor=request.user,
                        template_version=BATCH_TEMPLATE_VERSION, rules_version=BATCH_RULES_VERSION,
-                       calculation_options=options,
-                       documents=[{"id": str(document.id), "revision": document.revision} for document in documents])
+                       calculation_options=metadata, documents=invoices)
     except OSError:
         messages.error(request, gettext("Excel could not be saved to history. Try the download again."))
         return redirect("batch", batch_id=batch.pk)
-    return excel_download(workbook, f"invoice-batch-{batch.pk}.xlsx")
+    return excel_download(workbook, export_filename(RECONCILIATION_EXPORT, batch.pk))
 
 
 @login_required

@@ -15,13 +15,15 @@ from django.views.decorators.http import require_GET, require_POST, require_http
 
 from ..models import Document, UploadBatch
 from ..reporting.costing import document_cost
+from ..reporting.exports import approved_documents
 from ..reporting.forms import PurchaseCostForm
 from ..search import search_contains
 from ..workspace.access import company_for
+from .approval import APPROVAL_ACTIONS, REVIEWABLE_STATUSES, available_approval_actions, change_approval, pending_submission, review_warnings
 from .batch_links import related_batches
-from .forms import HeaderForm, LineFormSet
+from .forms import ApprovalActionForm, HeaderForm, LineFormSet
 from .ingestion import EXPORTABLE_STATUSES, ingest, matching_documents
-from .invoice import HEADER_LABELS, LINE_LABELS, MAX_BATCH_FILES, MAX_FILE_BYTES, batch_validation, invoice_warnings
+from .invoice import HEADER_LABELS, LINE_LABELS, MAX_BATCH_FILES, MAX_FILE_BYTES
 from .review import save_purchase_cost, save_review
 
 DOCUMENT_PAGE_SIZE = 6
@@ -32,14 +34,22 @@ DOCUMENT_PAGE_SIZE = 6
 def dashboard(request, documents_only=False):
     company = company_for(request)
     documents = Document.objects.filter(company=company)
+    approved_count = approved_documents(documents).count()
     counts = {row["status"]: row["count"] for row in documents.values("status").annotate(count=Count("id"))}
     query = request.GET.get("q", "").strip()[:100]
     status = request.GET.get("status", "")
+    approval_state = request.GET.get("approval", "")
     date_from, date_to = request.GET.get("from", ""), request.GET.get("to", "")
     if query:
         documents = documents.filter(search_contains(query, "seller_name", "seller_tax_code", "invoice_number", "filename"))
-    if status in Document.Status.values:
+    if status == Document.Status.READY:
+        documents = documents.filter(status__in=EXPORTABLE_STATUSES)
+    elif status in Document.Status.values:
         documents = documents.filter(status=status)
+    if approval_state in Document.ApprovalState.values:
+        documents = documents.filter(approval_state=approval_state).exclude(
+            status__in=(Document.Status.INVALID, Document.Status.UNSUPPORTED),
+        )
     try:
         if date_from:
             documents = documents.filter(invoice_date__gte=date.fromisoformat(date_from))
@@ -49,8 +59,10 @@ def dashboard(request, documents_only=False):
         messages.error(request, gettext("Enter filter dates in YYYY-MM-DD format."))
     return render(request, "register/documents/dashboard.html", {
         "company": company, "page": Paginator(documents, DOCUMENT_PAGE_SIZE).get_page(request.GET.get("page")),
-        "query": query, "status": status, "statuses": Document.Status.choices,
-        "approved_count": counts.get(Document.Status.APPROVED, 0),
+        "query": query, "status": status,
+        "statuses": [(value, label) for value, label in Document.Status.choices if value != Document.Status.APPROVED],
+        "approval_state": approval_state, "approval_states": Document.ApprovalState.choices,
+        "approved_count": approved_count,
         "review_count": counts.get(Document.Status.REVIEW, 0),
         "failed_count": counts.get(Document.Status.INVALID, 0) + counts.get(Document.Status.UNSUPPORTED, 0),
         "ready_count": counts.get(Document.Status.READY, 0) + counts.get(Document.Status.APPROVED, 0),
@@ -58,7 +70,7 @@ def dashboard(request, documents_only=False):
         .order_by("-created_at", "id")[:4],
         "documents_only": documents_only,
         "date_from": date_from, "date_to": date_to,
-        "has_filters": bool(query or status or date_from or date_to),
+        "has_filters": bool(query or status or approval_state or date_from or date_to),
     })
 
 
@@ -116,8 +128,12 @@ def review_document(request, document_id, batch_id=None):
     if batch:
         params["batch_id"] = batch.pk
     current = document.current
-    cost_requested = request.method == "POST" and request.POST.get("action") == "costing"
-    cost_editable = bool(current and request.user.membership.can_process)
+    member = request.user.membership
+    action = request.POST.get("action") if request.method == "POST" else None
+    cost_requested = action == "costing"
+    approval_requested = action in APPROVAL_ACTIONS
+    draft_editable = bool(current and member.can_process and document.approval_state == Document.ApprovalState.DRAFT)
+    cost_editable = draft_editable
     cost_form = None
     if cost_editable:
         cost_form = PurchaseCostForm(
@@ -131,11 +147,27 @@ def review_document(request, document_id, batch_id=None):
             messages.success(request, gettext("Purchase cost saved."))
             return redirect(reverse(view, kwargs=params) + "#purchase-cost")
 
-    editable = request.user.membership.can_process and (
-        document.status == Document.Status.REVIEW or (batch and document.status == Document.Status.READY)
-    )
+    submission = pending_submission(document)
+    actions = available_approval_actions(document, company, member, submission)
+    approval_form = None
+    if actions or approval_requested:
+        approval_form = ApprovalActionForm(
+            request.POST if approval_requested else None, prefix="approval",
+            initial={"revision": document.revision, "submission": submission.pk if submission else None},
+        )
+    if approval_requested and approval_form.is_valid():
+        try:
+            saved = change_approval(document, request.user, action, approval_form, batch_mode=batch is not None)
+        except IntegrityError:
+            approval_form.add_error(None, gettext("An invoice with this seller tax code, symbol, and number is already approved or ready to export."))
+        else:
+            if saved:
+                messages.success(request, gettext("Invoice approval updated."))
+                return redirect(reverse(view, kwargs=params) + "#invoice-approval")
+
+    editable = draft_editable and document.status in REVIEWABLE_STATUSES
     header_form = line_forms = None
-    correction_post = request.method == "POST" and not cost_requested
+    correction_post = request.method == "POST" and not (cost_requested or approval_requested)
     if correction_post and not editable:
         return redirect(view, **params)
     if editable:
@@ -146,7 +178,7 @@ def review_document(request, document_id, batch_id=None):
             if len(line_forms.forms) != len(current["lines"]) or line_forms.initial_form_count() != len(current["lines"]):
                 header_form.add_error(None, gettext("Line counts changed. Reload this invoice and try again."))
             else:
-                approve = request.POST.get("action") == "approve"
+                approve = action == "approve"
                 try:
                     saved = save_review(document, request.user, header_form, line_forms, approve, batch_mode=batch is not None)
                 except IntegrityError:
@@ -159,12 +191,16 @@ def review_document(request, document_id, batch_id=None):
                         messages.success(request, gettext("Invoice approved.") if approve else gettext("Corrections saved."))
                         return redirect(view, **params)
     source = document.extracted
-    warnings = (batch_validation(current) if batch else invoice_warnings(current)) if current else []
+    warnings = review_warnings(document, current, batch_mode=batch is not None) if current else []
     return render(request, "register/documents/review.html", {
         "company": company, "document": document, "batch": batch, "current": current, "header_form": header_form,
         "related_batches": linked_batches, "document_exportable": document.status in EXPORTABLE_STATUSES,
         "line_forms": line_forms, "warnings": warnings,
         "cost_form": cost_form, "purchase_cost": document_cost(document),
+        "approval_form": approval_form, "pending_submission": submission,
+        "approval_actions": [(name, APPROVAL_ACTIONS[name][2]) for name in actions],
+        "has_invoice_data": document.status in REVIEWABLE_STATUSES,
+        "legacy_approval": document.status == Document.Status.APPROVED and document.approval_state == Document.ApprovalState.DRAFT,
         "matches": matching_documents(document), "history": document.reviews.select_related("actor"),
         "line_labels": LINE_LABELS.values(),
         "display_header": [(label, current["header"][key]) for key, label in HEADER_LABELS.items()] if current else [],
