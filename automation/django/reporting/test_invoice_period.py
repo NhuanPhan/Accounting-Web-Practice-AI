@@ -49,15 +49,18 @@ class InvoicePeriodTests(RegisterTestCase):
         self.add_invoice("00002", direction="sale", total="230000", issued=date(2026, 11, 30))
         self.add_invoice("00003", currency="USD", total="23.25")
         self.add_invoice("00004", issued=date(2026, 12, 1))
+        self.add_invoice("00005", currency="usd", total="0.75")
         page = self.report()
         self.assertEqual([(row["direction"], row["currency"], row["total"])
                           for row in page.context["report"]["totals"]], [
-            ("purchase", "USD", 23.25), ("purchase", "VND", 110000), ("sale", "VND", 230000),
+            ("purchase", "USD", 24), ("purchase", "VND", 110000), ("sale", "VND", 230000),
         ])
         self.assertContains(page, "00001.xml")
         self.assertNotContains(page, "00004.xml")
         page = self.report(direction="purchase", currency="vnd", supplier="dong tam")
         self.assertEqual([row["document"].invoice_number for row in page.context["rows"]], ["00001"])
+        page = self.report(currency="USD")
+        self.assertEqual([row["document"].invoice_number for row in page.context["rows"]], ["00003", "00005"])
 
     def test_period_queue_excludes_draft_unclassified_and_related_records(self):
         self.add_invoice("draft", state=Document.ApprovalState.DRAFT)

@@ -41,7 +41,7 @@ def invoice_period_data(company, filters):
         row = {
             "document": document, "header": header, "decision_id": decision_id,
             "direction_label": Document.Direction(direction).label, "direction": direction,
-            "currency": header.get("currency", ""), "related": bool(document.extracted.get("relationship")),
+            "currency": header.get("currency", "").upper(), "related": bool(document.extracted.get("relationship")),
             **{key: recorded_amount(header.get(key)) for key in ("subtotal", "tax", "total")},
         }
         if filters["currency"] and row["currency"] != filters["currency"]:
