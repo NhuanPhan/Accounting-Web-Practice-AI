@@ -1,3 +1,5 @@
+import { enhanceWorkbookPickers } from "../components/workbook-picker.js";
+
 const workbookFlow = document.querySelector("[data-workbook-flow]");
 
 if (workbookFlow) {
@@ -35,6 +37,7 @@ if (workbookFlow) {
         field.querySelector("input").required = false;
       }
       workbookFlow.querySelector("[data-workbook-content]").replaceWith(content);
+      enhanceWorkbookPickers(content);
       const checkpoint = content.querySelector("#workbook-preview") || content.querySelector("[data-workbook-focus]");
       checkpoint?.focus();
     } catch {

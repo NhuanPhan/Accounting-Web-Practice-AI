@@ -1,7 +1,7 @@
 {% extends 'register/base.html' %}
 {% load i18n static %}
 {% block scripts %}
-<script src="{% static 'register/reconciliation/workbook-picker.js' %}" defer></script>
+<script type="module" src="{% static 'register/components/workbook-picker.js' %}"></script>
 {% endblock %}
 {% block title %}{% translate "Reconcile invoices" %}{% endblock %}
 {% block content %}
@@ -111,17 +111,7 @@
     {{ form.non_field_errors }}
     <div class="reconcile-workbook">
         {{ form.workbook.label_tag }}
-        <div class="workbook-picker" data-workbook-picker>
-          {{ form.workbook }}
-          <div class="workbook-picker-content" hidden>
-            <span class="workbook-picker-icon" aria-hidden="true"><span class="nav-icon documents-icon"></span></span>
-            <div class="workbook-picker-text">
-              <span data-workbook-name aria-live="polite">{% translate "No workbook selected" %}</span>
-              <small>.xlsx · 2 MB</small>
-            </div>
-            <span class="button outline workbook-picker-action" aria-hidden="true">{% translate "Choose Excel file" %}</span>
-          </div>
-        </div>
+        {% include "register/components/workbook_picker.html" with field=form.workbook only %}
         {{ form.workbook.errors }}
     </div>
     <div class="actions"><button class="button primary" type="submit">{% translate "Compare registers" %}</button></div>

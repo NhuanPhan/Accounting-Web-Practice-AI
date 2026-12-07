@@ -21,7 +21,7 @@ Khi XML ghi **Điều chỉnh** hoặc **Thay thế**, chi tiết hiển thị n
 
 ## 3. Nhập một trang tính Excel có nhiều hóa đơn
 
-1. Trong khung tải hóa đơn, chọn **Nhập sổ hóa đơn Excel**. Dùng `.xlsx` tối đa 2 MB. Mỗi lượt chọn một trang tính, tối đa 500 dòng dữ liệu, 100 hóa đơn và 150 dòng hàng cho mỗi hóa đơn. Dòng tiêu đề nằm trong 20 dòng đầu, các cột đọc nằm trong 40 cột đầu.
+1. Trong khung tải hóa đơn, mở **Nhập sổ hóa đơn Excel**. Bấm **Chọn tệp Excel**, kiểm tra tên tệp rồi bấm **Chọn trang tính**. Dùng `.xlsx` tối đa 2 MB. Mỗi lượt chọn một trang tính, tối đa 500 dòng dữ liệu, 100 hóa đơn và 150 dòng hàng cho mỗi hóa đơn. Dòng tiêu đề nằm trong 20 dòng đầu, các cột đọc nằm trong 40 cột đầu.
 2. Chọn trang tính và dòng tiêu đề, rồi đọc tiêu đề cột. Kiểm tra và chọn đúng cột cho **Số hóa đơn**, **Ký hiệu**, **Ngày hóa đơn**, **MST người bán**, **Tên người bán**, **Tiền tệ** và **Tổng thanh toán**. Ghép thêm các trường có dữ liệu cần dùng như MST người mua, VAT hoặc dòng hàng. Chọn dấu chấm hay dấu phẩy thập phân cho ô số lưu dưới dạng văn bản.
 3. Lưu MST, ký hiệu và số hóa đơn dưới dạng văn bản để giữ số `0` đầu. Dùng ô ngày Excel hoặc `YYYY-MM-DD`. Dùng giá trị số đã tính trong các cột nhập, chẳng hạn **Dán đặc biệt → Giá trị** nếu workbook có công thức. Với số tiền dạng văn bản, bỏ dấu tách hàng nghìn.
 4. Với hóa đơn có nhiều dòng hàng, lặp lại MST người bán, ký hiệu và số hóa đơn ở từng dòng. Nếu lặp ngày, tiền tệ hoặc tổng thanh toán, các giá trị của cùng hóa đơn phải nhất quán. Chọn **Xem trước hóa đơn** để kiểm tra số hóa đơn được nhóm, tổng thanh toán, số dòng nguồn và các cảnh báo. Nếu có lỗi ô, sửa workbook rồi xem trước lại.

@@ -1,5 +1,5 @@
 {% load i18n %}
-<label class="workbook-upload-field" data-workbook-reselect>
-  {% translate "Select the same workbook to continue" %}
-  <input type="file" name="workbook" accept=".xlsx" required>
-</label>
+<div class="workbook-reselect" data-workbook-reselect>
+  <label for="{{ input_id }}">{% translate "Select the same workbook to continue" %}</label>
+  {% include "register/components/workbook_picker.html" with input_id=input_id only %}
+</div>

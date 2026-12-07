@@ -9,7 +9,20 @@ browserTest("XLS-01", "Map and import a workbook register", async (t) => {
   const workbook = fixtureFile("invoice-register.xlsx");
   await register(page, "invoice-register");
   await page.getByRole("link", { name: "Import an Excel register", exact: true }).click();
-  await page.getByLabel("Excel workbook", { exact: true }).setInputFiles(workbook);
+  const picker = page.locator("[data-workbook-picker]");
+  await picker.getByText("No workbook selected", { exact: true }).waitFor();
+  await picker.getByText("Choose Excel file", { exact: true }).waitFor();
+  await captureEvidence(page, "excel-file-picker");
+  const desktop = page.viewportSize();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const [chooser] = await Promise.all([
+    page.waitForEvent("filechooser"), page.getByLabel("Excel workbook", { exact: true }).click(),
+  ]);
+  await chooser.setFiles(workbook);
+  await picker.getByText("invoice-register.xlsx", { exact: true }).waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+  await captureEvidence(page, "excel-file-selected-mobile");
+  await page.setViewportSize(desktop);
   await page.getByRole("button", { name: "Choose worksheet", exact: true }).click();
   await page.getByLabel("Worksheet", { exact: true }).selectOption("Purchase data");
   await page.getByLabel("Header row", { exact: true }).fill("2");

@@ -2,8 +2,8 @@
 {% load i18n static %}
 {% block title %}{% translate "Import invoice register" %}{% endblock %}
 {% block scripts %}
-<link rel="stylesheet" href="{% static 'register/documents/workbook-import.css' %}">
-<script src="{% static 'register/documents/workbook-import.js' %}" defer></script>
+<link rel="stylesheet" href="{% static 'register/documents/workbook-import.css' %}?v=2">
+<script type="module" src="{% static 'register/documents/workbook-import.js' %}?v=2"></script>
 {% endblock %}
 {% block content %}
 <div class="page-heading">
@@ -27,12 +27,13 @@
       <h2 id="workbook-upload">{% translate "Choose the workbook" %}</h2>
       <form method="post" enctype="multipart/form-data" data-workbook-form>
         {% csrf_token %}
-        <label class="workbook-upload-field">
-          {% translate "Excel workbook" %}
-          <input type="file" name="workbook" accept=".xlsx" required>
-        </label>
-        <p>{% translate "Use one worksheet per import. Repeat the seller tax code, invoice symbol and invoice number on every item row." %}</p>
-        <p class="meta">{% translate "XLSX · 2 MB · Up to 100 invoices and 500 data rows" %}</p>
+        <label for="invoice-register-file">{% translate "Excel workbook" %}</label>
+        {% include "register/components/workbook_picker.html" with input_id="invoice-register-file" description_id="workbook-guidance" only %}
+        <div id="workbook-guidance" class="workbook-guidance">
+          <p>{% translate "Use one worksheet per import. Repeat the seller tax code, invoice symbol and invoice number on every item row." %}</p>
+          <noscript><p class="meta">.xlsx · 2 MB</p></noscript>
+          <p class="meta">{% translate "Up to 100 invoices and 500 data rows" %}</p>
+        </div>
         <button class="button primary" type="submit" name="action" value="inspect">{% translate "Choose worksheet" %}</button>
       </form>
     </section>
@@ -45,7 +46,7 @@
       <summary data-workbook-focus>{% translate "Worksheet and columns" %}</summary>
       <form method="post" enctype="multipart/form-data" data-workbook-form>
         {% csrf_token %}
-        {% include "register/documents/workbook_reselect.html" only %}
+        {% include "register/documents/workbook_reselect.html" with input_id="workbook-layout-file" only %}
         <input type="hidden" name="layout" value="{{ layout }}">
         <div class="workbook-grid">
           <div><label for="workbook-worksheet">{% translate "Worksheet" %}</label>
@@ -110,7 +111,7 @@
       <p>{% translate "SmartLedger will save these invoices as drafts for review and confirmation." %}</p>
       <form method="post" enctype="multipart/form-data" data-workbook-form>
         {% csrf_token %}
-        {% include "register/documents/workbook_reselect.html" only %}
+        {% include "register/documents/workbook_reselect.html" with input_id="workbook-confirmation-file" only %}
         <input type="hidden" name="worksheet" value="{{ preview.worksheet }}">
         <input type="hidden" name="header_row" value="{{ preview.header_row }}">
         <input type="hidden" name="numeric_style" value="{{ numeric_style }}">

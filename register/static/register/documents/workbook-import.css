@@ -25,20 +25,12 @@
   min-width: 0;
 }
 
-.workbook-upload-field[hidden] {
-  display: none;
-}
-
-.workbook-upload-field:not([hidden]) {
-  display: grid;
-  gap: .5rem;
+.workbook-reselect:not([hidden]) {
   margin-bottom: .8rem;
-  width: fit-content;
-  max-width: 100%;
 }
 
-.workbook-upload-field input {
-  max-width: 100%;
+.workbook-guidance {
+  margin-top: .8rem;
 }
 
 .workbook-filename {

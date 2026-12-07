@@ -2595,8 +2595,8 @@ msgstr "Tệp Excel"
 msgid "Use one worksheet per import. Repeat the seller tax code, invoice symbol and invoice number on every item row."
 msgstr "Mỗi lần nhập dùng một trang tính. Lặp lại mã số thuế bên bán, ký hiệu và số hóa đơn trên từng dòng hàng."
 
-msgid "XLSX · 2 MB · Up to 100 invoices and 500 data rows"
-msgstr "XLSX · 2 MB · Tối đa 100 hóa đơn và 500 dòng dữ liệu"
+msgid "Up to 100 invoices and 500 data rows"
+msgstr "Tối đa 100 hóa đơn và 500 dòng dữ liệu"
 
 msgid "Choose worksheet"
 msgstr "Chọn trang tính"
