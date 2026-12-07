@@ -51,6 +51,11 @@ flowchart LR
 - `register/documents/invoice.py` kiểm dữ liệu nguồn. `register/documents/approval.py` quyết định theo công ty, người dùng, phiên bản và chế độ duyệt. `Document.status` theo dõi xử lý tệp, `Document.approval_state` theo dõi quyết định nội bộ. `Review` giữ hành động, phiên bản, người thực hiện, chế độ và số liệu tại thời điểm quyết định.
 - `register/reporting/exports.py` chọn các phiên bản đủ điều kiện cho bản đã xác nhận và lưu tập phiên bản cùng bản chụp dữ liệu đối chiếu. Bản xuất từ lô có nhãn đối soát. `register/reconciliation/views.py` dùng bản chụp của lần xuất đã chọn và tra lịch sử quyết định theo phạm vi công ty.
 
+### Đọc nhiều mẫu và tổng hợp theo kỳ
+
+- `register/documents/invoice.py` đọc XML và giữ giá trị nguồn theo đường dẫn thẻ. `pdf.py` trích trường theo nhãn và ghi trang cùng dòng văn bản. `workbook_register.py` nhóm các dòng Excel theo mã số thuế bên bán, ký hiệu và số hóa đơn, giữ vị trí ô. `workbook_views.py` kiểm lại tệp và cấu hình cột đã xác nhận trước khi `workbook_import.py` lưu lô. Nhiều hồ sơ Excel có thể cùng trỏ đến tệp gốc riêng của công ty.
+- `register/documents/classification.py` gợi ý chiều hóa đơn khi định danh workspace chỉ khớp một bên. Người rà soát có thể đổi chiều trong bản nháp. `register/reporting/period.py` tính tổng từ bản chụp quyết định đúng phiên bản và đưa các hồ sơ còn vướng vào hàng chờ. [Hướng dẫn mở rộng hóa đơn](phase-2/INVOICE_EXPANSION.md)
+
 ## Đánh giá công nghệ
 
 | Quyết định | Đánh giá |

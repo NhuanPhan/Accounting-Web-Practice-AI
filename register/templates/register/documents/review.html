@@ -6,7 +6,8 @@
 {% else %}<a class="back" href="{% url 'register' %}">{% translate "← Supplier invoices" %}</a>{% endif %}
 <div class="page-heading">
   <div><h1>{{ document.filename }}</h1><p><span class="status {{ document.status }}">{% if document.status == 'ready' or document.status == 'approved' %}{% translate "Ready for reconciliation" %}{% else %}{% translate document.get_status_display %}{% endif %}</span>
-    {% if document.schema_version %} · {% blocktranslate with version=document.schema_version %}XML version {{ version }}{% endblocktranslate %}{% endif %}</p></div>
+    {% if document.schema_version and source_type == '.xml' %} · {% blocktranslate with version=document.schema_version %}XML version {{ version }}{% endblocktranslate %}{% endif %}
+    {% if source_type == '.pdf' %} · PDF{% elif source_type == '.xlsx' %} · Excel{% endif %}</p></div>
   <div class="actions heading-actions">
     <a class="button outline" href="{% url 'original' document.id %}">{% translate "Download original" %}</a>
     {% include 'register/components/record_actions.html' with kind='document' record=document on_record_page=True %}
@@ -25,8 +26,21 @@
   <h2 id="checks-title">{% translate "Items to check" %}</h2>
   <ul>
     {% for warning in warnings %}<li>{% translate warning %}</li>{% endfor %}
-    {% for match in matches %}<li>{% translate "Possible duplicate with" %} <a href="{% url 'review' match.id %}">{{ match.filename }}</a> ({% translate match.get_status_display %}).</li>{% endfor %}
+    {% for match in matches %}<li>{% translate "Possible duplicate with" %} <a href="{% url 'review' match.document.id %}">{{ match.document.filename }}</a>.
+      {% if match.differences %}{% translate "Fields that differ" %} · {% for field in match.differences %}{% translate field %}{% if not forloop.last %}, {% endif %}{% endfor %}
+      {% else %}{% translate "Same invoice date, currency and totals on file." %}{% endif %}
+    </li>{% endfor %}
   </ul>
+</section>
+{% endif %}
+
+{% if relation_label %}
+<section class="card review-card" aria-labelledby="invoice-relation-title">
+  <h2 id="invoice-relation-title">{% translate relation_label %}</h2>
+  <p>{% translate "This relationship comes from the source XML. Review the original invoice before deciding how to account for the change." %}</p>
+  {% if original_candidates %}
+  <ul class="history">{% for candidate in original_candidates %}<li><a href="{% url 'review' candidate.pk %}">{{ candidate.filename }}</a> · {{ candidate.invoice_date|date:'Y-m-d' }}</li>{% endfor %}</ul>
+  {% else %}<p>{% translate "No matching original invoice in this workspace." %}</p>{% endif %}
 </section>
 {% endif %}
 
@@ -108,9 +122,11 @@
 </section>
 {% endif %}
 
-{% if source_header %}
+{% if source_fields.header %}
+{% include 'register/documents/source_fields.html' %}
+{% elif source_header %}
 <details class="card review-card source">
-  <summary>{% translate "Fields extracted from the original XML" %}</summary>
+  <summary>{% translate "Fields extracted from the original file" %}</summary>
   <dl class="field-grid">{% for label, value in source_header %}<div><dt>{% translate label %}</dt><dd>{{ value|default:'—' }}</dd></div>{% endfor %}</dl>
   {% include 'register/documents/lines.html' with rows=source_lines %}
 </details>
@@ -133,6 +149,7 @@
           <div><dt>{% translate "Tax amount" %}</dt><dd>{{ event.snapshot.header.tax|default:'—' }}</dd></div>
           <div><dt>{% translate "Total" %}</dt><dd>{{ event.snapshot.header.total|default:'—' }}</dd></div>
           <div><dt>{% translate "Currency" %}</dt><dd>{{ event.snapshot.header.currency|default:'—' }}</dd></div>
+          {% if event.snapshot.direction %}<div><dt>{% translate "Invoice direction" %}</dt><dd>{% if event.snapshot.direction == 'purchase' %}{% translate "Purchase invoice" %}{% else %}{% translate "Sales invoice" %}{% endif %}</dd></div>{% endif %}
         </dl>
       </details>
       {% endif %}

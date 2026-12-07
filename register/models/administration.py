@@ -43,6 +43,7 @@ class PlatformAuditEvent(models.Model):
         ISSUE_COMPANY_CODE = "issue_co_code", _("Issued company creation code")
         ISSUE_INVITATION = "issue_invite", _("Generated company invitation")
         INVOICE_POLICY = "invoice_policy", _("Changed invoice approval mode")
+        TAX_IDENTIFIER = "tax_identifier", _("Changed company tax identifier")
 
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
     target = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")

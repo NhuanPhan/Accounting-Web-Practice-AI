@@ -11,7 +11,7 @@ Action = PlatformAuditEvent.Action
 COMPANY_ACTIONS = {
     Action.CREATE_COMPANY, Action.RENAME_COMPANY, Action.ISSUE_INVITATION, Action.REQUEST_JOIN,
     Action.APPROVE_JOIN, Action.DECLINE_JOIN, Action.COMPANY_ROLE, Action.LOCK, Action.UNLOCK,
-    Action.TRANSFER, Action.MEMBER_LIMIT, Action.INVOICE_POLICY,
+    Action.TRANSFER, Action.MEMBER_LIMIT, Action.INVOICE_POLICY, Action.TAX_IDENTIFIER,
 }
 
 

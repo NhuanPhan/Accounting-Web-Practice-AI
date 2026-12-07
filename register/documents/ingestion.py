@@ -4,6 +4,7 @@ from django.core.files.base import ContentFile
 from django.db import IntegrityError, transaction
 
 from ..models import Document
+from .classification import infer_direction
 from .formats import parse_invoice_file
 from .invoice import InvalidInvoice, UnsupportedInvoice, indexable_invoice
 
@@ -26,6 +27,7 @@ def ingest(company, user, filename, raw):
     else:
         document.status = Document.Status.REVIEW
         document.index_invoice(indexable_invoice(document.extracted))
+        document.direction = infer_direction(document.extracted, company.tax_identifier)
 
     document.original.save(filename, ContentFile(raw), save=False)
     try:

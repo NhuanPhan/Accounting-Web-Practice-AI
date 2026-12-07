@@ -13,17 +13,20 @@ from django.utils.translation import gettext
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST, require_http_methods, require_safe
 
+from ..batches.service import batch_file_count
 from ..models import Document, UploadBatch
 from ..reporting.costing import document_cost
-from ..reporting.exports import approved_documents
+from ..reporting.exports import approved_documents, purchase_register_documents
 from ..reporting.forms import PurchaseCostForm
 from ..search import search_contains
 from ..workspace.access import company_for
 from .approval import APPROVAL_ACTIONS, REVIEWABLE_STATUSES, available_approval_actions, change_approval, pending_submission, review_warnings
 from .batch_links import related_batches
+from .formats import source_type
 from .forms import ApprovalActionForm, HeaderForm, LineFormSet
 from .ingestion import EXPORTABLE_STATUSES, ingest, matching_documents
 from .invoice import HEADER_LABELS, LINE_LABELS, MAX_BATCH_FILES, MAX_FILE_BYTES
+from .provenance import RELATION_TYPES, document_source_fields, duplicate_sources, original_invoice_candidates
 from .review import save_purchase_cost, save_review
 
 DOCUMENT_PAGE_SIZE = 6
@@ -34,7 +37,7 @@ DOCUMENT_PAGE_SIZE = 6
 def dashboard(request, documents_only=False):
     company = company_for(request)
     documents = Document.objects.filter(company=company)
-    approved_count = approved_documents(documents).count()
+    approved_count = approved_documents(purchase_register_documents(documents)).count()
     counts = {row["status"]: row["count"] for row in documents.values("status").annotate(count=Count("id"))}
     query = request.GET.get("q", "").strip()[:100]
     status = request.GET.get("status", "")
@@ -66,7 +69,7 @@ def dashboard(request, documents_only=False):
         "review_count": counts.get(Document.Status.REVIEW, 0),
         "failed_count": counts.get(Document.Status.INVALID, 0) + counts.get(Document.Status.UNSUPPORTED, 0),
         "ready_count": counts.get(Document.Status.READY, 0) + counts.get(Document.Status.APPROVED, 0),
-        "recent_batches": UploadBatch.objects.filter(company=company).annotate(file_count=Count("items"))
+        "recent_batches": UploadBatch.objects.filter(company=company).annotate(file_count=batch_file_count())
         .order_by("-created_at", "id")[:4],
         "documents_only": documents_only,
         "date_from": date_from, "date_to": date_to,
@@ -172,7 +175,8 @@ def review_document(request, document_id, batch_id=None):
         return redirect(view, **params)
     if editable:
         data = request.POST if correction_post else None
-        header_form = HeaderForm(data, initial={**current["header"], "revision": document.revision})
+        header_form = HeaderForm(data, initial={**current["header"], "revision": document.revision,
+                                              "direction": document.direction})
         line_forms = LineFormSet(data, initial=current["lines"], prefix="lines")
         if correction_post and all([header_form.is_valid(), line_forms.is_valid()]):
             if len(line_forms.forms) != len(current["lines"]) or line_forms.initial_form_count() != len(current["lines"]):
@@ -192,6 +196,7 @@ def review_document(request, document_id, batch_id=None):
                         return redirect(view, **params)
     source = document.extracted
     warnings = review_warnings(document, current, batch_mode=batch is not None) if current else []
+    relation = source.get("relationship")
     return render(request, "register/documents/review.html", {
         "company": company, "document": document, "batch": batch, "current": current, "header_form": header_form,
         "related_batches": linked_batches, "document_exportable": document.status in EXPORTABLE_STATUSES,
@@ -201,12 +206,16 @@ def review_document(request, document_id, batch_id=None):
         "approval_actions": [(name, APPROVAL_ACTIONS[name][2]) for name in actions],
         "has_invoice_data": document.status in REVIEWABLE_STATUSES,
         "legacy_approval": document.status == Document.Status.APPROVED and document.approval_state == Document.ApprovalState.DRAFT,
-        "matches": matching_documents(document), "history": document.reviews.select_related("actor"),
+        "matches": list(duplicate_sources(document, matching_documents(document)[:6])),
+        "history": document.reviews.select_related("actor"),
         "line_labels": LINE_LABELS.values(),
         "display_header": [(label, current["header"][key]) for key, label in HEADER_LABELS.items()] if current else [],
         "display_lines": [[line[key] for key in LINE_LABELS] for line in current.get("lines", [])],
         "source_header": [(label, source["header"][key]) for key, label in HEADER_LABELS.items()] if source else [],
         "source_lines": [[line[key] for key in LINE_LABELS] for line in source.get("lines", [])],
+        "source_type": source_type(document.filename), "source_fields": document_source_fields(source),
+        "relation_label": RELATION_TYPES.get(relation["kind"]) if relation else "",
+        "original_candidates": original_invoice_candidates(document) if relation else (),
     })
 
 

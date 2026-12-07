@@ -1,10 +1,10 @@
 # Roadmap triển khai Phase 2
 
-Phase 2 mở rộng quy trình mua vào của SmartLedger (AccuFlow) từ nhận hóa đơn điện tử đến duyệt, xuất Excel tiếng Việt và đối chiếu sổ mua hàng của công ty. 2A–2E là các mốc triển khai và nghiệm thu trên staging của cùng một quy trình. Trạng thái hiện tại là **kế hoạch để review**.
+Phase 2 mở rộng quy trình hóa đơn của SmartLedger (AccuFlow) từ nhận hóa đơn điện tử đến duyệt, tổng hợp kỳ, xuất Excel tiếng Việt và đối chiếu sổ của công ty. 2A–2E là các mốc triển khai và nghiệm thu trên staging. Các hướng dẫn bên dưới ghi phạm vi đã có để review.
 
 [Luồng nghiệp vụ](#luồng-nghiệp-vụ) · [Mốc thực hiện](#mốc-thực-hiện) · [Công việc đầu tiên của 2A](#công-việc-đầu-tiên-của-2a) · [Điều kiện nghiệm thu pilot](#điều-kiện-nghiệm-thu-pilot)
 
-[Hướng dẫn thử và trạng thái kết nối 2A](phase-2/PHASE_2A.md)
+[Hướng dẫn thử và trạng thái kết nối 2A](phase-2/PHASE_2A.md) · [Bản review mở rộng hóa đơn và tổng hợp kỳ](phase-2/INVOICE_EXPANSION.md)
 
 ## Baseline
 

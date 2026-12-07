@@ -19,6 +19,10 @@ def approved_documents(documents):
     ).annotate(export_decision_id=Subquery(decisions.values("pk")[:1])).filter(export_decision_id__isnull=False)
 
 
+def purchase_register_documents(documents):
+    return documents.exclude(direction=Document.Direction.SALE).exclude(extracted__has_key="relationship")
+
+
 def exported_invoice(document):
     header = document.current["header"]
     return {

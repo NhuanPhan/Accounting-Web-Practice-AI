@@ -39,8 +39,8 @@ def save_purchase_cost(document, user, form):
 
 
 def save_review(document, user, header_form, lines, approve, batch_mode=False):
-    invoice = {"header": header_form.invoice_header(),
-               "lines": [{key: form.cleaned_data.get(key, "") for key in LINE_LABELS} for form in lines]}
+    header = header_form.invoice_header()
+    items = [{key: form.cleaned_data.get(key, "") for key in LINE_LABELS} for form in lines]
     note = header_form.cleaned_data["note"]
     with transaction.atomic():
         locked, company, _ = locked_review_record(document, user)
@@ -53,7 +53,9 @@ def save_review(document, user, header_form, lines, approve, batch_mode=False):
             header_form.add_error(None, gettext("This invoice changed while you were reviewing it. Reload the page."))
             return False
         before = locked.current
-        if not note and any(before.get(key) != invoice[key] for key in ("header", "lines")):
+        direction = header_form.cleaned_data["direction"] if "direction" in header_form.data else locked.direction
+        invoice = {**locked.extracted, **before, "header": header, "lines": items}
+        if not note and (before.get("header") != header or before.get("lines") != items or direction != locked.direction):
             header_form.add_error("note", gettext("Describe your correction or how you resolved the exception."))
             return False
         locked.index_invoice(invoice)
@@ -76,12 +78,12 @@ def save_review(document, user, header_form, lines, approve, batch_mode=False):
                                           status=initial_status, approval_state=Document.ApprovalState.DRAFT).update(
             invoice_number=locked.invoice_number, invoice_symbol=locked.invoice_symbol,
             seller_name=locked.seller_name, seller_tax_code=locked.seller_tax_code,
-            invoice_date=locked.invoice_date, reviewed=locked.reviewed, revision=locked.revision,
+            invoice_date=locked.invoice_date, direction=direction, reviewed=locked.reviewed, revision=locked.revision,
             status=locked.status, approval_state=locked.approval_state)
         if not updated:
             header_form.add_error(None, gettext("This invoice changed while you were reviewing it. Reload the page."))
             return False
-        Review.objects.create(document=locked, actor=user, note=note, snapshot=invoice, approved=approve,
+        Review.objects.create(document=locked, actor=user, note=note, snapshot={**invoice, "direction": direction}, approved=approve,
                               action=Review.Action.CONFIRMED if approve else Review.Action.SAVED,
                               revision=locked.revision, approval_mode=company.approval_mode)
     return True

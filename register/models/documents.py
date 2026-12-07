@@ -14,6 +14,11 @@ def original_path(document, filename):
 
 
 class Document(ImportRecord):
+    class Direction(models.TextChoices):
+        UNKNOWN = "", _("Unclassified")
+        PURCHASE = "purchase", _("Purchase invoice")
+        SALE = "sale", _("Sales invoice")
+
     class ApprovalState(models.TextChoices):
         DRAFT = "draft", _("Needs confirmation")
         PENDING = "pending", _("Awaiting approval")
@@ -37,6 +42,7 @@ class Document(ImportRecord):
     digest = models.CharField(max_length=64)
     status = models.CharField(max_length=15, choices=Status.choices)
     approval_state = models.CharField(max_length=12, choices=ApprovalState.choices, default=ApprovalState.DRAFT)
+    direction = models.CharField(max_length=8, choices=Direction.choices, blank=True)
     uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
     uploaded_at = models.DateTimeField(auto_now_add=True)
     invoice_number = models.CharField(max_length=50, blank=True)

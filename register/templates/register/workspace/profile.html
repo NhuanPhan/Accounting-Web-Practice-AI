@@ -60,6 +60,16 @@
       </form>
     </section>
     {% endif %}
+    {% if tax_settings %}
+    <section class="card settings-panel" aria-labelledby="tax-settings-heading">
+      <h2 id="tax-settings-heading">{% translate "Invoice classification" %}</h2>
+      <p>{% translate "Set your tax identifier to suggest purchase or sales direction on new invoices. Saved invoices keep their direction." %}</p>
+      <form method="post" action="{% url 'company-tax-settings' %}">{% csrf_token %}
+        {{ tax_settings.tax_identifier.label_tag }}{{ tax_settings.tax_identifier }}
+        <div class="actions"><button class="button outline" type="submit">{% translate "Save tax identifier" %}</button></div>
+      </form>
+    </section>
+    {% endif %}
   </div>
 </div>
 {% endblock %}

@@ -658,6 +658,12 @@ td small { display: block; margin-top: .18rem; }
 .settings-fields .errorlist { margin: .35rem 0 0; font-size: .82rem; padding-inline-start: 1rem; }
 .source summary { font-weight: 650; cursor: pointer; }
 .source table { margin-top: 1rem; }
+.source-field-table td { overflow-wrap: anywhere; }
+.source-field-table th[scope="row"] { min-width: 9rem; }
+.source-field-table td:last-child { color: var(--dim); }
+.source-group, .workbook-import-link { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.workbook-import-link { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem; }
+.workbook-import-link p { margin: 0; color: var(--dim); }
 .history { list-style: none; padding: 0; margin-bottom: 0; }
 .history li { padding-block: .5rem; border-top: 1px solid var(--line); }
 .history small { display: inline-block; margin-inline-start: .5rem; }

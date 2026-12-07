@@ -1,0 +1,128 @@
+{% extends "register/base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Import invoice register" %}{% endblock %}
+{% block scripts %}
+<link rel="stylesheet" href="{% static 'register/documents/workbook-import.css' %}">
+<script src="{% static 'register/documents/workbook-import.js' %}" defer></script>
+{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <a class="utility-link" href="{% url 'documents' %}">← {% translate "Documents" %}</a>
+    <h1>{% translate "Import invoice register" %}</h1>
+    <p>{% translate "Choose the worksheet, match its columns and review the invoices before saving." %}</p>
+  </div>
+</div>
+<div data-workbook-flow data-upload-error="{% translate 'The upload could not be completed. Check your files and try again.' %}">
+  <div class="notice error" role="alert" data-workbook-error hidden></div>
+  <div data-workbook-content>
+    {% if errors %}
+    <div class="notice error" role="alert" tabindex="-1" data-workbook-focus>
+      <strong>{% translate "Review the workbook before continuing." %}</strong>
+      <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+    {% if not preview %}
+    <section class="card review-card workbook-panel" aria-labelledby="workbook-upload">
+      <h2 id="workbook-upload">{% translate "Choose the workbook" %}</h2>
+      <form method="post" enctype="multipart/form-data" data-workbook-form>
+        {% csrf_token %}
+        <label class="workbook-upload-field">
+          {% translate "Excel workbook" %}
+          <input type="file" name="workbook" accept=".xlsx" required>
+        </label>
+        <p>{% translate "Use one worksheet per import. Repeat the seller tax code, invoice symbol and invoice number on every item row." %}</p>
+        <p class="meta">{% translate "XLSX · 2 MB · Up to 100 invoices and 500 data rows" %}</p>
+        <button class="button primary" type="submit" name="action" value="inspect">{% translate "Choose worksheet" %}</button>
+      </form>
+    </section>
+    {% else %}
+    <p class="workbook-filename">
+      <strong>{{ filename }}</strong>
+      <a class="utility-link" href="{% url 'import-workbook' %}">{% translate "Choose a different workbook" %}</a>
+    </p>
+    <details class="card review-card workbook-panel" {% if not confirmation %}open{% endif %}>
+      <summary data-workbook-focus>{% translate "Worksheet and columns" %}</summary>
+      <form method="post" enctype="multipart/form-data" data-workbook-form>
+        {% csrf_token %}
+        {% include "register/documents/workbook_reselect.html" only %}
+        <input type="hidden" name="layout" value="{{ layout }}">
+        <div class="workbook-grid">
+          <div><label for="workbook-worksheet">{% translate "Worksheet" %}</label>
+            <select name="worksheet" id="workbook-worksheet">
+              {% for sheet in preview.sheets %}<option {% if sheet == preview.worksheet %}selected{% endif %}>{{ sheet }}</option>{% endfor %}
+            </select>
+          </div>
+          <label>{% translate "Header row" %}
+            <input type="number" name="header_row" value="{{ preview.header_row }}" min="1" max="20" required>
+          </label>
+          <div><label for="workbook-numeric-style">{% translate "Decimal format for text cells" %}</label>
+            <select name="numeric_style" id="workbook-numeric-style">
+              {% for code, label in numeric_styles %}<option value="{{ code }}" {% if code == numeric_style %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <button class="button outline" type="submit" name="action" value="inspect" formnovalidate>{% translate "Read column headings" %}</button>
+        {% if columns %}
+        <h3>{% translate "Match columns" %}</h3>
+        <div class="workbook-grid">
+          {% for field, label, required, selection in fields %}
+          <div><label for="workbook-column-{{ field }}">{% translate label %}{% if required %} <span class="required-marker" aria-hidden="true">*</span>{% endif %}</label>
+            <select id="workbook-column-{{ field }}" name="column_{{ field }}" {% if required %}required{% endif %}>
+              <option value="">{% if required %}{% translate "Choose a column" %}{% else %}{% translate "Not imported" %}{% endif %}</option>
+              {% for number, letter, title in columns %}
+              <option value="{{ number }}" {% if number == selection %}selected{% endif %}>{{ letter }} · {{ title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          {% endfor %}
+        </div>
+        <button class="button primary" type="submit" name="action" value="preview">{% translate "Preview invoices" %}</button>
+        {% endif %}
+      </form>
+    </details>
+    {% if confirmation %}
+    <section class="card review-card workbook-panel" aria-labelledby="workbook-preview">
+      <h2 id="workbook-preview" tabindex="-1" data-workbook-focus>{% translate "Invoice preview" %}</h2>
+      <p>{% blocktranslate count count=preview.invoices|length %}{{ count }} invoice grouped for import.{% plural %}{{ count }} invoices grouped for import.{% endblocktranslate %} {% translate "Amounts are in the invoice currency." %}</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr>
+            <th scope="col">{% translate "Invoice number" %}</th><th scope="col">{% translate "Seller name" %}</th>
+            <th scope="col">{% translate "Invoice date" %}</th><th scope="col">{% translate "Total" %}</th>
+            <th scope="col">{% translate "Excel rows" %}</th><th scope="col">{% translate "Checks" %}</th>
+          </tr></thead>
+          <tbody>
+          {% for item, warnings in invoice_rows %}
+            <tr>
+              <td>{{ item.invoice.header.number }} <small>{{ item.invoice.header.symbol }}</small></td>
+              <td>{{ item.invoice.header.seller_name }} <small>{{ item.invoice.header.seller_tax_code }}</small></td>
+              <td>{{ item.invoice.header.date }}</td>
+              <td>{{ item.invoice.header.total }} {{ item.invoice.header.currency }}</td>
+              <td>{{ item.rows|join:", " }}</td>
+              <td>{% if warnings %}{% for warning in warnings %}<small>{% translate warning %}</small>{% endfor %}{% else %}{% translate "Passed input checks" %}{% endif %}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if remaining %}<p>{% blocktranslate count count=remaining %}One additional invoice will be imported.{% plural %}{{ count }} additional invoices will be imported.{% endblocktranslate %}</p>{% endif %}
+      <p>{% translate "SmartLedger will save these invoices as drafts for review and confirmation." %}</p>
+      <form method="post" enctype="multipart/form-data" data-workbook-form>
+        {% csrf_token %}
+        {% include "register/documents/workbook_reselect.html" only %}
+        <input type="hidden" name="worksheet" value="{{ preview.worksheet }}">
+        <input type="hidden" name="header_row" value="{{ preview.header_row }}">
+        <input type="hidden" name="numeric_style" value="{{ numeric_style }}">
+        <input type="hidden" name="confirmation" value="{{ confirmation }}">
+        {% for field, label, required, selection in fields %}
+        {% if selection %}<input type="hidden" name="column_{{ field }}" value="{{ selection }}">{% endif %}
+        {% endfor %}
+        <button class="button primary" type="submit" name="action" value="confirm">{% translate "Save imported invoices" %}</button>
+      </form>
+    </section>
+    {% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

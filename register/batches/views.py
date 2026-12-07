@@ -7,6 +7,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from ..documents.invoice import MAX_BATCH_FILES
+from ..documents.workbook_register import WORKBOOK_REGISTER_VERSION
 from ..models import UploadBatch
 from ..reporting.calculations import batch_accounting, batch_totals, calculation_options
 from ..reporting.costing import batch_costing
@@ -54,6 +55,8 @@ def batch_result(request, batch_id, calculation_only=False):
         check_rows = [row for row in check_rows if row["flags"]]
     return render(request, "register/batches/detail.html", {
         "company": company, "batch": batch, "rows": rows, "included_count": len(documents),
+        "workbook_batch": bool(rows and all(row["item"].document and
+            row["item"].document.schema_version == WORKBOOK_REGISTER_VERSION for row in rows)),
         "excluded_count": len(rows) - len(documents),
         "repeated_count": sum(row["duplicate"] == "identical" for row in rows),
         "conflict_count": sum(row["duplicate"] == "invoice" for row in rows),

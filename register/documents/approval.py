@@ -5,7 +5,9 @@ from django.utils.translation import gettext, gettext_noop
 from ..administration.services import locked_users
 from ..models import Company, Document, Review
 from .ingestion import EXPORTABLE_STATUSES, matching_documents
-from .invoice import REQUIRED_HEADER, batch_validation, invoice_warnings, normalized_invoice, xml_vat_warnings
+from .invoice import (
+    REQUIRED_HEADER, batch_validation, invoice_warnings, normalized_invoice, xml_financial_warnings, xml_vat_warnings,
+)
 
 
 State = Document.ApprovalState
@@ -44,7 +46,7 @@ def validate_for_approval(document, invoice, note, *, batch_mode, form):
         normalized_invoice(invoice)
     except (KeyError, ValueError):
         complete = False
-    if not complete or set(batch_validation(invoice)).difference(invoice_warnings(invoice)):
+    if not complete or set(batch_validation(invoice)).difference(invoice_warnings(invoice)) or xml_financial_warnings(invoice):
         form.add_error(None, gettext("Correct missing or invalid invoice fields before continuing."))
         return False
     matches = matching_documents(document)
@@ -126,7 +128,7 @@ def change_approval(document, actor, action, form, *, batch_mode=False):
     if not updated:
         form.add_error(None, gettext("This invoice changed while you were reviewing it. Reload the page."))
         return False
-    Review.objects.create(document=locked, actor=actor, note=note, snapshot=invoice,
+    Review.objects.create(document=locked, actor=actor, note=note, snapshot={**invoice, "direction": locked.direction},
                           action=review_action, revision=revision, approval_mode=mode,
                           approved=next_state in Document.CONFIRMED_STATES)
     return True

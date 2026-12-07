@@ -59,6 +59,10 @@
     <progress aria-label='{% translate "Upload progress" %}' max="100"></progress>
     <p role="status"></p>
   </div>
+  <div class="workbook-import-link">
+    <p>{% translate "Have several invoices in one Excel sheet? Preview the rows and match the columns before importing." %}</p>
+    <a class="button outline" href="{% url 'import-workbook' %}">{% translate "Import an Excel register" %}</a>
+  </div>
 </section>{% endif %}
 
 {% if not documents_only %}

@@ -24,6 +24,7 @@ class Company(models.Model):
     archived_at = models.DateTimeField(null=True, blank=True)
     max_members = models.PositiveIntegerField(default=2, validators=[MinValueValidator(1)])
     approval_mode = models.CharField(max_length=12, choices=ApprovalMode.choices, default=ApprovalMode.SOLO)
+    tax_identifier = models.CharField(max_length=30, blank=True)
 
     class Meta:
         constraints = [models.CheckConstraint(condition=models.Q(max_members__gte=1), name="company_member_limit_positive")]

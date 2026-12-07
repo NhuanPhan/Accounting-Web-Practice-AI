@@ -13,7 +13,7 @@ from ..documents.ingestion import EXPORTABLE_STATUSES
 from ..models import Document, Export, ReconciliationRun
 from ..search import search_contains
 from ..table_sort import sort_table
-from ..reporting.exports import EXPORT_PURPOSES, excel_download, exported_invoice
+from ..reporting.exports import EXPORT_PURPOSES, excel_download, exported_invoice, purchase_register_documents
 from ..workspace.access import company_for
 from .forms import ReconciliationForm, ReconciliationHistoryForm, ReconciliationPeriodForm
 from .service import (
@@ -62,9 +62,10 @@ def reconcile_register(request):
             ).values_list("pk", flat=True)}
     elif period_form.is_valid():
         start, end = period_form.cleaned_data["start"], period_form.cleaned_data["end"]
-        invoices = Document.objects.filter(
+        scope = Document.objects.filter(
             company=company, status__in=EXPORTABLE_STATUSES, invoice_date__range=(start, end),
-        ).order_by("invoice_date", "invoice_number", "id")
+        )
+        invoices = purchase_register_documents(scope).order_by("invoice_date", "invoice_number", "id")
         if not submitted:
             invoices = invoices.only("filename", "seller_name", "seller_tax_code", "invoice_symbol",
                                      "invoice_number", "invoice_date")

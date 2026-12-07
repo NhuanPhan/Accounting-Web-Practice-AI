@@ -1,0 +1,86 @@
+{% extends 'register/base.html' %}
+{% load i18n money %}
+{% block title %}{% translate "Invoice summary" %}{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <h1>{% translate "Invoice summary" %}</h1>
+    <p>{% translate "Track confirmed purchase and sales invoices by issue date." %}</p>
+  </div>
+  {% if report and request.user.membership.can_process %}
+  <a class="button primary" href="?{{ filter_query }}&amp;download=xlsx">{% translate "Download Excel" %}</a>
+  {% endif %}
+</div>
+
+<section class="card document-card report-card" aria-label="{% translate 'Period filters' %}">
+  <form method="get" class="filters invoice-filters">
+    {% for field in form %}<div>
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}
+    </div>{% endfor %}
+    {% if section == 'review' %}<input type="hidden" name="view" value="review">{% endif %}
+    <div class="record-controls"><button type="submit" class="button outline">{% translate "Filter" %}</button>
+      <a class="utility-link" href="{% url 'invoice-period' %}">{% translate "This month" %}</a></div>
+  </form>
+</section>
+
+{% if report %}
+{% if report.has_related_exceptions %}
+<p class="notice review-notice">{% translate "These totals are preliminary. Review linked adjustments and replacements in the review queue before relying on them." %}</p>
+{% endif %}
+<section class="card document-card report-card" aria-labelledby="period-totals-title">
+  <h2 id="period-totals-title">{% translate "Period totals" %}</h2>
+  <p class="report-context">{% translate "Totals include confirmed invoices with a known direction. Amounts stay in their original currencies. A dash means the source values are incomplete." %}</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-labelledby="period-totals-title"><table>
+    <thead><tr><th scope="col">{% translate "Invoice direction" %}</th><th scope="col">{% translate "Currency" %}</th>
+      <th scope="col" class="report-number">{% translate "Invoices" %}</th>
+      <th scope="col" class="report-number">{% translate "Subtotal" %}</th>
+      <th scope="col" class="report-number">{% translate "Tax amount" %}</th>
+      <th scope="col" class="report-number">{% translate "Total" %}</th></tr></thead>
+    <tbody>
+      {% for row in report.totals %}<tr>
+        <th scope="row">{{ row.direction_label }}</th><td>{{ row.currency }}</td>
+        <td class="report-number"><a href="{% querystring start=form.start.value end=form.end.value direction=row.direction currency=row.currency view=None page=None %}">{{ row.count }}</a></td>
+        <td class="report-number">{{ row.subtotal|money_amount:row.currency }}</td>
+        <td class="report-number">{{ row.tax|money_amount:row.currency }}</td>
+        <td class="report-number">{{ row.total|money_amount:row.currency }}</td>
+      </tr>{% empty %}<tr><td colspan="6" class="empty">{% translate "No confirmed invoices qualify for these totals." %}</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+
+<section class="card document-card report-card" id="invoice-period-records" aria-label="{% translate 'Period records' %}">
+  <nav class="history-tabs" aria-label="{% translate 'Period records' %}">
+    <a href="?{{ filter_query }}#invoice-period-records" {% if section == 'invoices' %}aria-current="page"{% endif %}>{% translate "Included invoices" %} <span>{{ report.included|length }}</span></a>
+    <a href="?{{ filter_query }}&amp;view=review#invoice-period-records" {% if section == 'review' %}aria-current="page"{% endif %}>{% translate "Review queue" %} <span>{{ report.exceptions|length }}</span></a>
+  </nav>
+  {% if section == 'review' and report.undated_count %}
+  <p class="report-context">{% translate "Records with missing dates are shown here until you can assign them to a period." %}</p>
+  {% endif %}
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col">{% translate "Invoice" %}</th><th scope="col">{% translate "Invoice date" %}</th>
+      <th scope="col">{% translate "Seller" %}</th><th scope="col">{% translate "Buyer" %}</th>
+      <th scope="col">{% translate "Invoice direction" %}</th><th scope="col" class="report-number">{% translate "Total" %}</th>
+      {% if section == 'review' %}<th scope="col">{% translate "Reason left out" %}</th>
+      {% else %}<th scope="col">{% translate "Invoice approval" %}</th>{% endif %}
+    </tr></thead>
+    <tbody>
+      {% for row in rows %}<tr>
+        <th scope="row"><a class="file-link" href="{% url 'review' row.document.id %}">{{ row.document.invoice_number|default:row.document.filename }}</a>
+          {% if row.document.invoice_number %}<small>{{ row.document.invoice_symbol }} · {{ row.document.filename }}</small>{% endif %}
+        </th>
+        <td class="record-date">{{ row.document.invoice_date|date:'Y-m-d'|default:'—' }}</td>
+        <td>{{ row.header.seller_name|default:'—' }}{% if row.header.seller_tax_code %}<small>{{ row.header.seller_tax_code }}</small>{% endif %}</td>
+        <td>{{ row.header.buyer_name|default:'—' }}{% if row.header.buyer_tax_code %}<small>{{ row.header.buyer_tax_code }}</small>{% endif %}</td>
+        <td>{{ row.direction_label }}</td>
+        <td class="report-number">{{ row.total|money_amount:row.currency }}{% if row.total != None %} {{ row.currency }}{% endif %}</td>
+        {% if section == 'review' %}<td>{% translate row.reason %}{% if row.document.error %}<small>{% translate row.document.error %}</small>{% endif %}</td>
+        {% else %}<td><span class="status {{ row.document.approval_state }}">{{ row.document.get_approval_state_display }}</span></td>{% endif %}
+      </tr>{% empty %}<tr><td colspan="7" class="empty">
+        {% if section == 'review' %}{% translate "No records need review for these filters." %}{% else %}{% translate "No invoices are included for these filters." %}{% endif %}
+      </td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% include 'register/components/pagination.html' with items=rows page_anchor='invoice-period-records' %}
+</section>
+{% endif %}
+{% endblock %}
