@@ -4,7 +4,7 @@ Bản review cho hộ kinh doanh và cửa hàng nhỏ gồm nhận diện chi�
 
 ## 1. Thiết lập cửa hàng
 
-1. Chủ công ty vào **Cài đặt**, nhập **Mã số thuế của không gian làm việc** rồi chọn **Lưu mã số thuế**. Dùng mã số thuế hoặc định danh đã kiểm tra của chính cửa hàng. Hoạt động thay đổi mã được ghi trong nhật ký với phần lớn ký tự được che.
+1. Chủ công ty vào **Cài đặt**, nhập **Mã số thuế hoặc số định danh của đơn vị** rồi chọn **Lưu mã số thuế hoặc số định danh**. Dùng mã số thuế hoặc định danh đã kiểm tra của chính cửa hàng. Hoạt động thay đổi mã được ghi trong nhật ký với phần lớn ký tự được che.
 2. Khi nhập hóa đơn, nếu chỉ định danh bên mua khớp với cửa hàng, hệ thống đề xuất **Mua vào**. Nếu chỉ bên bán khớp, hệ thống đề xuất **Bán ra**. Nếu hai bên cùng khớp hoặc không xác định được bên nào, hóa đơn hiện **Chưa phân loại**.
 3. Trong chi tiết hóa đơn, người có quyền xử lý có thể chọn chiều, ghi lý do và lưu trước khi xác nhận hoặc trình duyệt. Hồ sơ đã khóa cần mở phiên bản mới nếu muốn đổi chiều. Hệ thống giữ quyết định và số liệu của phiên bản cũ. [Cách tự xác nhận và duyệt hai bước](PHASE_2A.md#thử-luồng-mua-vào).
 
@@ -21,7 +21,7 @@ Khi XML ghi **Điều chỉnh** hoặc **Thay thế**, chi tiết hiển thị n
 
 ## 3. Nhập một trang tính Excel có nhiều hóa đơn
 
-1. Trong khung tải hóa đơn, chọn **Nhập sổ Excel**. Dùng `.xlsx` tối đa 2 MB. Mỗi lượt chọn một trang tính, tối đa 500 dòng dữ liệu, 100 hóa đơn và 150 dòng hàng cho mỗi hóa đơn. Dòng tiêu đề nằm trong 20 dòng đầu, các cột đọc nằm trong 40 cột đầu.
+1. Trong khung tải hóa đơn, chọn **Nhập sổ hóa đơn Excel**. Dùng `.xlsx` tối đa 2 MB. Mỗi lượt chọn một trang tính, tối đa 500 dòng dữ liệu, 100 hóa đơn và 150 dòng hàng cho mỗi hóa đơn. Dòng tiêu đề nằm trong 20 dòng đầu, các cột đọc nằm trong 40 cột đầu.
 2. Chọn trang tính và dòng tiêu đề, rồi đọc tiêu đề cột. Kiểm tra và chọn đúng cột cho **Số hóa đơn**, **Ký hiệu**, **Ngày hóa đơn**, **MST người bán**, **Tên người bán**, **Tiền tệ** và **Tổng thanh toán**. Ghép thêm các trường có dữ liệu cần dùng như MST người mua, VAT hoặc dòng hàng. Chọn dấu chấm hay dấu phẩy thập phân cho ô số lưu dưới dạng văn bản.
 3. Lưu MST, ký hiệu và số hóa đơn dưới dạng văn bản để giữ số `0` đầu. Dùng ô ngày Excel hoặc `YYYY-MM-DD`. Dùng giá trị số đã tính trong các cột nhập, chẳng hạn **Dán đặc biệt → Giá trị** nếu workbook có công thức. Với số tiền dạng văn bản, bỏ dấu tách hàng nghìn.
 4. Với hóa đơn có nhiều dòng hàng, lặp lại MST người bán, ký hiệu và số hóa đơn ở từng dòng. Nếu lặp ngày, tiền tệ hoặc tổng thanh toán, các giá trị của cùng hóa đơn phải nhất quán. Chọn **Xem trước hóa đơn** để kiểm tra số hóa đơn được nhóm, tổng thanh toán, số dòng nguồn và các cảnh báo. Nếu có lỗi ô, sửa workbook rồi xem trước lại.

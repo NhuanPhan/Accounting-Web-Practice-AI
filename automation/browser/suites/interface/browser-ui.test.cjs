@@ -180,13 +180,22 @@ browserTest("UI-06", "Vietnamese user guide", async (t) => {
   const guide = page.getByRole("region", { name: "Hướng dẫn sử dụng", exact: true });
   const openSections = guide.locator("details[open]");
   const uploadSection = guide.locator("summary").filter({ hasText: /^Tải hóa đơn lên$/ });
+  const excelSection = guide.locator("summary").filter({ hasText: /^Nhập sổ hóa đơn Excel$/ });
+  const periodSection = guide.locator("summary").filter({ hasText: /^Tổng hợp hóa đơn theo kỳ$/ });
   const historySection = guide.locator("summary").filter({ hasText: /^Tìm lại kết quả trong Lịch sử$/ });
   const cleanupSection = guide.locator("summary").filter({ hasText: /^Dọn dữ liệu nhập nhầm$/ });
   const xmlLink = guide.getByRole("link", { name: "Tải XML mẫu", exact: true });
-  assert.equal(await guide.locator("summary").count(), 8);
+  await excelSection.waitFor({ state: "visible" });
+  await periodSection.waitFor({ state: "visible" });
   assert.equal(await openSections.count(), 0);
   await xmlLink.waitFor({ state: "hidden" });
   await captureEvidence(page, "vietnamese-guide-collapsed");
+
+  await excelSection.click();
+  await guide.getByRole("link", { name: "Nhập sổ hóa đơn Excel", exact: true }).waitFor();
+  await periodSection.click();
+  await guide.getByRole("link", { name: "Tổng hợp hóa đơn", exact: true }).waitFor();
+  await captureEvidence(page, "vietnamese-guide-period");
 
   await uploadSection.press("Enter");
   await guide.getByText("XLSX từ cổng thuế hoặc dịch vụ công", { exact: true }).waitFor();
