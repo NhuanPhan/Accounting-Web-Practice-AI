@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Dữ liệu giả lập cho hướng dẫn SmartLedger Phase 2. -->
+<HDon xmlns="urn:synthetic:smartledger-phase-2">
+  <DLHDon>
+    <TTChung>
+      <PBan>2.1.0</PBan>
+      <THDon>Hóa đơn giá trị gia tăng mẫu</THDon>
+      <KHMSHDon>1</KHMSHDon>
+      <KHHDon>C26DEMO</KHHDon>
+      <SHDon>0000123</SHDon>
+      <NLap>2026-11-25</NLap>
+      <DVTTe>VND</DVTTe>
+      <HTTToan>Chuyển khoản</HTTToan>
+    </TTChung>
+    <NDHDon>
+      <NBan>
+        <Ten>Vật tư Sông Nhỏ</Ten>
+        <MST>0000000001</MST>
+        <DChi>Địa chỉ bên bán giả lập</DChi>
+      </NBan>
+      <NMua>
+        <Ten>Cửa hàng Hoa Giấy</Ten>
+        <MST>0000000002</MST>
+        <DChi>Địa chỉ cửa hàng giả lập</DChi>
+      </NMua>
+      <DSHHDVu>
+        <HHDVu>
+          <TChat>1</TChat>
+          <STT>1</STT>
+          <MHHDVu>VC-01</MHHDVu>
+          <THHDVu>Dịch vụ vận chuyển mẫu</THHDVu>
+          <DVTinh>chuyến</DVTinh>
+          <SLuong>2</SLuong>
+          <DGia>50000</DGia>
+          <ThTien>100000</ThTien>
+          <TSuat>10%</TSuat>
+          <TThue>10000</TThue>
+        </HHDVu>
+      </DSHHDVu>
+      <TToan>
+        <THTTLTSuat>
+          <LTSuat>
+            <TSuat>10%</TSuat>
+            <ThTien>100000</ThTien>
+            <TThue>10000</TThue>
+          </LTSuat>
+        </THTTLTSuat>
+        <TgTCThue>100000</TgTCThue>
+        <TgTThue>10000</TgTThue>
+        <TgTTTBSo>110000</TgTTTBSo>
+        <TgTTTBChu>Một trăm mười nghìn đồng</TgTTTBChu>
+      </TToan>
+    </NDHDon>
+  </DLHDon>
+</HDon>

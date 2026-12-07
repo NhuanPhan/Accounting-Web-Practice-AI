@@ -2,6 +2,8 @@
 
 Bản review cho hộ kinh doanh và cửa hàng nhỏ gồm nhận diện chiều mua/bán, truy vết số liệu XML và PDF có chữ, nhập sổ Excel theo cột và tổng hợp hóa đơn theo kỳ. Phạm vi này thực hiện một phần của 2C và 2D. [Bảng trường hóa đơn](INVOICE_FIELDS_AND_WORKFLOW.md) · [Roadmap Phase 2](../DEVELOPMENT_ROADMAP.md).
 
+Nếu muốn làm thử từng bước từ đăng nhập đến xuất sổ và đối chiếu, mở [hướng dẫn Phase 2 có ảnh](SmartLedger-User-Guide-Phase-2.docx) cùng [bộ tệp thực hành](../../samples/phase-2/README.md).
+
 ## 1. Thiết lập cửa hàng
 
 1. Chủ công ty vào **Cài đặt**, nhập **Mã số thuế hoặc số định danh của đơn vị** rồi chọn **Lưu mã số thuế hoặc số định danh**. Dùng mã số thuế hoặc định danh đã kiểm tra của chính cửa hàng. Hoạt động thay đổi mã được ghi trong nhật ký với phần lớn ký tự được che.
