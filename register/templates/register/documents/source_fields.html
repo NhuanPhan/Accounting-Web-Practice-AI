@@ -1,0 +1,23 @@
+{% load i18n %}
+<details class="card review-card source" id="source-fields">
+  <summary>{% translate "Fields extracted from the original file" %}</summary>
+  {% include 'register/documents/source_field_rows.html' with rows=source_fields.header only %}
+  {% if source_fields.metadata %}
+  <h3>{% translate "Additional source fields" %}</h3>
+  {% include 'register/documents/source_field_rows.html' with rows=source_fields.metadata only %}
+  {% endif %}
+  {% if document.extracted.metadata.signature_section_present %}<p>{% translate "The XML contains a signature section." %}</p>{% endif %}
+  {% if source_fields.relationship %}
+  <h3>{% translate "Related invoice reference" %}</h3>
+  {% include 'register/documents/source_field_rows.html' with rows=source_fields.relationship only %}
+  {% endif %}
+  {% for group in source_fields.groups %}
+  <details class="source-group">
+    <summary>{% translate group.label %} · {{ group.rows|length }}</summary>
+    {% for rows in group.rows %}{% if rows %}
+    <h3>{% translate "Line" %} {{ forloop.counter }}</h3>
+    {% include 'register/documents/source_field_rows.html' with rows=rows only %}
+    {% endif %}{% endfor %}
+  </details>
+  {% endfor %}
+</details>

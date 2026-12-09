@@ -1,21 +1,38 @@
+from datetime import date
+
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models.functions import Lower
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
 from ..documents.ingestion import EXPORTABLE_STATUSES
-from ..models import Document, ReconciliationRun
+from ..models import Document, Export, ReconciliationRun
 from ..search import search_contains
 from ..table_sort import sort_table
-from ..reporting.exports import excel_download
+from ..reporting.exports import EXPORT_PURPOSES, excel_download, exported_invoice, purchase_register_documents
 from ..workspace.access import company_for
 from .forms import ReconciliationForm, ReconciliationHistoryForm, ReconciliationPeriodForm
 from .service import (
-    MAX_WORKBOOK_ROWS, RECONCILIATION_COLUMNS, InvalidRegister, exception_fields, read_register, reconcile, template_workbook,
+    KEY_FIELDS, MAX_WORKBOOK_ROWS, RECONCILIATION_COLUMNS, InvalidRegister, exception_fields, read_register, reconcile,
+    template_workbook,
 )
+
+
+def saved_export_for_comparison(company, raw_id):
+    try:
+        export_id = int(raw_id)
+    except ValueError as error:
+        raise Http404 from error
+    if not 0 < export_id < 2**63:
+        raise Http404
+    record = get_object_or_404(Export, company=company, pk=export_id)
+    if record.calculation_options.get("purpose") not in EXPORT_PURPOSES:
+        raise Http404
+    return record
 
 
 @login_required
@@ -24,14 +41,31 @@ from .service import (
 def reconcile_register(request):
     company = company_for(request, write=True)
     submitted = request.method == "POST"
-    period_form = ReconciliationPeriodForm(request.POST if submitted else request.GET or None)
+    params = request.POST if submitted else request.GET
+    period_form = ReconciliationPeriodForm(params or None)
     form = ReconciliationForm(request.POST, request.FILES) if submitted else ReconciliationForm()
     period = None
-    if period_form.is_valid():
+    selected_export = None
+    oversized_export = False
+    active_source_ids = set()
+    if "export" in params:
+        selected_export = saved_export_for_comparison(company, params["export"])
+        metadata = selected_export.calculation_options
+        start = date.fromisoformat(metadata["invoice_date_from"])
+        end = date.fromisoformat(metadata["invoice_date_to"])
+        invoices = selected_export.documents
+        oversized_export = len(invoices) > MAX_WORKBOOK_ROWS
+        if not oversized_export:
+            period = {"start": start, "end": end, "invoices": invoices}
+            active_source_ids = {str(pk) for pk in Document.objects.filter(
+                company=company, pk__in={invoice["id"] for invoice in invoices},
+            ).values_list("pk", flat=True)}
+    elif period_form.is_valid():
         start, end = period_form.cleaned_data["start"], period_form.cleaned_data["end"]
-        invoices = Document.objects.filter(
+        scope = Document.objects.filter(
             company=company, status__in=EXPORTABLE_STATUSES, invoice_date__range=(start, end),
-        ).order_by("invoice_date", "invoice_number", "id")
+        )
+        invoices = purchase_register_documents(scope).order_by("invoice_date", "invoice_number", "id")
         if not submitted:
             invoices = invoices.only("filename", "seller_name", "seller_tax_code", "invoice_symbol",
                                      "invoice_number", "invoice_date")
@@ -43,6 +77,8 @@ def reconcile_register(request):
             period = {"start": start, "end": end, "invoices": invoices}
 
     if submitted and period and form.is_valid():
+        if selected_export is None:
+            invoices = [exported_invoice(invoice) for invoice in invoices]
         workbook = form.cleaned_data["workbook"]
         try:
             rows, issues, unresolved_keys, outside_period, worksheet, structure = read_register(workbook.read(), start, end)
@@ -56,7 +92,7 @@ def reconcile_register(request):
                 ) % {"workbook": workbook.name})
             else:
                 matches, exceptions = reconcile(invoices, rows, unresolved_keys)
-                workspace_keys = {(doc.seller_tax_code, doc.invoice_symbol, doc.invoice_number) for doc in invoices}
+                workspace_keys = {tuple(invoice[field] for field in KEY_FIELDS) for invoice in invoices}
                 no_shared_invoices = bool(workspace_keys and rows and not any(row.key in workspace_keys for row in rows))
                 run = ReconciliationRun.objects.create(
                     company=company, actor=request.user, invoice_date_from=start, invoice_date_to=end,
@@ -64,12 +100,14 @@ def reconcile_register(request):
                     exception_count=len(exceptions),
                     snapshot={"matches": matches, "exceptions": exceptions, "issues": issues,
                               "outside_period": outside_period, "workspace_count": len(invoices), "usable": len(rows),
-                              "no_shared_invoices": no_shared_invoices, **structure},
+                              "no_shared_invoices": no_shared_invoices,
+                              "source_export_id": selected_export.pk if selected_export else None, **structure},
                 )
                 return redirect("reconcile-result", run_id=run.id)
     return render(request, "register/reconciliation/compare.html", {
         "company": company, "period_form": period_form, "form": form, "period": period,
-        "column_names": RECONCILIATION_COLUMNS, "result": None,
+        "column_names": RECONCILIATION_COLUMNS, "result": None, "selected_export": selected_export,
+        "oversized_export": oversized_export, "active_source_ids": active_source_ids,
     })
 
 
@@ -136,8 +174,12 @@ def reconciliation_result(request, run_id):
     active_source_ids = {
         str(source_id) for source_id in Document.objects.filter(company=company, pk__in=source_ids).values_list("pk", flat=True)
     }
+    repeat_export_id = result.get("source_export_id")
+    if repeat_export_id and not Export.objects.filter(company=company, pk=repeat_export_id).exists():
+        repeat_export_id = None
     return render(request, "register/reconciliation/result.html", {
         "company": company, "run": run, "result": result, "active_source_ids": active_source_ids,
+        "repeat_export_id": repeat_export_id,
     })
 
 

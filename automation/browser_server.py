@@ -21,7 +21,7 @@ def main():
     application = StaticFilesHandler(get_wsgi_application())
     call_command("migrate", interactive=False, verbosity=0)
 
-    from automation.django.support.fixtures import reconciliation_sample_xlsx, sample_xlsx
+    from automation.django.support.fixtures import reconciliation_sample_xlsx, sample_workbook_register, sample_xlsx
     from register.models import Company, CompanyCreationCode, Membership
     from register.workspace.registration import hash_code
 
@@ -46,8 +46,10 @@ def main():
 
     data_dir = Path(os.environ["ACCOUNTING_DATA_DIR"])
     (data_dir / "example-invoice.xlsx").write_bytes(sample_xlsx())
+    (data_dir / "invoice-register.xlsx").write_bytes(sample_workbook_register())
     (data_dir / "matching-register.xlsx").write_bytes(sample_xlsx("0000123"))
     (data_dir / "different-register.xlsx").write_bytes(reconciliation_sample_xlsx())
+    (data_dir / "different-total.xlsx").write_bytes(reconciliation_sample_xlsx("VND", total=115000))
     with make_server("127.0.0.1", 0, application, handler_class=QuietRequestHandler) as server:
         print(f"SMARTLEDGER_TEST_URL=http://127.0.0.1:{server.server_port}", flush=True)
         server.serve_forever()

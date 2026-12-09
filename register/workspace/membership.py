@@ -56,6 +56,45 @@ def rename_company(actor_id, company_id, name):
 
 
 @transaction.atomic
+def set_invoice_approval_mode(actor_id, company_id, mode):
+    actor = locked_users(actor_id)[actor_id]
+    if not is_company_manager(actor, company_id, owner_only=True):
+        raise PermissionDenied
+    company = Company.objects.select_for_update().get(pk=company_id)
+    if company.archived_at or mode not in Company.ApprovalMode.values:
+        raise PermissionDenied
+    if company.approval_mode == mode:
+        return
+    previous = company.approval_mode
+    company.approval_mode = mode
+    company.save(update_fields=["approval_mode"])
+    PlatformAuditEvent.objects.create(
+        actor=actor, actor_name=actor.username, company=company, target_name=company.name,
+        action=PlatformAuditEvent.Action.INVOICE_POLICY, before=previous, after=mode,
+    )
+
+
+@transaction.atomic
+def set_tax_identifier(actor_id, company_id, tax_identifier):
+    actor = locked_users(actor_id)[actor_id]
+    if not is_company_manager(actor, company_id, owner_only=True):
+        raise PermissionDenied
+    company = Company.objects.select_for_update().get(pk=company_id)
+    if company.archived_at:
+        raise PermissionDenied
+    if company.tax_identifier == tax_identifier:
+        return
+    previous = company.tax_identifier
+    company.tax_identifier = tax_identifier
+    company.save(update_fields=["tax_identifier"])
+    PlatformAuditEvent.objects.create(
+        actor=actor, actor_name=actor.username, company=company, target_name=company.name,
+        action=PlatformAuditEvent.Action.TAX_IDENTIFIER, before=f"••••{previous[-4:]}" if previous else "",
+        after=f"••••{tax_identifier[-4:]}" if tax_identifier else "",
+    )
+
+
+@transaction.atomic
 def set_company_role(actor_id, target_id, new_role):
     users = locked_users(actor_id, target_id)
     actor, target = users[actor_id], users[target_id]

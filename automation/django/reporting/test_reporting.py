@@ -23,8 +23,10 @@ class ReportingTests(RegisterTestCase):
         response = self.client.post(reverse("batch-export", args=[batch.pk]))
         sheet = load_workbook(BytesIO(b"".join(response.streaming_content)))["Summary"]
         self.assertEqual(list(sheet.values)[1], ("VND", "0000000001", 1, 110000, 100000, 10000))
-        self.assertEqual(Export.objects.get().calculation_options,
-                         {"group_by_supplier": True, "include_source_tax": True})
+        options = Export.objects.get().calculation_options
+        self.assertTrue(options["group_by_supplier"])
+        self.assertTrue(options["include_source_tax"])
+        self.assertEqual(options["purpose"], "reconciliation")
 
     def test_currency_display_preserves_precision(self):
         usd = (SAMPLE.replace(b"VND", b"USD").replace(b"<ThTien>100000", b"<ThTien>2199.10000000")

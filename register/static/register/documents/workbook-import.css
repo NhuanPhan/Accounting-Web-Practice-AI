@@ -1,0 +1,42 @@
+.workbook-panel {
+  margin-block: 1rem;
+}
+
+.workbook-panel h3, .workbook-panel button, .workbook-panel .table-scroll {
+  margin-block-start: 1rem;
+}
+
+.workbook-panel summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.workbook-panel summary + form {
+  margin-top: 1rem;
+}
+
+.workbook-grid {
+  display: grid;
+  gap: .8rem 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+
+.workbook-grid > div {
+  min-width: 0;
+}
+
+.workbook-reselect:not([hidden]) {
+  margin-bottom: .8rem;
+}
+
+.workbook-guidance {
+  margin-top: .8rem;
+}
+
+.workbook-filename {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .5rem 1.2rem;
+  overflow-wrap: anywhere;
+}

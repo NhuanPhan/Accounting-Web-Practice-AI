@@ -50,14 +50,37 @@ def sample_xlsx(invoice_number="0000789"):
     return output.getvalue()
 
 
-def reconciliation_sample_xlsx(currency="USD"):
+def sample_workbook_register(*, changes=None):
+    workbook = Workbook()
+    workbook.active.title = "Cover"
+    workbook.active["A1"] = "Invoice register sample"
+    sheet = workbook.create_sheet("Purchase data")
+    sheet.append(["November invoices"])
+    sheet.append([
+        "Seller name", "MST bên bán", "Ký hiệu", "Internal invoice ref", "Ngày lập", "Currency",
+        "Tổng tiền trước thuế", "Tiền VAT", "Tổng cộng thanh toán", "Tên hàng", "Số lượng", "Đơn giá", "Thành tiền",
+    ])
+    sheet.append(["Demo Supplier", "0000000001", "C26DEMO", "0000411", date(2026, 11, 25), "VND",
+                  100000, 10000, 110000, "Boxes", 2, 30000, 60000])
+    sheet.append(["", "0000000001", "C26DEMO", "0000411", None, "VND",
+                  None, None, 110000, "Labels", 1, 40000, 40000])
+    sheet.append(["Demo Supplier", "0000000001", "C26DEMO", "0000412", "2026-11-26", "USD",
+                  25, 0, 25, "Bags", 5, 5, 25])
+    for address, value in (changes or {}).items():
+        sheet[address] = value
+    output = BytesIO()
+    workbook.save(output)
+    return output.getvalue()
+
+
+def reconciliation_sample_xlsx(currency="USD", *, total=110000):
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Invoices"
     sheet.append(["Seller tax code", "Invoice symbol", "Invoice number", "Export date",
                   "Invoice date", "Currency", "Total", "Total Agency"])
     sheet.append(["0000000001", "C26DEMO", "0000123", date(2026, 1, 1),
-                  date(2026, 11, 25), currency, 110000, 250])
+                  date(2026, 11, 25), currency, total, 250])
     output = BytesIO()
     workbook.save(output)
     return output.getvalue()

@@ -186,8 +186,8 @@ def read_register(raw, start, end):
         raise InvalidRegister(str(error)) from error
 
 
-def reconcile(documents, workbook_rows, unresolved_keys):
-    invoices = {(doc.seller_tax_code, doc.invoice_symbol, doc.invoice_number): doc for doc in documents}
+def reconcile(workspace_invoices, workbook_rows, unresolved_keys):
+    invoices = {tuple(invoice[field] for field in KEY_FIELDS): invoice for invoice in workspace_invoices}
     register = defaultdict(list)
     for row in workbook_rows:
         register[row.key].append(row)
@@ -206,29 +206,19 @@ def reconcile(documents, workbook_rows, unresolved_keys):
         elif row is None:
             reasons = ["Missing from workbook"]
         else:
-            header = invoice.current["header"]
             reasons = []
-            if invoice.invoice_date != row.issued:
+            if invoice["issued"] != row.issued.isoformat():
                 reasons.append("Invoice date differs")
-            if header["currency"] != row.currency:
+            if invoice["currency"] != row.currency:
                 reasons.append("Currency differs")
-            if Decimal(header["total"]) != row.total:
+            if Decimal(invoice["total"]) != row.total:
                 reasons.append("Total differs")
-        pair = {"invoice": invoice_values(invoice) if invoice else None, "workbook": workbook_values(row) if row else None}
+        pair = {"invoice": invoice, "workbook": workbook_values(row) if row else None}
         if reasons:
             exceptions.append({**pair, "key": key, "reasons": reasons, "row_numbers": [item.number for item in rows]})
         else:
             matches.append(pair)
     return matches, exceptions
-
-
-def invoice_values(invoice):
-    header = invoice.current["header"]
-    return {
-        "id": str(invoice.pk), "filename": invoice.filename,
-        "number": invoice.invoice_number, "symbol": invoice.invoice_symbol, "seller_tax_code": invoice.seller_tax_code,
-        "issued": invoice.invoice_date.isoformat(), "currency": header["currency"], "total": header["total"],
-    }
 
 
 def workbook_values(row):

@@ -2,6 +2,7 @@ import uuid
 
 from django.conf import settings
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 from .imports import ImportRecord
 from .workspace import Company
@@ -13,6 +14,20 @@ def original_path(document, filename):
 
 
 class Document(ImportRecord):
+    class Direction(models.TextChoices):
+        UNKNOWN = "", _("Unclassified")
+        PURCHASE = "purchase", _("Purchase invoice")
+        SALE = "sale", _("Sales invoice")
+
+    class ApprovalState(models.TextChoices):
+        DRAFT = "draft", _("Needs confirmation")
+        PENDING = "pending", _("Awaiting approval")
+        CONFIRMED = "confirmed", _("Self-confirmed")
+        APPROVED = "approved", _("Approved")
+        EXCLUDED = "excluded", _("Excluded")
+
+    CONFIRMED_STATES = (ApprovalState.CONFIRMED, ApprovalState.APPROVED)
+
     class Status(models.TextChoices):
         REVIEW = "review", "Needs review"
         READY = "ready", "Ready to export"
@@ -26,6 +41,8 @@ class Document(ImportRecord):
     original = models.FileField(upload_to=original_path)
     digest = models.CharField(max_length=64)
     status = models.CharField(max_length=15, choices=Status.choices)
+    approval_state = models.CharField(max_length=12, choices=ApprovalState.choices, default=ApprovalState.DRAFT)
+    direction = models.CharField(max_length=8, choices=Direction.choices, blank=True)
     uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
     uploaded_at = models.DateTimeField(auto_now_add=True)
     invoice_number = models.CharField(max_length=50, blank=True)
@@ -67,12 +84,26 @@ class Document(ImportRecord):
 
 
 class Review(models.Model):
+    class Action(models.TextChoices):
+        SAVED = "saved", _("Saved corrections")
+        COSTING = "costing", _("Purchase cost saved")
+        SUBMITTED = "submitted", _("Submitted for approval")
+        CONFIRMED = "confirmed", _("Self-confirmed")
+        APPROVED = "approved", _("Approved")
+        RETURNED = "returned", _("Returned for review")
+        WITHDRAWN = "withdrawn", _("Submission withdrawn")
+        EXCLUDED = "excluded", _("Excluded from accounting")
+        REOPENED = "reopened", _("Opened a new revision")
+
     document = models.ForeignKey(Document, related_name="reviews", on_delete=models.PROTECT)
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
     created_at = models.DateTimeField(auto_now_add=True)
     note = models.CharField(max_length=500, blank=True)
     snapshot = models.JSONField()
     approved = models.BooleanField(default=False)
+    action = models.CharField(max_length=12, choices=Action.choices, blank=True)
+    revision = models.PositiveIntegerField(null=True, blank=True)
+    approval_mode = models.CharField(max_length=12, choices=Company.ApprovalMode.choices, blank=True)
 
     class Meta:
         ordering = ["-created_at", "-pk"]

@@ -6,7 +6,7 @@
 {% else %}<a class="back" href="{% url 'register' %}">{% translate "← Supplier invoices" %}</a>{% endif %}
 <div class="page-heading">
   <div><h1>{% if calculation_only %}{% translate "Calculations and export" %}{% else %}{% translate "Batch results" %}{% endif %}</h1>
-    <p>{{ batch.created_at|date:"Y-m-d H:i" }} · {% blocktranslate count count=rows|length %}{{ count }} file{% plural %}{{ count }} files{% endblocktranslate %}</p></div>
+    <p>{{ batch.created_at|date:"Y-m-d H:i" }} · {% if workbook_batch %}{% translate "1 workbook" %}{% else %}{% blocktranslate count count=rows|length %}{{ count }} file{% plural %}{{ count }} files{% endblocktranslate %}{% endif %}</p></div>
   <div class="actions heading-actions">
   {% if batch.completed_at and not calculation_only %}<a class="button outline" href="{% url 'batch-calculations' batch.id %}">{% translate "View calculations" %}</a>{% endif %}
   {% if request.user.membership.can_manage and not calculation_only %}{% include 'register/components/record_actions.html' with kind='batch' record=batch on_record_page=True %}{% endif %}
@@ -21,6 +21,9 @@
 {% if not batch.completed_at %}
 <p class="notice" role="status">{% translate "This batch is still processing or was interrupted. Refresh this page or upload the files again." %}</p>
 {% else %}
+{% if included_count and request.user.membership.can_process %}
+<p class="notice">{% translate "Batch downloads are reconciliation workbooks and may include invoices awaiting confirmation." %}</p>
+{% endif %}
 {% if repeated_count or conflict_count %}
 <section class="notice review-notice" aria-labelledby="duplicate-title">
   <h2 id="duplicate-title">{% translate "Duplicates found" %}</h2>
@@ -35,8 +38,8 @@
 </section>
 {% endif %}
 
-<div class="metrics" aria-label='{% translate "File results" %}'>
-  <div><span>{% translate "Files received" %}</span><strong>{{ rows|length }}</strong></div>
+<div class="metrics" aria-label='{% if workbook_batch %}{% translate "Workbook results" %}{% else %}{% translate "File results" %}{% endif %}'>
+  <div><span>{% if workbook_batch %}{% translate "Invoices in workbook" %}{% else %}{% translate "Files received" %}{% endif %}</span><strong>{{ rows|length }}</strong></div>
   <div><span>{% translate "Ready for Excel" %}</span><strong>{{ included_count }}</strong></div>
   <div><span>{% translate "Excluded from Excel" %}</span><strong>{{ excluded_count }}</strong></div>
 </div>
@@ -96,7 +99,7 @@
 
 {% if not calculation_only %}
 <section class="card document-card" aria-labelledby="files-title">
-  <h2 id="files-title">{% translate "File results" %}</h2>
+  <h2 id="files-title">{% if workbook_batch %}{% translate "Workbook results" %}{% else %}{% translate "File results" %}{% endif %}</h2>
   <div class="table-scroll">
     <table>
       <thead><tr><th scope="col">{% translate "File" %}</th><th scope="col">{% translate "Invoice" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col">{% translate "Details" %}</th>
