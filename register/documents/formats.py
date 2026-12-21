@@ -1,23 +1,16 @@
 from datetime import date, datetime
 from decimal import Decimal
-from io import BytesIO
 from pathlib import PurePath
 
-from pypdf import PdfReader
-from pypdf.errors import PyPdfError
+from openpyxl.utils import get_column_letter, quote_sheetname
 
 from .invoice import HEADER_LABELS, LINE_LABELS, MAX_LINES, MONEY_FIELDS, UnsupportedInvoice, parse_invoice
+from .pdf import parse_pdf_invoice
 from ..excel.labels import INVOICE_COLUMNS_VI, LINE_COLUMNS_VI, column_keys
 from ..excel.reader import InvalidWorkbook, open_workbook
 
 INPUT_TYPES = (".xml", ".pdf", ".xlsx")
 IDENTIFIERS = {"number", "symbol", "seller_tax_code", "buyer_tax_code"}
-PDF_LABELS = {
-    "số hóa đơn": "number", "ký hiệu": "symbol", "ngày lập": "date",
-    "mã số thuế người bán": "seller_tax_code", "tên người bán": "seller_name",
-    "mã số thuế người mua": "buyer_tax_code", "tên người mua": "buyer_name",
-    "tiền tệ": "currency", "tiền trước thuế": "subtotal", "tiền thuế": "tax", "tổng thanh toán": "total",
-}
 
 
 def source_type(filename):
@@ -31,49 +24,8 @@ def parse_invoice_file(filename, raw):
     if extension == ".xlsx":
         return "xlsx-v1", parse_xlsx_invoice(raw)
     if extension == ".pdf":
-        return "pdf-text-v1", parse_pdf_invoice(raw)
+        return "pdf-text-v2", parse_pdf_invoice(raw)
     raise UnsupportedInvoice("Choose an XML, PDF, or XLSX file.")
-
-
-def parse_pdf_invoice(raw):
-    try:
-        reader = PdfReader(BytesIO(raw))
-        if reader.is_encrypted:
-            raise UnsupportedInvoice("Use an unlocked PDF.")
-        if not 0 < len(reader.pages) <= 5:
-            raise UnsupportedInvoice("Use a PDF with one to five pages.")
-        text = "\n".join(page.extract_text() or "" for page in reader.pages)
-    except (PyPdfError, OSError, AttributeError, KeyError, TypeError, ValueError) as error:
-        if isinstance(error, UnsupportedInvoice):
-            raise
-        raise UnsupportedInvoice("This PDF could not be read.") from error
-    if not text.strip():
-        raise UnsupportedInvoice("This PDF has no readable text. Upload its XML or a text-based PDF.")
-    if len(text) > 100_000:
-        raise UnsupportedInvoice("This PDF contains too much extracted text for the pilot.")
-    labels = {label.casefold(): key for key, label in HEADER_LABELS.items()} | PDF_LABELS
-    header, lines = {}, []
-    for row in text.splitlines():
-        label, sep, value = row.partition(":")
-        if not sep:
-            continue
-        value = value.strip()
-        label = label.strip().casefold()
-        if label in ("item", "dòng hàng"):
-            fields = [part.strip() for part in value.split("|")]
-            if len(fields) != len(LINE_LABELS):
-                raise UnsupportedInvoice("Separate the six fields on each PDF item line with |.")
-            if len(lines) == MAX_LINES:
-                raise UnsupportedInvoice(f"Use up to {MAX_LINES} line items.")
-            lines.append(dict(zip(LINE_LABELS, fields, strict=True)))
-        elif label in labels:
-            key = labels[label]
-            if key in header and header[key] != value:
-                raise UnsupportedInvoice("The PDF repeats a header field with a different value.")
-            header[key] = value
-    if not any(header.get(key) for key in ("number", "seller_tax_code", "total")):
-        raise UnsupportedInvoice("Use a text-based invoice matching the PDF example, or upload the original invoice XML.")
-    return {"header": {key: header.get(key, "") for key in HEADER_LABELS}, "lines": lines}
 
 
 def columns_for(cells, labels, translated_labels):
@@ -96,8 +48,8 @@ def invoice_rows(sheet, labels, translated_labels, limit):
     rows = sheet.iter_rows(max_col=30)
     columns = columns_for(next(rows, ()), labels, translated_labels)
     result = []
-    for position, cells in enumerate(rows, start=1):
-        if position > MAX_LINES + 1:
+    for position, cells in enumerate(rows, start=2):
+        if position > MAX_LINES + 2:
             raise UnsupportedInvoice(f"Use up to {MAX_LINES} rows per worksheet.")
         selected = {key: cells[column] for key, column in columns.items()}
         if not any(cell.value is not None for cell in selected.values()):
@@ -105,6 +57,7 @@ def invoice_rows(sheet, labels, translated_labels, limit):
         if len(result) >= limit:
             raise UnsupportedInvoice("Use one invoice per workbook and place its items on the Line items sheet.")
         row = dict.fromkeys(labels, "")
+        fields = {}
         for key, cell in selected.items():
             value = cell.value
             if value is None:
@@ -122,7 +75,8 @@ def invoice_rows(sheet, labels, translated_labels, limit):
                 row[key] = format(number, "f")
             else:
                 row[key] = str(value).strip()
-        result.append(row)
+            fields[key] = {"value": str(value), "path": f"{quote_sheetname(sheet.title)}!{get_column_letter(columns[key] + 1)}{position}"}
+        result.append((row, fields))
     return result
 
 
@@ -136,10 +90,13 @@ def parse_xlsx_invoice(raw):
             headers = invoice_rows(header_sheet, HEADER_LABELS, INVOICE_COLUMNS_VI, 1)
             if not headers:
                 raise UnsupportedInvoice("Enter one invoice below the Excel header.")
-            lines = (
+            line_rows = (
                 invoice_rows(sheets["Line items"], LINE_LABELS, LINE_COLUMNS_VI, MAX_LINES)
                 if "Line items" in sheets else []
             )
-            return {"header": headers[0], "lines": lines}
+            header, header_source = headers[0]
+            return {"header": header, "lines": [row for row, _ in line_rows],
+                    "source_fields": {"header": header_source, "lines": [source for _, source in line_rows]},
+                    "source_provenance": {"worksheet": header_sheet.title}}
     except InvalidWorkbook as error:
         raise UnsupportedInvoice(str(error)) from error

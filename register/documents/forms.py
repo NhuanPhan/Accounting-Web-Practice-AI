@@ -2,6 +2,7 @@ from django import forms
 from django.forms import formset_factory
 from django.utils.translation import gettext, gettext_lazy as _
 
+from ..models import Document
 from .invoice import HEADER_LABELS, HEADER_LIMITS, LINE_LABELS, MAX_LINES, REQUIRED_HEADER, decimal_text
 
 
@@ -27,6 +28,7 @@ class HeaderForm(forms.Form):
     subtotal = ExactNumberField(max_length=28, required=False)
     tax = ExactNumberField(max_length=28, required=False)
     total = ExactNumberField(max_length=28)
+    direction = forms.ChoiceField(label=_("Invoice direction"), choices=Document.Direction.choices, required=False)
     note = forms.CharField(label=_("Note"), max_length=500, required=False, widget=forms.Textarea(attrs={"rows": 2}))
     revision = forms.IntegerField(min_value=0, widget=forms.HiddenInput)
 
@@ -62,6 +64,13 @@ class LineForm(forms.Form):
         super().__init__(*args, **kwargs)
         for name, label in LINE_LABELS.items():
             self.fields[name].label = gettext(label)
+
+
+class ApprovalActionForm(forms.Form):
+    revision = forms.IntegerField(min_value=0, widget=forms.HiddenInput)
+    submission = forms.IntegerField(min_value=1, required=False, widget=forms.HiddenInput)
+    note = forms.CharField(label=_("Note"), max_length=500, required=False,
+                           widget=forms.Textarea(attrs={"rows": 2}))
 
 
 LineFormSet = formset_factory(LineForm, extra=0, max_num=MAX_LINES, validate_max=True, absolute_max=MAX_LINES)

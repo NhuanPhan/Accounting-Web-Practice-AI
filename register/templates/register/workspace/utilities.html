@@ -54,6 +54,15 @@
         {% endif %}
       </div>
     </details>
+    {% if request.user.membership.can_process %}
+    <details name="user-guide">
+      <summary>{% translate "Import an Excel register" %}</summary>
+      <div class="guide-content">
+        <p>{% translate "Choose a worksheet and match its columns. Preview invoice groups and source rows before importing." %}</p>
+        <div class="actions"><a href="{% url 'import-workbook' %}">{% translate "Import an Excel register" %}</a></div>
+      </div>
+    </details>
+    {% endif %}
     <details name="user-guide">
       <summary>{% translate "Review and correct" %}</summary>
       <div class="guide-content">
@@ -66,6 +75,13 @@
       <div class="guide-content">
         <p>{% translate "Open View calculations to check totals by currency. Select Download Excel to save the workbook. For a partial export, review the excluded files and confirm that only ready invoices should be exported." %}</p>
         <p>{% translate "Use the supplier, tax rate and invoice check views to investigate differences. Each currency is totaled separately and VAT uses the recorded source amounts." %}</p>
+      </div>
+    </details>
+    <details name="user-guide">
+      <summary>{% translate "Invoice summary by period" %}</summary>
+      <div class="guide-content">
+        <p>{% translate "Set the workspace tax identifier in Settings. Review the direction and approve the invoice, then open Invoice summary and choose the dates." %}</p>
+        <div class="actions"><a href="{% url 'invoice-period' %}">{% translate "Invoice summary" %}</a></div>
       </div>
     </details>
     <details name="user-guide">

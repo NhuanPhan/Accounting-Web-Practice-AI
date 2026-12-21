@@ -1,0 +1,11 @@
+{% load i18n %}
+<section class="card review-card" aria-labelledby="invoice-source-title">
+  <h2 id="invoice-source-title">{% translate "Invoice source" %}</h2>
+  <dl class="field-grid">
+    <div><dt>{% translate "Company" %}</dt><dd>{{ company.name }}</dd></div>
+    <div><dt>{% translate "Uploaded by" %}</dt><dd>{{ document.uploaded_by.get_username|default:"—" }}</dd></div>
+    <div><dt>{% translate "Imported at" %}</dt><dd>{{ document.uploaded_at|date:"Y-m-d H:i" }}</dd></div>
+    {% if document.current %}<div><dt>{% translate "Invoice direction" %}</dt><dd>{{ document.get_direction_display }}</dd></div>{% endif %}
+    {% if document.extracted.source_provenance.worksheet %}<div><dt>{% translate "Worksheet" %}</dt><dd>{{ document.extracted.source_provenance.worksheet }}</dd></div>{% endif %}
+  </dl>
+</section>

@@ -1,7 +1,7 @@
 {% extends 'register/base.html' %}
 {% load i18n static %}
 {% block scripts %}
-<script src="{% static 'register/reconciliation/workbook-picker.js' %}" defer></script>
+<script type="module" src="{% static 'register/components/workbook-picker.js' %}"></script>
 {% endblock %}
 {% block title %}{% translate "Reconcile invoices" %}{% endblock %}
 {% block content %}
@@ -42,6 +42,12 @@
 
 <section class="card review-card reconcile-source" aria-labelledby="smartledger-source-title">
   <h2 id="smartledger-source-title">{% translate "SmartLedger invoices" %} <span class="reconcile-source-name">{{ company.name }}</span></h2>
+  {% if selected_export %}
+  <p>{% translate "Saved Excel export" %} #{{ selected_export.pk }} · {{ selected_export.created_at|date:"Y-m-d H:i" }}</p>
+  <p>{% translate "This comparison uses the invoice versions and dates saved with the export." %}</p>
+  {% if oversized_export %}<p class="notice" role="status">{% translate "This export exceeds the comparison limit of 1,000 invoices." %}</p>{% endif %}
+  <p><a href="{% url 'reconcile' %}">{% translate "Choose a different invoice period" %}</a></p>
+  {% else %}
   <p>{% translate "Choose the invoice dates and review the files SmartLedger will use." %}</p>
   <form method="get" action="{% url 'reconcile' %}">
     {{ period_form.non_field_errors }}
@@ -51,6 +57,7 @@
     </div>
     <div class="actions"><button class="button outline" type="submit">{% translate "Preview SmartLedger invoices" %}</button></div>
   </form>
+  {% endif %}
   {% if period %}
   <div class="reconcile-preview">
     <p id="preview-count">{% blocktranslate count count=period.invoices|length %}{{ count }} invoice selected{% plural %}{{ count }} invoices selected{% endblocktranslate %} · {{ period.start|date:"Y-m-d" }} – {{ period.end|date:"Y-m-d" }}</p>
@@ -66,10 +73,17 @@
         <tbody>
           {% for invoice in period.invoices %}
           <tr>
+            {% if selected_export %}
+            <td>{% if invoice.id in active_source_ids %}<a href="{% url 'review' invoice.id %}{% if invoice.decision_id %}#review-{{ invoice.decision_id }}{% endif %}">{{ invoice.filename }}</a>{% else %}{{ invoice.filename }}{% endif %}<small>{% translate "Version" %} {{ invoice.revision }}</small></td>
+            <td>{{ invoice.seller_name }}<small>{{ invoice.seller_tax_code }}</small></td>
+            <td>{{ invoice.number }}<small>{{ invoice.symbol }}</small></td>
+            <td>{{ invoice.issued }}</td>
+            {% else %}
             <td><a href="{% url 'review' invoice.id %}">{{ invoice.filename }}</a></td>
             <td>{{ invoice.seller_name }}<small>{{ invoice.seller_tax_code }}</small></td>
             <td>{{ invoice.invoice_number }}<small>{{ invoice.invoice_symbol }}</small></td>
             <td>{{ invoice.invoice_date|date:"Y-m-d" }}</td>
+            {% endif %}
           </tr>
           {% endfor %}
         </tbody>
@@ -89,22 +103,15 @@
   <p class="reconcile-scope">{% translate "Invoice dates used for both sources" %} · {{ period.start|date:"Y-m-d" }} – {{ period.end|date:"Y-m-d" }}</p>
   <form method="post" action="{% url 'reconcile' %}" enctype="multipart/form-data">
     {% csrf_token %}
+    {% if selected_export %}<input name="export" type="hidden" value="{{ selected_export.pk }}">
+    {% else %}
     <input name="start" type="hidden" value="{{ period.start|date:'Y-m-d' }}">
     <input name="end" type="hidden" value="{{ period.end|date:'Y-m-d' }}">
+    {% endif %}
     {{ form.non_field_errors }}
     <div class="reconcile-workbook">
         {{ form.workbook.label_tag }}
-        <div class="workbook-picker" data-workbook-picker>
-          {{ form.workbook }}
-          <div class="workbook-picker-content" hidden>
-            <span class="workbook-picker-icon" aria-hidden="true"><span class="nav-icon documents-icon"></span></span>
-            <div class="workbook-picker-text">
-              <span data-workbook-name aria-live="polite">{% translate "No workbook selected" %}</span>
-              <small>.xlsx · 2 MB</small>
-            </div>
-            <span class="button outline workbook-picker-action" aria-hidden="true">{% translate "Choose Excel file" %}</span>
-          </div>
-        </div>
+        {% include "register/components/workbook_picker.html" with field=form.workbook only %}
         {{ form.workbook.errors }}
     </div>
     <div class="actions"><button class="button primary" type="submit">{% translate "Compare registers" %}</button></div>

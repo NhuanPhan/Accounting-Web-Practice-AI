@@ -1,0 +1,9 @@
+{% load i18n %}
+<div class="table-scroll">
+  <table class="source-field-table">
+    <thead><tr><th scope="col">{% translate "Field" %}</th><th scope="col">{% translate "Source value" %}</th><th scope="col">{% translate "Source location" %}</th></tr></thead>
+    <tbody>{% for row in rows %}
+      <tr><th scope="row">{% translate row.label %}</th><td>{{ row.value|default:'—' }}</td><td>{{ row.location|default:'—' }}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+</div>

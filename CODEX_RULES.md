@@ -29,7 +29,7 @@
 | Nghiệp vụ hoặc phân quyền | Chạy test Django liên quan. Kiểm tra ca thành công và ca lỗi tương ứng, gồm truy cập khác công ty khi chạm đến quyền hoặc phạm vi dữ liệu. |
 | Giao diện hoặc luồng người dùng | Chạy Playwright liên quan. Kiểm tra thao tác thực tế và thông báo lỗi khi có. |
 | Schema | Kiểm tra migration và chạy test trên cơ sở dữ liệu thử. |
-| Trước khi phát hành | Chạy cả Django và Playwright, lưu log và ảnh qua **Deployment evidence**. |
+| Bàn giao bản build ứng dụng | Chạy cả Django và Playwright, lưu log và ảnh qua **Deployment evidence**. |
 
 Trên Windows, dùng `.\run-tests.ps1` cho Django hoặc `.\run-tests.ps1 -Browser` để chạy thêm Playwright. Dùng `.\run-tests.ps1 -DeploymentEvidence` để lưu log và ảnh. Xem [hướng dẫn kiểm thử](docs/TEST_AUTOMATION.md) để dùng Edge hoặc chạy trực tiếp.
 
@@ -38,4 +38,9 @@ Trên Windows, dùng `.\run-tests.ps1` cho Django hoặc `.\run-tests.ps1 -Brows
 - **Summary** ghi vấn đề, kết quả và mô-đun chính đã sửa.
 - **Testing** ghi ca đã chạy, kết quả và link GitHub Actions hoặc minh chứng.
 - **Handoff** ghi migration, thay đổi cấu hình, phụ thuộc giữa các PR và điểm cần kiểm tra trên staging, nếu có.
-- Khi báo hoàn tất, ghi kết quả kiểm tra thực tế. Nếu một kiểm tra chưa chạy hoặc chưa đạt, nêu cụ thể để người review biết phần còn phải xác minh.
+
+## Bàn giao sau mỗi lần build ứng dụng
+
+- **Web preview.** Khởi chạy bản dev trên nhánh bàn giao, xác minh URL mở được và gửi link trực tiếp. Mở Web Preview khi công cụ hỗ trợ. Ghi môi trường và bộ dữ liệu đang dùng để review.
+- **Automation.** Ghi số ca đạt trên tổng số ca Django và Playwright, số ảnh, số ca Playwright có ảnh trên tổng số ca Playwright. Gắn link `summary.json`, `execution.log` và ảnh minh chứng hoặc thư mục `screenshots/` của lượt Deployment Evidence.
+- **Trạng thái bàn giao.** Ghi nhánh, commit đã kiểm thử và những phần cần review trước mốc tiếp theo. Nếu web chưa mở được, test chưa chạy, chưa đạt hoặc thiếu ảnh, ghi rõ phần còn thiếu và lý do.

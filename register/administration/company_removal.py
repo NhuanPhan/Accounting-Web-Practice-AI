@@ -67,7 +67,7 @@ def remove_company(actor_id, company_id, token, *, confirmed):
     RemovedCompanyFile.objects.bulk_create([
         RemovedCompanyFile(company_reference=company.pk, kind=kind, name=name)
         for kind, names in (
-            ("original", documents.values_list("original", flat=True)),
+            ("original", documents.order_by().values_list("original", flat=True).distinct()),
             ("export", exports.values_list("file", flat=True)),
         )
         for name in names if name

@@ -35,13 +35,14 @@ class DocumentsTests(RegisterTestCase):
         response = self.client.post(reverse("export"))
         self.assertEqual(response.status_code, 200)
         workbook = load_workbook(BytesIO(b"".join(response.streaming_content)))
-        self.assertEqual(workbook.sheetnames, ["Invoices", "Line items"])
+        self.assertEqual(workbook.sheetnames, ["Invoices", "Line items", "Thông tin xuất"])
         self.assertEqual(workbook["Invoices"]["B2"].value, "0000123")
         self.assertEqual(workbook["Invoices"]["F2"].value, "=1+1")
         self.assertEqual(workbook["Invoices"]["F2"].data_type, "s")
         self.assertEqual(workbook["Invoices"]["L2"].value, 110000)
         self.assertEqual(workbook["Line items"]["H2"].value, 100000)
-        self.assertEqual(Export.objects.get().documents, [{"id": str(document.id), "revision": 1}])
+        self.assertEqual(Export.objects.get().documents[0]["id"], str(document.id))
+        self.assertEqual(Export.objects.get().documents[0]["revision"], 1)
 
     def test_multi_invoice_xml_is_unsupported(self):
         invoice = SAMPLE.split(b"\n", 1)[1]
@@ -61,7 +62,8 @@ class DocumentsTests(RegisterTestCase):
         first = Document.objects.get(filename="a.xml")
         second = Document.objects.get(filename="b.xml")
         self.assertContains(self.client.get(reverse("review", args=[first.pk])), "Possible duplicate")
-        self.assertContains(self.review(first), "Invoice approved.")
+        self.assertContains(self.review(first), "Explain why this invoice should be used")
+        self.assertContains(self.review(first, note="Matched the supplier copy"), "Invoice approved.")
         self.assertContains(self.review(second), "is already approved")
         self.assertEqual(Document.objects.filter(status=Document.Status.APPROVED).count(), 1)
 

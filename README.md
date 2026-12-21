@@ -19,6 +19,11 @@ The script installs the application in `.venv`, applies migrations and starts [S
 - [Handover](docs/phase-1/HANDOVER.md) for delivered workflows, current limits and staging checks.
 - [Sample XML](samples/example-invoice.xml) and [sample text-based PDF](register/static/register/smartledger-invoice-example.pdf) for a local trial.
 
+## Phase 2 review
+
+- [Illustrated Phase 2 user guide (Word, Vietnamese)](docs/phase-2/SmartLedger-User-Guide-Phase-2.docx) follows a worked example from sign-in through approval, month-end totals and comparison. Use the [matching XML, PDF and Excel practice files](samples/phase-2/README.md).
+- [Invoice expansion guide (Vietnamese)](docs/phase-2/INVOICE_EXPANSION.md) covers source fields, spreadsheet import, review and the period summary.
+
 ## Project structure
 
 | Path | Purpose |

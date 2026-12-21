@@ -1,0 +1,16 @@
+{% load i18n %}
+<div class="workbook-picker" data-workbook-picker>
+  {% if field %}
+    {{ field }}
+  {% else %}
+    <input type="file" id="{{ input_id }}" name="workbook" accept=".xlsx" required{% if description_id %} aria-describedby="{{ description_id }}"{% endif %}>
+  {% endif %}
+  <div class="workbook-picker-content" hidden>
+    <span class="workbook-picker-icon" aria-hidden="true"><span class="nav-icon documents-icon"></span></span>
+    <div class="workbook-picker-text">
+      <span data-workbook-name aria-live="polite">{% translate "No workbook selected" %}</span>
+      <small>.xlsx · 2 MB</small>
+    </div>
+    <span class="button outline workbook-picker-action" aria-hidden="true">{% translate "Choose Excel file" %}</span>
+  </div>
+</div>

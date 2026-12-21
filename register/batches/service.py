@@ -1,11 +1,19 @@
 from django.db import IntegrityError, transaction
+from django.db.models import Count, Q, Value
+from django.db.models.functions import Least
 
 from ..documents.formats import INPUT_TYPES, source_type
 from ..documents.ingestion import EXPORTABLE_STATUSES, ingest, matching_documents
 from ..documents.invoice import MAX_FILE_BYTES, batch_validation, normalized_invoice
+from ..documents.workbook_register import WORKBOOK_REGISTER_VERSION
 from ..models import Document, UploadBatchItem
 
 REPEATED_FILE = "The same file appears earlier in this batch."
+
+
+def batch_file_count():
+    workbook_item = Q(items__document__schema_version=WORKBOOK_REGISTER_VERSION)
+    return Count("items", filter=~workbook_item) + Least(Value(1), Count("items", filter=workbook_item))
 
 
 def process_batch(batch, user, files):
@@ -28,14 +36,20 @@ def process_batch(batch, user, files):
         items.append(UploadBatchItem(batch=batch, position=position, filename=file.name,
                                      document=document, skipped_reason=reason))
     UploadBatchItem.objects.bulk_create(items)
+    mark_batch_items_ready(items)
+
+
+def mark_batch_items_ready(items):
     for item in items:
         document = item.document
         if (item.skipped_reason or document.status != Document.Status.REVIEW
+                or document.approval_state != Document.ApprovalState.DRAFT
                 or batch_validation(document.current) or matching_documents(document).exists()):
             continue
         try:
             with transaction.atomic():
                 Document.objects.filter(pk=document.pk, status=Document.Status.REVIEW,
+                                        approval_state=Document.ApprovalState.DRAFT,
                                         revision=document.revision).update(
                     status=Document.Status.READY, normalized=normalized_invoice(document.current))
         except IntegrityError:
@@ -59,6 +73,10 @@ def batch_results(batch):
             status, reasons = "Excluded", [item.skipped_reason]
             if item.skipped_reason == REPEATED_FILE:
                 duplicate = "identical"
+        elif document.approval_state == Document.ApprovalState.EXCLUDED:
+            status, reasons = "Excluded", []
+        elif document.approval_state == Document.ApprovalState.PENDING:
+            status, reasons = Document.ApprovalState.PENDING.label, []
         elif document.status == Document.Status.REVIEW:
             status, reasons = document.get_status_display(), batch_validation(document.current)
             if matching_documents(document).exists():

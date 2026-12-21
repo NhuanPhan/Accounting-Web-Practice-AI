@@ -13,11 +13,15 @@
     </div>
     <div class="actions heading-actions">
       <a class="button outline" href="{% url 'reconcile-history' %}">{% translate "Reconciliation history" %}</a>
-      <a class="button primary" href="{% url 'reconcile' %}?start={{ run.invoice_date_from|date:'Y-m-d' }}&amp;end={{ run.invoice_date_to|date:'Y-m-d' }}">{% translate "New comparison" %}</a>
+      <a class="button primary" href="{% url 'reconcile' %}?{% if repeat_export_id %}export={{ repeat_export_id }}{% else %}start={{ run.invoice_date_from|date:'Y-m-d' }}&amp;end={{ run.invoice_date_to|date:'Y-m-d' }}{% endif %}">{% translate "New comparison" %}</a>
     </div>
   </div>
   <dl class="card field-grid reconcile-results-guide" aria-label="{% translate 'Sources compared' %}">
-    <div><dt>{% translate "SmartLedger workspace" %}</dt><dd>{{ company.name }}</dd></div>
+    <div><dt>{% translate "SmartLedger workspace" %}</dt><dd>{{ company.name }}
+      {% if result.source_export_id %}
+      <small>{% if repeat_export_id %}<a href="{% url 'download-export' repeat_export_id %}">{% endif %}{% translate "Saved Excel export" %} #{{ result.source_export_id }}{% if repeat_export_id %}</a>{% endif %}</small>
+      {% endif %}
+    </dd></div>
     <div><dt>{% translate "Excel register" %}</dt><dd><span>{{ run.workbook_name }}</span><small>{% translate "Worksheet" %} {{ run.worksheet }}</small></dd></div>
     <div><dt>{% translate "Invoice date range" %}</dt><dd>{{ run.invoice_date_from|date:"Y-m-d" }} – {{ run.invoice_date_to|date:"Y-m-d" }}</dd></div>
   </dl>
@@ -83,7 +87,7 @@
           <td>{{ item.key.0 }}</td>
           <td>{{ item.key.2 }}<small>{{ item.key.1 }}</small></td>
           <td>{% if item.invoice %}
-            {% if item.invoice.id in active_source_ids %}<a href="{% url 'review' item.invoice.id %}">{% endif %}{{ item.invoice.total|money_amount:item.invoice.currency }} {{ item.invoice.currency }}{% if item.invoice.id in active_source_ids %}</a>{% endif %}
+            {% if item.invoice.id in active_source_ids %}<a href="{% url 'review' item.invoice.id %}{% if result.source_export_id and item.invoice.decision_id %}#review-{{ item.invoice.decision_id }}{% endif %}">{% endif %}{{ item.invoice.total|money_amount:item.invoice.currency }} {{ item.invoice.currency }}{% if item.invoice.id in active_source_ids %}</a>{% endif %}
             <small>{{ item.invoice.issued }} · {{ item.invoice.filename }}</small>{% else %}—{% endif %}</td>
           <td>{% if item.workbook %}{{ item.workbook.total|money_amount:item.workbook.currency }} {{ item.workbook.currency }}
             {% for field in item.fields %}
@@ -108,6 +112,7 @@
         {% if item.fields or item.excel_rows %}
         <tr class="reconcile-difference" id="reconcile-difference-{{ forloop.counter }}" hidden>
           <td colspan="5">
+              {% if result.source_export_id and item.invoice %}<p>{% translate "Version" %} {{ item.invoice.revision }} · {{ item.invoice.filename }}</p>{% endif %}
               {% if item.fields %}
               <dl class="reconcile-difference-values">{% for field in item.fields %}
                 <div{% if field.differs %} class="field-differs"{% endif %}>

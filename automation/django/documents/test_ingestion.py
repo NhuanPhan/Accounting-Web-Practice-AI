@@ -1,3 +1,4 @@
+from decimal import localcontext
 from io import BytesIO
 
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -5,6 +6,7 @@ from django.test import Client
 from django.urls import reverse
 from openpyxl import load_workbook
 
+from register.documents.invoice import invoice_warnings, parse_invoice
 from register.models import Document, Export, UploadBatch
 
 from ..support.base import RegisterTestCase
@@ -12,6 +14,52 @@ from ..support.fixtures import SAMPLE, SAMPLE_PDF_PATH, sample_pdf, sample_xlsx
 
 
 class IngestionTests(RegisterTestCase):
+    def test_xml_vat_mismatch_stays_in_review(self):
+        raw = SAMPLE.replace(
+            b"<TToan>",
+            b"<TToan><THTTLTSuat>"
+            b"<LTSuat><TSuat>10%</TSuat><ThTien>99500</ThTien><TThue>9950</TThue></LTSuat>"
+            b"</THTTLTSuat>",
+        )
+        page, batch = self.upload_batch(("vat-mismatch.xml", raw))
+        document = batch.items.get().document
+        self.assertEqual(document.status, Document.Status.REVIEW)
+        self.assertContains(page, "The XML VAT breakdown subtotal differs from the stated subtotal.")
+        self.assertContains(page, "The XML VAT breakdown tax differs from the stated tax.")
+        self.assertEqual(document.extracted["vat_breakdown"][0]["tax"], "9950")
+        self.assertEqual(document.current["header"]["total"], "110000")
+        with document.original.open("rb") as source:
+            self.assertEqual(source.read(), raw)
+
+    def test_xml_invalid_vat_amount_is_flagged_once(self):
+        raw = SAMPLE.replace(
+            b"<TToan>",
+            b"<TToan><THTTLTSuat>"
+            b"<LTSuat><TSuat>10%</TSuat><ThTien>Infinity</ThTien><TThue>NaN</TThue></LTSuat>"
+            b"</THTTLTSuat>",
+        )
+        _, invoice = parse_invoice(raw)
+        self.assertEqual(invoice_warnings(invoice), ["One or more XML VAT amounts use an unsupported number format."])
+
+    def test_absent_exempt_vat_is_not_treated_as_zero(self):
+        raw = SAMPLE.replace(
+            b"<TToan>",
+            b"<TToan><THTTLTSuat>"
+            b"<LTSuat><TSuat>10%</TSuat><ThTien>95000</ThTien><TThue>9500</TThue></LTSuat>"
+            b"<LTSuat><TSuat>KCT</TSuat><ThTien>5000</ThTien></LTSuat>"
+            b"</THTTLTSuat>",
+        )
+        _, invoice = parse_invoice(raw)
+        self.assertEqual(invoice["vat_breakdown"][1]["tax"], "")
+        self.assertEqual(invoice_warnings(invoice), [])
+
+    def test_amount_validation_uses_exact_decimal_precision(self):
+        _, invoice = parse_invoice(SAMPLE)
+        invoice["header"].update(subtotal="100000.12345678", tax="10000.00000001", total="110000.12345679")
+        with localcontext() as context:
+            context.prec = 4
+            self.assertEqual(invoice_warnings(invoice), [])
+
     def test_imports_xml_pdf_and_xlsx(self):
         pdf, xlsx = sample_pdf(), sample_xlsx()
         page, batch = self.upload_batch(("input.xml", SAMPLE), ("input.pdf", pdf), ("input.xlsx", xlsx))

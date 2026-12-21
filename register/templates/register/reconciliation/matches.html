@@ -14,8 +14,9 @@
           <tr>
             <th scope="col">{% translate "Compared field" %}</th>
             <th scope="col">SmartLedger
-              {% if invoice.id in active_source_ids %}<a href="{% url 'review' invoice.id %}">{{ invoice.filename }}</a>
+              {% if invoice.id in active_source_ids %}<a href="{% url 'review' invoice.id %}{% if result.source_export_id and invoice.decision_id %}#review-{{ invoice.decision_id }}{% endif %}">{{ invoice.filename }}</a>
               {% else %}<small>{{ invoice.filename }}</small>{% endif %}
+              {% if result.source_export_id %}<small>{% translate "Version" %} {{ invoice.revision }}</small>{% endif %}
             </th>
             <th scope="col">{% translate "Company Excel" %}<small>{% blocktranslate with row=row.number %}Row {{ row }}{% endblocktranslate %}</small></th>
           </tr>

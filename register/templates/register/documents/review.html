@@ -5,13 +5,16 @@
 {% if batch %}<a class="back" href="{% url 'batch' batch.id %}">{% translate "← Batch results" %}</a>
 {% else %}<a class="back" href="{% url 'register' %}">{% translate "← Supplier invoices" %}</a>{% endif %}
 <div class="page-heading">
-  <div><h1>{{ document.filename }}</h1><p><span class="status {{ document.status }}">{% translate document.get_status_display %}</span>
-    {% if document.schema_version %} · {% blocktranslate with version=document.schema_version %}XML version {{ version }}{% endblocktranslate %}{% endif %}</p></div>
+  <div><h1>{{ document.filename }}</h1><p><span class="status {{ document.status }}">{% if document.status == 'ready' or document.status == 'approved' %}{% translate "Ready for reconciliation" %}{% else %}{% translate document.get_status_display %}{% endif %}</span>
+    {% if document.schema_version and source_type == '.xml' %} · {% blocktranslate with version=document.schema_version %}XML version {{ version }}{% endblocktranslate %}{% endif %}
+    {% if source_type == '.pdf' %} · PDF{% elif source_type == '.xlsx' %} · Excel{% endif %}</p></div>
   <div class="actions heading-actions">
     <a class="button outline" href="{% url 'original' document.id %}">{% translate "Download original" %}</a>
     {% include 'register/components/record_actions.html' with kind='document' record=document on_record_page=True %}
   </div>
 </div>
+
+{% include 'register/documents/source_provenance.html' %}
 
 {% if document.error %}<div class="notice error" role="status">{% translate document.error %}</div>{% endif %}
 <section class="card review-card related-batches" id="related-batches" aria-labelledby="related-batches-title">
@@ -23,8 +26,21 @@
   <h2 id="checks-title">{% translate "Items to check" %}</h2>
   <ul>
     {% for warning in warnings %}<li>{% translate warning %}</li>{% endfor %}
-    {% for match in matches %}<li>{% translate "Possible duplicate with" %} <a href="{% url 'review' match.id %}">{{ match.filename }}</a> ({% translate match.get_status_display %}).</li>{% endfor %}
+    {% for match in matches %}<li>{% translate "Possible duplicate with" %} <a href="{% url 'review' match.document.id %}">{{ match.document.filename }}</a>.
+      {% if match.differences %}{% translate "Fields that differ" %} · {% for field in match.differences %}{% translate field %}{% if not forloop.last %}, {% endif %}{% endfor %}
+      {% else %}{% translate "Same invoice date, currency and totals on file." %}{% endif %}
+    </li>{% endfor %}
   </ul>
+</section>
+{% endif %}
+
+{% if relation_label %}
+<section class="card review-card" aria-labelledby="invoice-relation-title">
+  <h2 id="invoice-relation-title">{% translate relation_label %}</h2>
+  <p>{% translate "This relationship comes from the source XML. Review the original invoice before deciding how to account for the change." %}</p>
+  {% if original_candidates %}
+  <ul class="history">{% for candidate in original_candidates %}<li><a href="{% url 'review' candidate.pk %}">{{ candidate.filename }}</a> · {{ candidate.invoice_date|date:'Y-m-d' }}</li>{% endfor %}</ul>
+  {% else %}<p>{% translate "No matching original invoice in this workspace." %}</p>{% endif %}
 </section>
 {% endif %}
 
@@ -61,12 +77,9 @@
   </section>
   <section class="card review-card">
     {{ header_form.note.label_tag }}{{ header_form.note }}{{ header_form.note.errors }}
-    <p class="form-hint">{% if batch %}{% translate "Add a note when correcting values or confirming an exception." %}
-      {% else %}{% translate "A note is required when saving a correction or approving with a remaining warning." %}{% endif %}</p>
+    <p class="form-hint">{% translate "Add a reason when saving corrections." %}</p>
     <div class="actions">
       <button class="button outline" name="action" value="save" type="submit">{% translate "Save corrections" %}</button>
-      {% if not batch or warnings or matches %}<button class="button primary" name="action" value="approve" type="submit">
-        {% if batch %}{% translate "Confirm for export" %}{% else %}{% translate "Approve invoice" %}{% endif %}</button>{% endif %}
     </div>
   </section>
 </form>
@@ -78,9 +91,42 @@
 </section>
 {% endif %}
 
-{% if source_header %}
+{% if has_invoice_data %}
+<section class="card review-card" id="invoice-approval" aria-labelledby="invoice-approval-title">
+  <h2 id="invoice-approval-title">{% translate "Invoice approval" %}</h2>
+  <p><strong>{{ document.get_approval_state_display }}</strong> · {% blocktranslate with revision=document.revision %}Revision {{ revision }}{% endblocktranslate %}</p>
+  {% if legacy_approval %}<p>{% translate "This invoice has a Phase 1 approval. Confirm the current revision to include it in an approved export." %}</p>{% endif %}
+  {% if pending_submission %}
+  <p>{% blocktranslate with actor=pending_submission.actor.username|default:_("Former user") %}Submitted by {{ actor }}. A different company owner must approve this revision.{% endblocktranslate %}</p>
+  {% if pending_submission.note %}<p>{{ pending_submission.note }}</p>{% endif %}
+  {% elif document.approval_state == 'draft' %}
+  <p>{% translate "The actions below use the saved values. Save any corrections before confirming or submitting this revision." %}</p>
+  {% endif %}
+  {% if approval_form %}
+  <form method="post">
+    {% csrf_token %}
+    {{ approval_form.revision }}{{ approval_form.submission }}
+    {{ approval_form.revision.errors }}{{ approval_form.submission.errors }}{{ approval_form.non_field_errors }}
+    {% if approval_actions %}
+    {{ approval_form.note.label_tag }}{{ approval_form.note }}{{ approval_form.note.errors }}
+    <p class="form-hint">{% translate "Add a reason for unresolved warnings, returns, exclusions or starting a new revision." %}</p>
+    <div class="actions">
+      {% for action, label in approval_actions %}
+      <button class="button {% if action == 'confirm' or action == 'submit' or action == 'approve_final' %}primary{% else %}outline{% endif %}"
+              type="submit" name="action" value="{{ action }}">{% translate label %}</button>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if source_fields.header %}
+{% include 'register/documents/source_fields.html' %}
+{% elif source_header %}
 <details class="card review-card source">
-  <summary>{% translate "Fields extracted from the original XML" %}</summary>
+  <summary>{% translate "Fields extracted from the original file" %}</summary>
   <dl class="field-grid">{% for label, value in source_header %}<div><dt>{% translate label %}</dt><dd>{{ value|default:'—' }}</dd></div>{% endfor %}</dl>
   {% include 'register/documents/lines.html' with rows=source_lines %}
 </details>
@@ -89,10 +135,25 @@
   <h2>{% translate "Processing history" %}</h2>
   <ul class="history">
     {% for event in history %}
-    <li><strong>{% if 'costing' in event.snapshot %}{% translate "Purchase cost saved" %}
-      {% elif event.approved %}{% translate "Approved" %}{% else %}{% translate "Saved corrections" %}{% endif %}</strong>
-      <small>{{ event.created_at|date:'Y-m-d H:i' }} · {{ event.actor.username|default:_("Former user") }}</small>
-      {% if event.note %}<p>{{ event.note }}</p>{% endif %}</li>
+    <li id="review-{{ event.pk }}"><strong>{% if event.action %}{{ event.get_action_display }}{% elif 'costing' in event.snapshot %}{% translate "Purchase cost saved" %}
+      {% elif event.approved %}{% translate "Phase 1 approval" %}{% else %}{% translate "Saved corrections" %}{% endif %}</strong>
+      <small>{{ event.created_at|date:'Y-m-d H:i' }} · {{ event.actor.username|default:_("Former user") }}
+        {% if event.revision != None %} · {% blocktranslate with revision=event.revision %}Revision {{ revision }}{% endblocktranslate %}{% endif %}
+        {% if event.approval_mode %} · {{ event.get_approval_mode_display }}{% endif %}</small>
+      {% if event.note %}<p>{{ event.note }}</p>{% endif %}
+      {% if event.snapshot.header %}
+      <details>
+        <summary>{% translate "View saved values" %}</summary>
+        <dl class="field-grid">
+          <div><dt>{% translate "Subtotal" %}</dt><dd>{{ event.snapshot.header.subtotal|default:'—' }}</dd></div>
+          <div><dt>{% translate "Tax amount" %}</dt><dd>{{ event.snapshot.header.tax|default:'—' }}</dd></div>
+          <div><dt>{% translate "Total" %}</dt><dd>{{ event.snapshot.header.total|default:'—' }}</dd></div>
+          <div><dt>{% translate "Currency" %}</dt><dd>{{ event.snapshot.header.currency|default:'—' }}</dd></div>
+          {% if event.snapshot.direction %}<div><dt>{% translate "Invoice direction" %}</dt><dd>{% if event.snapshot.direction == 'purchase' %}{% translate "Purchase invoice" %}{% else %}{% translate "Sales invoice" %}{% endif %}</dd></div>{% endif %}
+        </dl>
+      </details>
+      {% endif %}
+    </li>
     {% endfor %}
     <li><strong>{% translate "Uploaded" %}</strong><small>{{ document.uploaded_at|date:'Y-m-d H:i' }} · {{ document.uploaded_by.username|default:_("Former user") }}</small></li>
   </ul>

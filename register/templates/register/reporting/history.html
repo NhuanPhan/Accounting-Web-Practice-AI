@@ -61,6 +61,7 @@
       {% include 'register/components/sort_header.html' with column="user" label="User" %}
       {% include 'register/components/sort_header.html' with column="invoices" label="Invoices" %}
       {% include 'register/components/sort_header.html' with column="batch" label="Source batch" %}
+      <th scope="col">{% translate "Workbook type" %}</th>
       <th scope="col" class="record-action-cell">{% translate "Actions" %}</th></tr></thead>
     <tbody>{% for entry in exports %}<tr>
       <th scope="row" class="record-date">{{ entry.created_at|date:"Y-m-d H:i" }}</th><td>{{ entry.actor.username|default:_("Former user") }}</td>
@@ -69,14 +70,22 @@
         <a class="record-reference" href="{% url 'batch' entry.batch_id %}">{{ entry.batch_id|stringformat:"s"|slice:":8" }}</a>
       {% elif entry.batch_id %}<span class="status neutral">{% translate "Deleted batch" %}</span>
       {% else %}—{% endif %}</td>
+      <td>
+        {% if entry.calculation_options.purpose == 'confirmed' %}{% translate "Confirmed workbook" %}
+        {% elif entry.calculation_options.purpose == 'reconciliation' %}{% translate "Reconciliation workbook" %}
+        {% else %}{% translate "Historical export" %}{% endif %}
+      </td>
       <td class="record-action-cell"><div class="record-controls">
         {% if entry.file %}<a class="record-primary" href="{% url 'download-export' entry.id %}">{% translate "Download Excel" %}</a>
         {% else %}<span class="status neutral">{% translate "History entry" %}</span>{% endif %}
+        {% if entry.calculation_options.purpose and request.user.membership.can_process %}
+        <a class="record-primary" href="{% url 'reconcile' %}?export={{ entry.id }}">{% translate "Compare this export" %}</a>
+        {% endif %}
         {% if request.user.membership.can_manage or entry.batch_id and not entry.batch.deleted_at %}
           {% include 'register/components/record_actions.html' with kind='export' record=entry %}
         {% endif %}
       </div></td>
-    </tr>{% empty %}<tr><td colspan="5" class="empty">{% if filter_query %}{% translate "No Excel exports match these filters." %}{% else %}{% translate "Excel downloads will appear here." %}{% endif %}</td></tr>{% endfor %}</tbody>
+    </tr>{% empty %}<tr><td colspan="6" class="empty">{% if filter_query %}{% translate "No Excel exports match these filters." %}{% else %}{% translate "Excel downloads will appear here." %}{% endif %}</td></tr>{% endfor %}</tbody>
   </table></div>
 </section>
 {% endif %}

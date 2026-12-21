@@ -2318,3 +2318,686 @@ msgstr "Chưa cập nhật được thông báo. Hãy thử lại."
 
 msgid "On Create an account, select Request a company creation code for a new company. Enter the code the system owner shares with you, create the account, then sign in. To join an existing company, use an invitation or submit a join request for its owner to approve."
 msgstr "Trên trang Tạo tài khoản, chọn Yêu cầu mã tạo công ty để đăng ký công ty mới. Khi nhận mã từ chủ hệ thống, hãy nhập mã, tạo tài khoản rồi đăng nhập. Để gia nhập công ty hiện có, dùng lời mời hoặc gửi yêu cầu cho chủ công ty duyệt."
+
+msgid "The XML VAT breakdown subtotal differs from the stated subtotal."
+msgstr "Tổng tiền trước thuế theo thuế suất trong XML khác số tiền trước thuế trên hóa đơn."
+
+msgid "The XML VAT breakdown tax differs from the stated tax."
+msgstr "Tổng tiền thuế theo thuế suất trong XML khác số tiền thuế trên hóa đơn."
+
+msgid "One or more XML VAT amounts use an unsupported number format."
+msgstr "Một hoặc nhiều khoản tiền trong bảng thuế GTGT của XML có định dạng số chưa được hỗ trợ."
+
+msgid "Self-confirmation"
+msgstr "Tự xác nhận"
+
+msgid "Two-step approval"
+msgstr "Duyệt hai bước"
+
+msgid "Needs confirmation"
+msgstr "Cần xác nhận"
+
+msgid "Awaiting approval"
+msgstr "Chờ duyệt"
+
+msgid "Self-confirmed"
+msgstr "Đã tự xác nhận"
+
+msgid "Submitted for approval"
+msgstr "Đã trình duyệt"
+
+msgid "Returned for review"
+msgstr "Đã trả về rà soát"
+
+msgid "Submission withdrawn"
+msgstr "Đã rút yêu cầu duyệt"
+
+msgid "Excluded from accounting"
+msgstr "Loại khỏi dữ liệu kế toán"
+
+msgid "Opened a new revision"
+msgstr "Đã mở phiên bản mới"
+
+msgid "Changed invoice approval mode"
+msgstr "Đã đổi chế độ duyệt hóa đơn"
+
+msgid "Invoice approval mode"
+msgstr "Chế độ duyệt hóa đơn"
+
+msgid "Invoice approval"
+msgstr "Duyệt hóa đơn"
+
+msgid "Save approval mode"
+msgstr "Lưu chế độ duyệt"
+
+msgid "Invoice approval mode saved."
+msgstr "Đã lưu chế độ duyệt hóa đơn."
+
+msgid "Select an available invoice approval mode."
+msgstr "Hãy chọn chế độ duyệt hóa đơn hợp lệ."
+
+msgid "Confirm and lock"
+msgstr "Xác nhận và khóa"
+
+msgid "Submit for approval"
+msgstr "Trình duyệt"
+
+msgid "Approve and lock"
+msgstr "Duyệt và khóa"
+
+msgid "Return for review"
+msgstr "Trả về rà soát"
+
+msgid "Withdraw submission"
+msgstr "Rút yêu cầu duyệt"
+
+msgid "Start a new revision"
+msgstr "Mở phiên bản mới"
+
+msgid "Correct missing or invalid invoice fields before continuing."
+msgstr "Hãy bổ sung hoặc sửa các trường hóa đơn chưa hợp lệ trước khi tiếp tục."
+
+msgid "This approval action is unavailable for this invoice."
+msgstr "Thao tác duyệt này không khả dụng với hóa đơn."
+
+msgid "Enter a reason for this decision."
+msgstr "Hãy nhập lý do cho quyết định này."
+
+msgid "Invoice approval updated."
+msgstr "Đã cập nhật trạng thái duyệt hóa đơn."
+
+msgid "In two-step mode, a company owner approves a version submitted by another user. Pending submissions keep their original mode."
+msgstr "Chế độ hai bước yêu cầu chủ công ty duyệt phiên bản do người khác gửi. Yêu cầu đang chờ giữ chế độ tại thời điểm gửi."
+
+msgid "Add a reason when saving corrections."
+msgstr "Hãy ghi lý do khi lưu chỉnh sửa."
+
+msgid "Revision %(revision)s"
+msgstr "Phiên bản %(revision)s"
+
+msgid "This invoice has a Phase 1 approval. Confirm the current revision to include it in an approved export."
+msgstr "Hóa đơn này có xác nhận từ Phase 1. Hãy xác nhận phiên bản hiện tại để đưa vào bản xuất đã duyệt."
+
+msgid "Submitted by %(actor)s. A different company owner must approve this revision."
+msgstr "%(actor)s đã trình duyệt. Chủ của công ty này phải duyệt và phải khác người trình."
+
+msgid "The actions below use the saved values. Save any corrections before confirming or submitting this revision."
+msgstr "Các thao tác bên dưới dùng dữ liệu đã lưu. Hãy lưu chỉnh sửa trước khi xác nhận hoặc trình duyệt phiên bản này."
+
+msgid "Add a reason for unresolved warnings, returns, exclusions or starting a new revision."
+msgstr "Ghi lý do cho cảnh báo còn lại, khi trả về, loại trừ hoặc mở phiên bản mới."
+
+msgid "Phase 1 approval"
+msgstr "Xác nhận từ Phase 1"
+
+msgid "Invoice source"
+msgstr "Nguồn hóa đơn"
+
+msgid "Uploaded by"
+msgstr "Người tải lên"
+
+msgid "Imported at"
+msgstr "Thời điểm nhập"
+
+msgid "Import status"
+msgstr "Trạng thái nhập"
+
+msgid "Ready for reconciliation"
+msgstr "Sẵn sàng đối soát"
+
+msgid "Batch downloads are reconciliation workbooks and may include invoices awaiting confirmation."
+msgstr "Tệp Excel tải từ lô dùng để đối soát và có thể chứa hóa đơn chưa được xác nhận."
+
+msgid "Workbook type"
+msgstr "Loại tệp Excel"
+
+msgid "Confirmed workbook"
+msgstr "Excel đã xác nhận"
+
+msgid "Reconciliation workbook"
+msgstr "Excel đối soát"
+
+msgid "Historical export"
+msgstr "Bản xuất lịch sử"
+
+msgid "Compare this export"
+msgstr "Đối chiếu bản xuất này"
+
+msgid "Saved Excel export"
+msgstr "Bản xuất Excel đã lưu"
+
+msgid "This comparison uses the invoice versions and dates saved with the export."
+msgstr "Lần đối chiếu này dùng phiên bản hóa đơn và khoảng ngày đã lưu cùng bản xuất."
+
+msgid "This export exceeds the comparison limit of 1,000 invoices."
+msgstr "Bản xuất này vượt giới hạn đối chiếu 1.000 hóa đơn."
+
+msgid "Choose a different invoice period"
+msgstr "Chọn kỳ hóa đơn khác"
+
+msgid "Version"
+msgstr "Phiên bản"
+
+msgid "View saved values"
+msgstr "Xem số liệu đã lưu"
+
+msgid "Tax Authority Electronic Invoice Portal"
+msgstr "Cổng Hóa đơn điện tử của Cục Thuế"
+
+msgid "Opens in a new tab."
+msgstr "Mở trong tab mới."
+
+msgid "Invoice and tax portals"
+msgstr "Cổng hóa đơn và thuế"
+
+msgid "Look up purchase invoices and download XML files."
+msgstr "Tra cứu hóa đơn mua vào và tải XML."
+
+msgid "VNPT Invoice"
+msgstr "Hóa đơn điện tử VNPT"
+
+msgid "Access VNPT’s invoice issuance service."
+msgstr "Phát hành và quản lý hóa đơn VNPT."
+
+msgid "Tax Public Services Portal"
+msgstr "Cổng Dịch vụ công Thuế"
+
+msgid "Submit and track tax procedure applications."
+msgstr "Nộp và theo dõi hồ sơ thủ tục thuế."
+
+msgid "Invoice summary"
+msgstr "Tổng hợp hóa đơn"
+
+msgid "Track confirmed purchase and sales invoices by issue date."
+msgstr "Theo dõi hóa đơn mua vào và bán ra đã xác nhận theo ngày lập."
+
+msgid "Period filters"
+msgstr "Bộ lọc kỳ hóa đơn"
+
+msgid "This month"
+msgstr "Tháng này"
+
+msgid "Period totals"
+msgstr "Tổng theo kỳ"
+
+msgid "Totals include confirmed invoices with a known direction. Amounts stay in their original currencies. A dash means the source values are incomplete."
+msgstr "Tổng kỳ gồm các hóa đơn đã xác nhận và xác định được chiều mua hoặc bán. Số tiền giữ theo tiền tệ gốc. Dấu gạch ngang cho biết số liệu nguồn chưa đầy đủ."
+
+msgid "Invoice direction"
+msgstr "Chiều hóa đơn"
+
+msgid "No confirmed invoices qualify for these totals."
+msgstr "Chưa có hóa đơn đã xác nhận đủ điều kiện để tổng hợp."
+
+msgid "Period records"
+msgstr "Hồ sơ hóa đơn theo kỳ"
+
+msgid "Included invoices"
+msgstr "Hóa đơn đã tính"
+
+msgid "Review queue"
+msgstr "Cần rà soát"
+
+msgid "Records with missing dates are shown here until you can assign them to a period."
+msgstr "Hồ sơ thiếu ngày hiển thị tại đây cho đến khi bổ sung ngày để xác định kỳ."
+
+msgid "Buyer"
+msgstr "Bên mua"
+
+msgid "Reason left out"
+msgstr "Lý do chưa tính"
+
+msgid "No records need review for these filters."
+msgstr "Không có hồ sơ cần rà soát trong phạm vi bộ lọc."
+
+msgid "No invoices are included for these filters."
+msgstr "Không có hóa đơn được tính trong phạm vi bộ lọc."
+
+msgid "Supplier name or tax code"
+msgstr "Tên hoặc mã số thuế nhà cung cấp"
+
+msgid "All directions"
+msgstr "Tất cả chiều hóa đơn"
+
+msgid "The end date must be on or after the start date."
+msgstr "Ngày kết thúc phải bằng hoặc sau ngày bắt đầu."
+
+msgid "Missing invoice date"
+msgstr "Thiếu ngày hóa đơn"
+
+msgid "Review the relationship to the original invoice."
+msgstr "Rà soát liên kết với hóa đơn gốc."
+
+msgid "Set the invoice direction before summarizing."
+msgstr "Chọn chiều hóa đơn trước khi tổng hợp."
+
+msgid "The approved version is missing a total or currency."
+msgstr "Phiên bản đã duyệt thiếu tổng thanh toán hoặc tiền tệ."
+
+msgid "These totals are preliminary. Review linked adjustments and replacements in the review queue before relying on them."
+msgstr "Đây là tổng tạm tính. Kiểm tra hóa đơn điều chỉnh và thay thế liên quan trong mục Cần rà soát trước khi sử dụng số liệu."
+
+msgid "Import invoice register"
+msgstr "Nhập sổ hóa đơn"
+
+msgid "Choose the worksheet, match its columns and review the invoices before saving."
+msgstr "Chọn trang tính, ghép các cột và xem lại hóa đơn trước khi lưu."
+
+msgid "Review the workbook before continuing."
+msgstr "Kiểm tra lại tệp Excel trước khi tiếp tục."
+
+msgid "Choose the workbook"
+msgstr "Chọn tệp Excel"
+
+msgid "Excel workbook"
+msgstr "Tệp Excel"
+
+msgid "Use one worksheet per import. Repeat the seller tax code, invoice symbol and invoice number on every item row."
+msgstr "Mỗi lần nhập dùng một trang tính. Lặp lại mã số thuế bên bán, ký hiệu và số hóa đơn trên từng dòng hàng."
+
+msgid "Up to 100 invoices and 500 data rows"
+msgstr "Tối đa 100 hóa đơn và 500 dòng dữ liệu"
+
+msgid "Choose worksheet"
+msgstr "Chọn trang tính"
+
+msgid "Choose a different workbook"
+msgstr "Chọn tệp Excel khác"
+
+msgid "Worksheet and columns"
+msgstr "Trang tính và cột dữ liệu"
+
+msgid "Header row"
+msgstr "Dòng tiêu đề"
+
+msgid "Decimal format for text cells"
+msgstr "Định dạng thập phân cho ô văn bản"
+
+msgid "Read column headings"
+msgstr "Đọc tiêu đề cột"
+
+msgid "Match columns"
+msgstr "Ghép các cột"
+
+msgid "Choose a column"
+msgstr "Chọn cột"
+
+msgid "Not imported"
+msgstr "Bỏ qua"
+
+msgid "Preview invoices"
+msgstr "Xem trước hóa đơn"
+
+msgid "Invoice preview"
+msgstr "Xem trước hóa đơn"
+
+msgid "Amounts are in the invoice currency."
+msgstr "Số tiền hiển thị theo tiền tệ ghi trên hóa đơn."
+
+msgid "Excel rows"
+msgstr "Dòng Excel"
+
+msgid "Passed input checks"
+msgstr "Đạt kiểm tra đầu vào"
+
+msgid "SmartLedger will save these invoices as drafts for review and confirmation."
+msgstr "SmartLedger sẽ lưu các hóa đơn dưới dạng bản nháp để rà soát và xác nhận."
+
+msgid "Save imported invoices"
+msgstr "Lưu hóa đơn đã nhập"
+
+msgid "Select the same workbook to continue"
+msgstr "Chọn lại cùng tệp Excel để tiếp tục"
+
+msgid "Choose an XLSX workbook no larger than 2 MB."
+msgstr "Chọn tệp XLSX không quá 2 MB."
+
+msgid "Decimal point (1234.56)"
+msgstr "Dấu chấm thập phân (1234.56)"
+
+msgid "Decimal comma (1234,56)"
+msgstr "Dấu phẩy thập phân (1234,56)"
+
+msgid "Choose a workbook with at least one worksheet."
+msgstr "Chọn tệp Excel có ít nhất một trang tính."
+
+msgid "Choose an existing worksheet and a header row from 1 to 20."
+msgstr "Chọn trang tính có sẵn và dòng tiêu đề từ 1 đến 20."
+
+msgid "No column labels were found on the selected header row."
+msgstr "Dòng tiêu đề đã chọn không có tên cột."
+
+msgid "Map every required field before previewing."
+msgstr "Ghép đủ các trường bắt buộc trước khi xem trước."
+
+msgid "Choose columns from the selected worksheet header."
+msgstr "Chọn cột từ dòng tiêu đề của trang tính đã chọn."
+
+msgid "Map each source column to a single field."
+msgstr "Mỗi cột nguồn chỉ được ghép với một trường."
+
+msgid "Map the item description before importing line items."
+msgstr "Ghép cột tên hàng trước khi nhập các dòng hàng."
+
+msgid "Paste a calculated value in place of the formula or Excel error."
+msgstr "Dán giá trị đã tính vào ô đang chứa công thức hoặc lỗi Excel."
+
+msgid "Store this identifier as text to preserve leading zeros."
+msgstr "Lưu mã này dưới dạng văn bản để giữ các số 0 ở đầu."
+
+msgid "Use an Excel date or YYYY-MM-DD."
+msgstr "Dùng kiểu ngày của Excel hoặc định dạng YYYY-MM-DD."
+
+msgid "Use a decimal in the selected format without thousands separators."
+msgstr "Nhập số theo định dạng thập phân đã chọn và bỏ dấu phân cách hàng nghìn."
+
+msgid "The selected worksheet exceeds 500 data rows. Split the workbook and try again."
+msgstr "Trang tính đã chọn có quá 500 dòng dữ liệu. Tách tệp Excel và thử lại."
+
+msgid "Repeat the full invoice key on each item row."
+msgstr "Lặp lại mã số thuế bên bán, ký hiệu và số hóa đơn trên từng dòng hàng."
+
+msgid "Import up to 100 invoices from one worksheet. Split the workbook and try again."
+msgstr "Mỗi trang tính nhập được tối đa 100 hóa đơn. Tách tệp Excel và thử lại."
+
+msgid "Enter a value for this required field."
+msgstr "Điền giá trị cho trường bắt buộc này."
+
+msgid "No invoice rows were found below the selected header."
+msgstr "Không tìm thấy dòng hóa đơn bên dưới tiêu đề đã chọn."
+
+msgid "This invoice field differs across rows with the same invoice key."
+msgstr "Trường này có giá trị khác nhau trên các dòng thuộc cùng một hóa đơn."
+
+msgid "An invoice exceeds 150 item lines. Split or correct the source before importing."
+msgstr "Một hóa đơn có quá 150 dòng hàng. Hãy kiểm tra tệp nguồn trước khi nhập."
+
+msgid "This workbook invoice is already in the workspace."
+msgstr "Hóa đơn từ tệp Excel này đã có trong không gian làm việc."
+
+msgid "The workbook could not be saved. Try the import again."
+msgstr "Không lưu được tệp Excel. Hãy thử nhập lại."
+
+msgid "Choose a workbook and preview its data again."
+msgstr "Chọn tệp Excel và xem trước dữ liệu lại."
+
+msgid "Choose valid row and column numbers."
+msgstr "Chọn số dòng và số cột hợp lệ."
+
+msgid "The worksheet, header row or workbook changed. Check the column mapping before previewing."
+msgstr "Trang tính, dòng tiêu đề hoặc tệp Excel đã thay đổi. Kiểm tra cách ghép cột trước khi xem trước."
+
+msgid "The workbook or mapping changed, or the preview expired. Preview it again."
+msgstr "Tệp Excel hoặc cách ghép cột đã thay đổi, hoặc bản xem trước đã hết hạn. Hãy xem trước lại."
+
+msgid "1 workbook"
+msgstr "1 tệp Excel"
+
+msgid "Workbook results"
+msgstr "Kết quả nhập sổ Excel"
+
+msgid "Invoices in workbook"
+msgstr "Hóa đơn trong tệp Excel"
+
+msgid "Import an Excel register"
+msgstr "Nhập sổ hóa đơn Excel"
+
+msgid "%(count)s invoice grouped for import."
+msgid_plural "%(count)s invoices grouped for import."
+msgstr[0] "Đã nhóm %(count)s hóa đơn để nhập."
+
+msgid "One additional invoice will be imported."
+msgid_plural "%(count)s additional invoices will be imported."
+msgstr[0] "Sẽ nhập thêm %(count)s hóa đơn."
+
+msgid "Exclude from accounting"
+msgstr "Loại khỏi số liệu kế toán"
+
+msgid "Review the XML invoice discount, reduction or fee amounts."
+msgstr "Kiểm tra số tiền chiết khấu, giảm trừ hoặc phí trong XML."
+
+msgid "The XML payment total differs from the stated subtotal, tax, fees and reductions."
+msgstr "Tổng thanh toán trong XML không khớp với tiền trước thuế, tiền thuế, phí và các khoản giảm trừ ghi trên hóa đơn."
+
+msgid "An XML line discount amount or rate is invalid."
+msgstr "Số tiền hoặc tỷ lệ chiết khấu của một dòng hàng trong XML không hợp lệ."
+
+msgid "An XML line discount amount differs from its discount rate."
+msgstr "Số tiền chiết khấu của một dòng hàng trong XML không khớp với tỷ lệ chiết khấu."
+
+msgid "An XML line amount differs from quantity times unit price less discount."
+msgstr "Thành tiền của một dòng hàng trong XML không khớp với số lượng nhân đơn giá rồi trừ chiết khấu."
+
+msgid "The XML line amounts differ from the stated subtotal."
+msgstr "Tổng thành tiền các dòng trong XML không khớp với tổng trước thuế ghi trên hóa đơn."
+
+msgid "XML VAT subtotals by rate differ from the corresponding invoice lines."
+msgstr "Tiền trước thuế theo từng thuế suất GTGT trong XML không khớp với các dòng hàng tương ứng."
+
+msgid "An XML VAT amount differs from its taxable amount and rate."
+msgstr "Một khoản VAT trong XML không khớp với tiền tính thuế và thuế suất tương ứng."
+
+msgid "The XML exchange rate must be a positive decimal."
+msgstr "Tỷ giá trong XML phải là số thập phân dương."
+
+msgid "Review the type of invoice relationship recorded in the XML."
+msgstr "Kiểm tra loại liên kết hóa đơn ghi trong XML."
+
+msgid "The XML reference is missing the related invoice symbol, number or date."
+msgstr "Tham chiếu trong XML thiếu ký hiệu, số hoặc ngày lập của hóa đơn liên quan."
+
+msgid "The related invoice date in the XML could not be read."
+msgstr "Không đọc được ngày lập của hóa đơn liên quan trong XML."
+
+msgid "The XML invoice refers to itself."
+msgstr "Hóa đơn XML đang tham chiếu đến chính nó."
+
+msgid "Verify the related invoice before using it in accounting totals."
+msgstr "Kiểm tra hóa đơn liên quan trước khi đưa vào tổng số liệu kế toán."
+
+msgid "A PDF amount has an ambiguous separator. Check the original and enter the amount in the invoice details."
+msgstr "Không xác định được cách đọc dấu phân cách của một số tiền trong PDF. Hãy kiểm tra bản gốc và nhập số tiền trong chi tiết hóa đơn."
+
+msgid "The PDF header was extracted. Review the original for item details."
+msgstr "Đã đọc thông tin chung trong PDF. Kiểm tra bản gốc để xem chi tiết dòng hàng."
+
+msgid "This PDF has too many line items."
+msgstr "PDF này có quá nhiều dòng hàng."
+
+msgid "Source schema version"
+msgstr "Phiên bản dữ liệu nguồn"
+
+msgid "Invoice name"
+msgstr "Tên hóa đơn"
+
+msgid "Invoice form"
+msgstr "Ký hiệu mẫu số hóa đơn"
+
+msgid "Issued at"
+msgstr "Thời điểm lập"
+
+msgid "Seller address"
+msgstr "Địa chỉ bên bán"
+
+msgid "Buyer address"
+msgstr "Địa chỉ bên mua"
+
+msgid "Buyer identifier"
+msgstr "Số định danh bên mua"
+
+msgid "Exchange rate"
+msgstr "Tỷ giá"
+
+msgid "Payment method"
+msgstr "Hình thức thanh toán"
+
+msgid "Total discount"
+msgstr "Tổng chiết khấu"
+
+msgid "Amount in words"
+msgstr "Số tiền bằng chữ"
+
+msgid "Tax authority code"
+msgstr "Mã cơ quan thuế"
+
+msgid "QR data"
+msgstr "Dữ liệu mã QR"
+
+msgid "Lookup code"
+msgstr "Mã tra cứu"
+
+msgid "Non-taxable reduction"
+msgstr "Khoản giảm trừ không chịu thuế"
+
+msgid "Other reduction"
+msgstr "Khoản giảm trừ khác"
+
+msgid "Attachment number"
+msgstr "Số bảng kê"
+
+msgid "Attachment date"
+msgstr "Ngày bảng kê"
+
+msgid "Uses multiple exchange rates"
+msgstr "Dùng nhiều tỷ giá"
+
+msgid "Item code"
+msgstr "Mã hàng hóa, dịch vụ"
+
+msgid "Industry code"
+msgstr "Mã nhóm ngành nghề"
+
+msgid "Line type"
+msgstr "Tính chất dòng hàng"
+
+msgid "Line number"
+msgstr "Số thứ tự dòng"
+
+msgid "Discount rate"
+msgstr "Tỷ lệ chiết khấu"
+
+msgid "Discount amount"
+msgstr "Tiền chiết khấu"
+
+msgid "Relationship code"
+msgstr "Mã loại liên kết"
+
+msgid "Related seller tax code"
+msgstr "Mã số thuế bên bán của hóa đơn liên quan"
+
+msgid "Related invoice type"
+msgstr "Loại hóa đơn liên quan"
+
+msgid "Related invoice form"
+msgstr "Mẫu số hóa đơn liên quan"
+
+msgid "Related invoice symbol"
+msgstr "Ký hiệu hóa đơn liên quan"
+
+msgid "Related invoice number"
+msgstr "Số hóa đơn liên quan"
+
+msgid "Related invoice date"
+msgstr "Ngày lập hóa đơn liên quan"
+
+msgid "Adjustment invoice"
+msgstr "Hóa đơn điều chỉnh"
+
+msgid "Replacement invoice"
+msgstr "Hóa đơn thay thế"
+
+msgid "Relationship needs review"
+msgstr "Cần rà soát liên kết hóa đơn"
+
+msgid "Page %(page)s · text line %(line)s"
+msgstr "Trang %(page)s · dòng chữ %(line)s"
+
+msgid "Source VAT breakdown"
+msgstr "Bảng kê thuế GTGT từ nguồn"
+
+msgid "Tax rate"
+msgstr "Thuế suất"
+
+msgid "Source fees"
+msgstr "Phí từ nguồn"
+
+msgid "Fee amount"
+msgstr "Số tiền phí"
+
+msgid "Changed company tax identifier"
+msgstr "Đã thay đổi mã số thuế hoặc số định danh của công ty"
+
+msgid "Unclassified"
+msgstr "Chưa phân loại"
+
+msgid "Purchase invoice"
+msgstr "Hóa đơn mua vào"
+
+msgid "Sales invoice"
+msgstr "Hóa đơn bán ra"
+
+msgid "Have several invoices in one Excel sheet? Preview the rows and match the columns before importing."
+msgstr "Nếu một trang tính chứa nhiều hóa đơn, hãy xem trước các dòng và ghép cột trước khi nhập."
+
+msgid "Fields that differ"
+msgstr "Các trường có khác biệt"
+
+msgid "Same invoice date, currency and totals on file."
+msgstr "Cùng ngày hóa đơn, tiền tệ và các tổng số đang lưu."
+
+msgid "This relationship comes from the source XML. Review the original invoice before deciding how to account for the change."
+msgstr "Liên kết này được đọc từ XML. Hãy kiểm tra hóa đơn gốc trước khi quyết định cách ghi nhận thay đổi."
+
+msgid "No matching original invoice in this workspace."
+msgstr "Chưa tìm thấy hóa đơn gốc khớp trong không gian làm việc này."
+
+msgid "Fields extracted from the original file"
+msgstr "Thông tin đọc từ tệp gốc"
+
+msgid "Field"
+msgstr "Trường dữ liệu"
+
+msgid "Source value"
+msgstr "Giá trị nguồn"
+
+msgid "Source location"
+msgstr "Vị trí trong tệp"
+
+msgid "Additional source fields"
+msgstr "Thông tin nguồn bổ sung"
+
+msgid "The XML contains a signature section."
+msgstr "Tệp XML có phần chữ ký."
+
+msgid "Related invoice reference"
+msgstr "Tham chiếu hóa đơn liên quan"
+
+msgid "Checks"
+msgstr "Kiểm tra"
+
+msgid "Invoice classification"
+msgstr "Phân loại hóa đơn"
+
+msgid "Set your tax identifier to suggest purchase or sales direction on new invoices. Saved invoices keep their direction."
+msgstr "Nhập mã số thuế hoặc số định danh để gợi ý hóa đơn mua vào hay bán ra khi nhập tệp mới. Cài đặt áp dụng cho hóa đơn nhập sau khi lưu."
+
+msgid "Save tax identifier"
+msgstr "Lưu mã số thuế hoặc số định danh"
+
+msgid "Workspace tax identifier"
+msgstr "Mã số thuế hoặc số định danh của đơn vị"
+
+msgid "Enter a 10-digit tax code, a 13-digit branch tax code (10-3), or a 12-digit identifier."
+msgstr "Nhập mã số thuế 10 chữ số, mã số thuế chi nhánh 13 chữ số (10-3), hoặc số định danh 12 chữ số."
+
+msgid "Workspace tax identifier saved."
+msgstr "Đã lưu mã số thuế hoặc số định danh của đơn vị."
+
+msgid "Invoice summary by period"
+msgstr "Tổng hợp hóa đơn theo kỳ"
+
+msgid "Set the workspace tax identifier in Settings. Review the direction and approve the invoice, then open Invoice summary and choose the dates."
+msgstr "Nhập mã số thuế hoặc số định danh của đơn vị trong Cài đặt. Kiểm tra hóa đơn là mua vào hay bán ra và duyệt hóa đơn, sau đó mở Tổng hợp hóa đơn và chọn khoảng ngày."
+
+msgid "Choose a worksheet and match its columns. Preview invoice groups and source rows before importing."
+msgstr "Chọn trang tính và ghép các cột dữ liệu. Xem trước từng hóa đơn cùng các dòng nguồn trước khi nhập."

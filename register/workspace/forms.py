@@ -110,3 +110,16 @@ class CalculationSettingsForm(forms.ModelForm):
             "group_by_supplier": gettext_lazy("Break down totals by supplier within each currency"),
             "include_source_tax": gettext_lazy("Include source subtotals and tax totals"),
         }
+
+
+class InvoiceApprovalSettingsForm(forms.Form):
+    approval_mode = forms.ChoiceField(choices=Company.ApprovalMode.choices,
+                                      label=gettext_lazy("Invoice approval mode"))
+
+
+class TaxIdentifierForm(forms.Form):
+    tax_identifier = forms.RegexField(
+        regex=r"\A(?:[0-9]{10}(?:-?[0-9]{3})?|[0-9]{12})\Z", max_length=30, required=False,
+        label=gettext_lazy("Workspace tax identifier"),
+        error_messages={"invalid": gettext_lazy("Enter a 10-digit tax code, a 13-digit branch tax code (10-3), or a 12-digit identifier.")},
+    )
