@@ -8,7 +8,15 @@
     <p>{% translate "Track confirmed purchase and sales invoices by issue date." %}</p>
   </div>
   {% if report and request.user.membership.can_process %}
-  <a class="button primary" href="?{{ filter_query }}&amp;download=xlsx">{% translate "Download Excel" %}</a>
+  <div class="actions">
+    <a class="button outline" href="?{{ filter_query }}&amp;download=xlsx">{% translate "Download Excel" %}</a>
+    <form method="post" action="{% url 'export' %}">
+      {% csrf_token %}
+      <input type="hidden" name="start" value="{{ form.start.value }}">
+      <input type="hidden" name="end" value="{{ form.end.value }}">
+      <button class="button primary" type="submit">{% translate "Export approved purchases for these dates" %}</button>
+    </form>
+  </div>
   {% endif %}
 </div>
 
@@ -74,7 +82,9 @@
         <td>{{ row.direction_label }}</td>
         <td class="report-number">{{ row.total|money_amount:row.currency }}{% if row.total != None %} {{ row.currency }}{% endif %}</td>
         {% if section == 'review' %}<td>{% translate row.reason %}{% if row.document.error %}<small>{% translate row.document.error %}</small>{% endif %}</td>
-        {% else %}<td><span class="status {{ row.document.approval_state }}">{{ row.document.get_approval_state_display }}</span></td>{% endif %}
+        {% else %}<td><span class="status {{ row.document.approval_state }}">{{ row.document.get_approval_state_display }}</span>
+          {% if row.relationship_applied %}<small>{% translate "Invoice relationship applied" %}</small>{% endif %}
+        </td>{% endif %}
       </tr>{% empty %}<tr><td colspan="7" class="empty">
         {% if section == 'review' %}{% translate "No records need review for these filters." %}{% else %}{% translate "No invoices are included for these filters." %}{% endif %}
       </td></tr>{% endfor %}

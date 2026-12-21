@@ -2,6 +2,19 @@
   margin-block: 1rem;
 }
 
+.workbook-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 2.5rem;
+  padding-inline-start: 1.5rem;
+  color: var(--dim);
+}
+
+.workbook-steps [aria-current="step"] {
+  color: var(--ink);
+  font-weight: 700;
+}
+
 .workbook-panel h3, .workbook-panel button, .workbook-panel .table-scroll {
   margin-block-start: 1rem;
 }
@@ -23,6 +36,16 @@
 
 .workbook-grid > div {
   min-width: 0;
+}
+
+.workbook-sample:not([hidden]) {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.workbook-save-mapping {
+  display: block;
+  margin-block: 1rem 0;
 }
 
 .workbook-reselect:not([hidden]) {

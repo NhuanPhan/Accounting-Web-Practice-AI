@@ -63,7 +63,7 @@ def document_source_fields(invoice):
             "relationship": source_rows(source.get("relationship", {}), RELATION_LABELS), "groups": groups}
 
 
-def original_invoice_candidates(document):
+def original_invoice_candidates(document, *, lock=False):
     relation = document.extracted.get("relationship") or {}
     seller = relation.get("related_seller_tax_code") or document.extracted.get("header", {}).get("seller_tax_code", "")
     symbol, number = relation.get("related_symbol"), relation.get("related_number")
@@ -73,7 +73,8 @@ def original_invoice_candidates(document):
         related_date = date.fromisoformat(relation["related_date"])
     except ValueError:
         return ()
-    return Document.objects.filter(
+    records = Document.objects.select_for_update() if lock else Document.objects
+    return records.filter(
         company_id=document.company_id, seller_tax_code=seller.upper(), invoice_symbol=symbol.upper(),
         invoice_number=number.upper(), invoice_date=related_date,
     ).exclude(pk=document.pk)[:6]

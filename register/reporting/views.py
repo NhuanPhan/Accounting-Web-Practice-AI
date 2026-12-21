@@ -3,6 +3,7 @@ from urllib.parse import urlencode
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Case, Value, When
 from django.db.models.functions import Lower
 from django.http import Http404
@@ -12,36 +13,67 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from ..batches.service import batch_file_count
-from ..models import Document, Export, UploadBatch
+from ..documents.relationships import current_relationships
+from ..models import Company, Document, Export, Review, UploadBatch
 from ..table_sort import JSONArrayLength, sort_table
 from ..workspace.access import company_for
 from .exports import (
-    CONFIRMED_EXPORT, approved_documents, archive_export, excel_download, export_filename, export_options, exported_invoice,
-    purchase_register_documents,
+    CONFIRMED_EXPORT, CONFIRMED_RULES_VERSION, approved_documents, archive_export, effective_purchase_documents,
+    excel_download, export_filename, export_options, exported_invoice,
 )
 from .history_filters import HistoryFilters
+from .period import invoice_period_data
+from .period_views import InvoicePeriodForm
 from .workbooks import TEMPLATE_VERSION, workbook_for
 
 
 @login_required
 @require_POST
+@transaction.atomic
 def export_register(request):
     company = company_for(request, write=True)
-    scope = purchase_register_documents(Document.objects.filter(company=company))
+    company = Company.objects.select_for_update().get(pk=company.pk)
+    scope = Document.objects.filter(company=company)
+    invoice_range = None
+    if "start" in request.POST or "end" in request.POST:
+        form = InvoicePeriodForm({
+            "start": request.POST.get("start"), "end": request.POST.get("end"), "direction": Document.Direction.PURCHASE,
+        })
+        if not form.is_valid():
+            messages.error(request, gettext("Choose a valid invoice date range before exporting."))
+            return redirect("invoice-period")
+        filters = form.cleaned_data
+        invoice_range = (filters["start"].isoformat(), filters["end"].isoformat())
+        report = invoice_period_data(company, filters)
+        scope = scope.filter(pk__in=[row["document"].pk for row in report["included"]])
+    else:
+        scope = effective_purchase_documents(scope, company)
     documents = list(approved_documents(scope)
                      .order_by("invoice_date", "seller_name", "invoice_number", "id"))
     if not documents:
         messages.info(request, gettext("Approve an invoice before exporting."))
-        return redirect("register")
-    invoices = [exported_invoice(document) for document in documents]
-    metadata = export_options(company, request.user, CONFIRMED_EXPORT, invoices)
-    workbook = workbook_for(documents, export_info=(metadata, invoices))
+        return redirect("invoice-period" if invoice_range else "register")
+    snapshots = dict(Review.objects.filter(
+        pk__in=[document.export_decision_id for document in documents],
+    ).values_list("document_id", "snapshot"))
+    invoices = [exported_invoice(document, snapshots[document.pk]) for document in documents]
+    decisions = {
+        related: {"id": decision, "kind": kind, "original_id": str(original), "original_revision": revision}
+        for related, decision, kind, original, revision in current_relationships(company).filter(
+            related_review_id__in=[document.export_decision_id for document in documents],
+        ).values_list("related_review_id", "pk", "kind", "original_review__document_id", "original_review__revision")
+    }
+    for invoice in invoices:
+        if (relationship := decisions.get(invoice["decision_id"])):
+            invoice["relationship"] = relationship
+    metadata = export_options(company, request.user, CONFIRMED_EXPORT, invoices, invoice_range=invoice_range)
+    workbook = workbook_for(documents, export_info=(metadata, invoices), invoice_snapshots=snapshots)
     try:
         archive_export(workbook, company=company, actor=request.user, template_version=TEMPLATE_VERSION,
-                       calculation_options=metadata, documents=invoices)
+                       rules_version=CONFIRMED_RULES_VERSION, calculation_options=metadata, documents=invoices)
     except OSError:
         messages.error(request, gettext("Excel could not be saved to history. Try the download again."))
-        return redirect("register")
+        return redirect("invoice-period" if invoice_range else "register")
     return excel_download(workbook, export_filename(CONFIRMED_EXPORT))
 
 

@@ -3,6 +3,7 @@ from datetime import date
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import IntegrityError
 from django.db.models import Count
@@ -15,8 +16,9 @@ from django.views.decorators.http import require_GET, require_POST, require_http
 
 from ..batches.service import batch_file_count
 from ..models import Document, UploadBatch
+from ..models.documents import InvoiceRelationship
 from ..reporting.costing import document_cost
-from ..reporting.exports import approved_documents, purchase_register_documents
+from ..reporting.exports import approved_documents, effective_purchase_documents
 from ..reporting.forms import PurchaseCostForm
 from ..search import search_contains
 from ..workspace.access import company_for
@@ -27,6 +29,7 @@ from .forms import ApprovalActionForm, HeaderForm, LineFormSet
 from .ingestion import EXPORTABLE_STATUSES, ingest, matching_documents
 from .invoice import HEADER_LABELS, LINE_LABELS, MAX_BATCH_FILES, MAX_FILE_BYTES
 from .provenance import RELATION_TYPES, document_source_fields, duplicate_sources, original_invoice_candidates
+from .relationships import ApplyRelationshipForm, RelationshipUnavailable, apply_relationship, current_relationships, relationship_preview
 from .review import save_purchase_cost, save_review
 
 DOCUMENT_PAGE_SIZE = 6
@@ -37,7 +40,7 @@ DOCUMENT_PAGE_SIZE = 6
 def dashboard(request, documents_only=False):
     company = company_for(request)
     documents = Document.objects.filter(company=company)
-    approved_count = approved_documents(purchase_register_documents(documents)).count()
+    approved_count = approved_documents(effective_purchase_documents(documents, company)).count()
     counts = {row["status"]: row["count"] for row in documents.values("status").annotate(count=Count("id"))}
     query = request.GET.get("q", "").strip()[:100]
     status = request.GET.get("status", "")
@@ -135,6 +138,7 @@ def review_document(request, document_id, batch_id=None):
     action = request.POST.get("action") if request.method == "POST" else None
     cost_requested = action == "costing"
     approval_requested = action in APPROVAL_ACTIONS
+    relationship_requested = action == "apply_relationship"
     draft_editable = bool(current and member.can_process and document.approval_state == Document.ApprovalState.DRAFT)
     cost_editable = draft_editable
     cost_form = None
@@ -168,9 +172,18 @@ def review_document(request, document_id, batch_id=None):
                 messages.success(request, gettext("Invoice approval updated."))
                 return redirect(reverse(view, kwargs=params) + "#invoice-approval")
 
+    relationship_form = None
+    if relationship_requested:
+        if not member.can_manage:
+            raise PermissionDenied
+        relationship_form = ApplyRelationshipForm(request.POST, prefix="relationship")
+        if relationship_form.is_valid() and apply_relationship(document, request.user, relationship_form):
+            messages.success(request, gettext("Invoice relationship applied."))
+            return redirect(reverse(view, kwargs=params) + "#invoice-relation-title")
+
     editable = draft_editable and document.status in REVIEWABLE_STATUSES
     header_form = line_forms = None
-    correction_post = request.method == "POST" and not (cost_requested or approval_requested)
+    correction_post = request.method == "POST" and not (cost_requested or approval_requested or relationship_requested)
     if correction_post and not editable:
         return redirect(view, **params)
     if editable:
@@ -197,6 +210,27 @@ def review_document(request, document_id, batch_id=None):
     source = document.extracted
     warnings = review_warnings(document, current, batch_mode=batch is not None) if current else []
     relation = source.get("relationship")
+    candidates = list(original_invoice_candidates(document)) if relation else []
+    current_links = current_relationships(company)
+    incoming_links = current_links.filter(original_review__document=document).select_related("related_review__document")
+    relationship_history = InvoiceRelationship.objects.none()
+    relationship_active = relationship_blocked = relationship_impact = None
+    if relation:
+        relationship_history = InvoiceRelationship.objects.filter(
+            related_review__document=document, original_review__document__company=company,
+        ).select_related("actor", "original_review__document", "related_review")
+        relationship_active = current_links.filter(related_review__document=document).exists()
+        if not relationship_active:
+            try:
+                relationship_impact = relationship_preview(document, candidates)
+            except RelationshipUnavailable as error:
+                relationship_blocked = str(error)
+            else:
+                if member.can_manage and relationship_form is None:
+                    relationship_form = ApplyRelationshipForm(prefix="relationship", initial={
+                        "original_review": relationship_impact["original_review"].pk,
+                        "related_review": relationship_impact["related_review"].pk,
+                    })
     return render(request, "register/documents/review.html", {
         "company": company, "document": document, "batch": batch, "current": current, "header_form": header_form,
         "related_batches": linked_batches, "document_exportable": document.status in EXPORTABLE_STATUSES,
@@ -215,7 +249,9 @@ def review_document(request, document_id, batch_id=None):
         "source_lines": [[line[key] for key in LINE_LABELS] for line in source.get("lines", [])],
         "source_type": source_type(document.filename), "source_fields": document_source_fields(source),
         "relation_label": RELATION_TYPES.get(relation["kind"]) if relation else "",
-        "original_candidates": original_invoice_candidates(document) if relation else (),
+        "original_candidates": candidates, "incoming_links": incoming_links, "relationship_history": relationship_history,
+        "relationship_active": relationship_active, "relationship_form": relationship_form,
+        "relationship_blocked": relationship_blocked, "relationship_impact": relationship_impact,
     })
 
 

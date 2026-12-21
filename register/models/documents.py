@@ -107,3 +107,24 @@ class Review(models.Model):
 
     class Meta:
         ordering = ["-created_at", "-pk"]
+
+
+class InvoiceRelationship(models.Model):
+    class Kind(models.TextChoices):
+        REPLACEMENT = "replacement", _("Replacement invoice")
+        ADJUSTMENT = "adjustment", _("Adjustment invoice")
+
+    original_review = models.ForeignKey(Review, related_name="incoming_relationships", on_delete=models.CASCADE)
+    related_review = models.ForeignKey(Review, related_name="outgoing_relationships", on_delete=models.CASCADE)
+    kind = models.CharField(max_length=11, choices=Kind.choices)
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    note = models.CharField(max_length=500)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-pk"]
+        constraints = [
+            models.UniqueConstraint(fields=["original_review", "related_review"], name="unique_invoice_relationship_reviews"),
+            models.CheckConstraint(condition=~models.Q(original_review=models.F("related_review")),
+                                   name="invoice_relationship_distinct_reviews"),
+        ]
