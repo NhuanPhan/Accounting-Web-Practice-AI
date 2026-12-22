@@ -3,6 +3,7 @@ import uuid
 from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 
 from .workspace import Company
 
@@ -28,7 +29,7 @@ class ReconciliationRun(models.Model):
 class ReconciliationFollowUp(models.Model):
     class Status(models.TextChoices):
         OPEN = "open", _("Open")
-        IN_PROGRESS = "in_progress", _("In progress")
+        IN_PROGRESS = "in_progress", pgettext_lazy("reconciliation follow-up status", "In progress")
         RESOLVED = "resolved", _("Resolved")
 
     run = models.ForeignKey(ReconciliationRun, on_delete=models.CASCADE, related_name="follow_ups")

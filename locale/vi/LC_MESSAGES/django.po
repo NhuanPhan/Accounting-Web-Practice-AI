@@ -3130,3 +3130,7 @@ msgstr "Lịch sử xử lý chênh lệch"
 
 msgid "No follow-up updates yet."
 msgstr "Chưa có cập nhật xử lý."
+
+msgctxt "reconciliation follow-up status"
+msgid "In progress"
+msgstr "Đang xử lý"

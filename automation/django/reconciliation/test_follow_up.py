@@ -29,6 +29,7 @@ class ReconciliationFollowUpTests(RegisterTestCase):
         self.assertContains(result, self.url)
         self.assertContains(self.client.get(self.url), "No follow-up updates yet.")
         self.assertRedirects(self.post_note(), self.url)
+        self.assertContains(self.client.get(self.url, headers={"Accept-Language": "vi"}), "Chưa xử lý → Đang xử lý")
         self.assertRedirects(self.post_note(
             status="resolved", assignee="", note="Purchase register corrected.", revision=1,
         ), self.url)
