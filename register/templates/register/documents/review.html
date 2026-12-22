@@ -1,5 +1,5 @@
 {% extends 'register/base.html' %}
-{% load i18n %}
+{% load i18n money %}
 {% block title %}{% translate "Invoice details" %}{% endblock %}
 {% block content %}
 {% if batch %}<a class="back" href="{% url 'batch' batch.id %}">{% translate "← Batch results" %}</a>
@@ -41,6 +41,54 @@
   {% if original_candidates %}
   <ul class="history">{% for candidate in original_candidates %}<li><a href="{% url 'review' candidate.pk %}">{{ candidate.filename }}</a> · {{ candidate.invoice_date|date:'Y-m-d' }}</li>{% endfor %}</ul>
   {% else %}<p>{% translate "No matching original invoice in this workspace." %}</p>{% endif %}
+  {% if relationship_active %}
+  <p role="status"><strong>{% translate "Relationship applied" %}</strong></p>
+  {% elif relationship_blocked %}
+  <p>{{ relationship_blocked }}</p>
+  {% endif %}
+  {% if relationship_impact %}
+  <dl class="field-grid">
+    <div><dt>{% translate "Original invoice total" %}</dt><dd>{{ relationship_impact.original_amount|money_amount:relationship_impact.currency }} {{ relationship_impact.currency }}</dd></div>
+    <div><dt>{% translate "Related invoice total" %}</dt><dd>{{ relationship_impact.related_amount|money_amount:relationship_impact.currency }} {{ relationship_impact.currency }}</dd></div>
+    <div><dt>{% translate "Change to the total for this month" %}</dt><dd>{{ relationship_impact.difference|money_amount:relationship_impact.currency }} {{ relationship_impact.currency }}</dd></div>
+  </dl>
+  {% endif %}
+  {% if relationship_form %}
+  <form method="post">
+    {% csrf_token %}
+    {{ relationship_form.non_field_errors }}
+    {{ relationship_form.original_review }}{{ relationship_form.original_review.errors }}
+    {{ relationship_form.related_review }}{{ relationship_form.related_review.errors }}
+    {% if relationship_impact %}
+    {{ relationship_form.note.label_tag }}{{ relationship_form.note }}{{ relationship_form.note.errors }}
+    <button type="submit" class="button primary" name="action" value="apply_relationship">{% translate "Apply invoice relationship" %}</button>
+    {% endif %}
+  </form>
+  {% endif %}
+  {% if relationship_history %}
+  <h3>{% translate "Relationship decisions" %}</h3>
+  <ul class="history">
+    {% for decision in relationship_history %}
+    <li>
+      <strong>{{ decision.get_kind_display }}</strong>
+      <small>{{ decision.created_at|date:'Y-m-d H:i' }} · {{ decision.actor.username|default:_("Former user") }}</small>
+      <p>{{ decision.note }}</p>
+      <small>{% blocktranslate with original=decision.original_review.revision related=decision.related_review.revision %}Original revision {{ original }} · Related revision {{ related }}{% endblocktranslate %}</small>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if incoming_links %}
+<section class="card review-card" aria-labelledby="related-changes-title">
+  <h2 id="related-changes-title">{% translate "Applied invoice relationships" %}</h2>
+  <ul class="history">
+    {% for decision in incoming_links %}
+    <li>{{ decision.get_kind_display }} · <a href="{% url 'review' decision.related_review.document_id %}">{{ decision.related_review.document.filename }}</a></li>
+    {% endfor %}
+  </ul>
 </section>
 {% endif %}
 

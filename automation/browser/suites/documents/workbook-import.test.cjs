@@ -45,3 +45,40 @@ browserTest("XLS-01", "Map and import a workbook register", async (t) => {
   const original = await download(page, page.getByRole("link", { name: "Download original", exact: true }));
   assert.deepEqual(original.bytes, await fs.readFile(workbook));
 });
+
+browserTest("XLS-02", "Reuse a company workbook mapping", async (t) => {
+  const page = await openPage(t);
+  const workbook = fixtureFile("invoice-register.xlsx");
+  await register(page, "remember-columns");
+  await page.getByRole("link", { name: "Import an Excel register", exact: true }).click();
+  const importUrl = page.url();
+
+  async function inspectWorkbook() {
+    await page.locator("#invoice-register-file").setInputFiles(workbook);
+    await page.getByRole("button", { name: "Choose worksheet", exact: true }).click();
+    await page.getByLabel("Worksheet", { exact: true }).selectOption("Purchase data");
+    await page.getByLabel("Header row", { exact: true }).fill("2");
+    await page.getByRole("button", { name: "Read column headings", exact: true }).click();
+    return page.getByRole("combobox", { name: "Invoice number", exact: true });
+  }
+
+  const firstNumber = await inspectWorkbook();
+  await firstNumber.selectOption({ label: "D · Internal invoice ref" });
+  const example = page.locator("#workbook-sample-number");
+  await example.getByText("D3 · 0000411", { exact: true }).waitFor();
+  await captureEvidence(page, "selected-column-example");
+  await page.getByRole("button", { name: "Preview invoices", exact: true }).click();
+  const preview = page.getByRole("region", { name: "Invoice preview", exact: true });
+  await preview.getByRole("checkbox", { name: "Save this mapping for workbooks with the same columns" }).check();
+  await preview.getByRole("button", { name: "Save imported invoices", exact: true }).click();
+  await page.getByRole("heading", { name: "Batch results", exact: true }).waitFor();
+
+  await page.goto(importUrl);
+  const secondNumber = await inspectWorkbook();
+  await page.getByText("The saved company mapping matches these column headings. Review it before previewing.", {
+    exact: true,
+  }).waitFor();
+  assert.equal(await secondNumber.inputValue(), "4");
+  await example.getByText("D3 · 0000411", { exact: true }).waitFor();
+  await captureEvidence(page, "saved-company-mapping");
+});
