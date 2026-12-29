@@ -39,5 +39,6 @@ browserTest("WRK-09", "Keep the company fixed in two browser tabs", async (t) =>
     second + "documents/");
   assert.equal(await accountTab.getByRole("link", { name: "Documents", exact: true }).getAttribute("href"),
     first + "documents/");
+  await accountTab.bringToFront();
   await captureEvidence(accountTab, "company-specific-links");
 });
