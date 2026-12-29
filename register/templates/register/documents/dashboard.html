@@ -8,7 +8,7 @@
     <h1>{% if documents_only %}{% translate "Documents" %}{% else %}{% translate "Supplier invoices" %}{% endif %}</h1>
     <p>{% if documents_only %}{% translate "Find an invoice, review its details, or download the original." %}{% else %}{% translate "Track your imports and get each batch ready for Excel." %}{% endif %}</p>
   </div>
-  {% if approved_count and request.user.membership.can_process %}<form method="post" action="{% url 'export' %}">{% csrf_token %}
+  {% if approved_count and request.workspace_member.can_process %}<form method="post" action="{% url 'export' %}">{% csrf_token %}
     <button class="button outline" type="submit">{% translate "Export approved register" %}</button>
   </form>{% endif %}
 </div>
@@ -20,7 +20,7 @@
 </div>{% endif %}
 
 <div class="workflow-grid">
-{% if request.user.membership.can_process %}
+{% if request.workspace_member.can_process %}
 <section class="card invoice-portals" aria-labelledby="invoice-portals-title">
   <h2 id="invoice-portals-title">{% translate "Invoice and tax portals" %}</h2>
   <div class="invoice-portals-grid">

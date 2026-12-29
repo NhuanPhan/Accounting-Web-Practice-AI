@@ -13,6 +13,7 @@ urlpatterns = [
     path("sign-up/username/", signup.check_username, name="signup-username"),
     path("join-status/", signup.join_status, name="join-status"),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
+    path("workspaces/", views.workspace_chooser, name="workspace-chooser"),
     path("profile/", views.profile, name="profile"),
     path("settings/password/", views.change_password, name="change-password"),
     path("utilities/", views.utilities, name="utilities"),

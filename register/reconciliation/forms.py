@@ -52,8 +52,10 @@ class ReconciliationHistoryForm(forms.Form):
 
 
 def available_assignees(company):
-    return get_user_model().objects.filter(membership__company=company, is_active=True).filter(
-        ~Q(membership__role=Membership.Role.VIEWER) | Q(is_superuser=True),
+    return get_user_model().objects.filter(
+        Q(membership__role__in=[Membership.Role.OWNER, Membership.Role.ADMIN, Membership.Role.PROCESSOR])
+        | Q(is_superuser=True),
+        membership__company=company, membership__disabled_at__isnull=True, is_active=True,
     ).order_by("username")
 
 

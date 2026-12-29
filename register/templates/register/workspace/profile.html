@@ -15,7 +15,7 @@
   </div>
   <dl class="settings-access">
     <div><dt>{% translate "Company" %}</dt><dd>{{ company.name }}</dd></div>
-    <div><dt>{% translate "Company role" %}</dt><dd><span class="settings-role">{% translate request.user.membership.get_role_display %}</span></dd></div>
+    <div><dt>{% translate "Company role" %}</dt><dd><span class="settings-role">{% translate request.workspace_member.get_role_display %}</span></dd></div>
     <div><dt>{% translate "System role" %}</dt><dd>
       {% with access=request.user.platformaccess %}
       <span class="settings-role{% if access.role == 'owner' or access.role == 'admin' %} privileged{% endif %}">

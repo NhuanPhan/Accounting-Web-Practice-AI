@@ -1,0 +1,23 @@
+{% extends "register/base.html" %}
+{% load i18n %}
+{% block title %}{% if purchase %}{% translate "New purchase" %}{% else %}{% translate "New service sale" %}{% endif %}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'trade-home' %}">{% translate "Purchases and sales" %}</a>
+<div class="page-heading"><div>
+  {% if purchase %}
+  <h1>{% translate "New purchase" %}</h1>
+  <p>{% translate "Use a current approved purchase invoice. Totals are copied from its approved version." %}</p>
+  {% else %}
+  <h1>{% translate "New service sale" %}</h1>
+  <p>{% translate "Create an internal service document in VND." %}</p>
+  {% endif %}
+</div></div>
+<section class="card review-card">
+  <form method="post">{% csrf_token %}{{ form.non_field_errors }}
+    <div class="field-grid">
+      {% for field in form %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+    </div>
+    <div class="actions"><button class="button primary" type="submit">{% translate "Save draft" %}</button></div>
+  </form>
+</section>
+{% endblock %}

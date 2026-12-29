@@ -93,7 +93,7 @@ class NotificationTests(CompanyTestCase):
         own = CompanyJoinRequest.objects.create(user=User.objects.create_user(username="local-applicant"),
                                                 company=self.company)
         foreign = CompanyJoinRequest.objects.create(user=User.objects.create_user(username="external-applicant"),
-                                                    company=self.outsider.membership.company)
+                                                    company=self.outsider.memberships.get().company)
         self.request_company_code(Client())
         admin = Client()
         admin.force_login(self.company_admin)

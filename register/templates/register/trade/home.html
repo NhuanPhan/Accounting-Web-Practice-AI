@@ -1,0 +1,60 @@
+{% extends "register/base.html" %}
+{% load i18n money %}
+{% block title %}{% translate "Purchases and sales" %}{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><h1>{% translate "Purchases and sales" %}</h1>
+    <p>{% translate "Review internal documents and approved totals by currency." %}</p></div>
+  {% if can_process %}
+  <div class="actions">
+    <a class="button outline" href="{% url 'trade-create' 'purchase' %}">{% translate "New purchase" %}</a>
+    <a class="button primary" href="{% url 'trade-create' 'sale' %}">{% translate "New service sale" %}</a>
+  </div>
+  {% endif %}
+</div>
+<nav class="history-tabs" aria-label="{% translate 'Business catalogs' %}">
+  <a href="{% url 'trade-catalog' 'partners' %}">{% translate "Business partners" %}</a>
+  <a href="{% url 'trade-catalog' 'items' %}">{% translate "Items and services" %}</a>
+  <a href="{% url 'trade-catalog' 'expenses' %}">{% translate "Expense categories" %}</a>
+</nav>
+<section class="card document-card report-card" aria-label="{% translate 'Period filters' %}">
+  <form class="filters invoice-filters" method="get">
+    {% for field in selection %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+    <button class="button outline" type="submit">{% translate "Filter" %}</button>
+  </form>
+</section>
+{% if totals %}
+<section class="card document-card report-card" aria-labelledby="trade-total-title">
+  <div class="panel-heading"><h2 id="trade-total-title">{% translate "Approved internal totals" %}</h2>
+    {% if can_process %}<a class="button outline" href="{% url 'trade-export' %}{% if query %}?{{ query }}{% endif %}">{% translate "Download Excel" %}</a>{% endif %}
+  </div>
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col">{% translate "Document type" %}</th><th scope="col">{% translate "Currency" %}</th>
+      <th scope="col" class="report-number">{% translate "Total" %}</th></tr></thead>
+    <tbody>{% for kind, currency, amount in totals %}<tr>
+      <th scope="row">{{ kind }}</th><td>{{ currency }}</td><td class="report-number">{{ amount|money_amount:currency }}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+<section class="card document-card" aria-labelledby="trade-documents-title">
+  <h2 id="trade-documents-title">{% translate "Internal documents" %}</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col">{% translate "Internal reference" %}</th><th scope="col">{% translate "Document type" %}</th>
+      <th scope="col">{% translate "Document date" %}</th><th scope="col">{% translate "Business partner" %}</th>
+      <th scope="col" class="report-number">{% translate "Total" %}</th><th scope="col">{% translate "Status" %}</th></tr></thead>
+    <tbody>
+      {% for row in rows %}<tr>
+        <th scope="row"><a class="file-link" href="{% url 'trade-detail' row.pk %}">{{ row.reference }}</a></th>
+        <td>{{ row.get_kind_display }}</td><td class="record-date">{{ row.issued_on|date:"Y-m-d" }}</td>
+        <td>{{ row.catalog_snapshot.partner.name }}</td><td class="report-number">{{ row.total|money_amount:row.currency }} {{ row.currency }}</td>
+        <td><span class="status {{ row.status }}">{{ row.get_status_display }}</span>
+          {% if row.source_changed %}<small>{% translate "Source invoice changed. Review before posting." %}</small>{% endif %}
+        </td>
+      </tr>{% empty %}<tr><td colspan="6" class="empty">{% translate "No internal documents match the filters." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  {% include "register/components/pagination.html" with items=rows page_anchor="trade-documents-title" %}
+</section>
+{% endblock %}

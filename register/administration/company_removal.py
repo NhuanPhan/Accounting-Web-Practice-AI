@@ -4,11 +4,11 @@ from django.contrib.auth import get_user_model
 from django.core import signing
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.db.models import F
+from django.db.models import Exists, F, OuterRef
 from django.utils.translation import gettext
 
 from ..models import (
-    Company, Document, Export, Membership, PlatformAccess, PlatformAuditEvent,
+    BusinessTransaction, Company, Document, Export, LedgerEntry, Membership, PlatformAccess, PlatformAuditEvent,
     ReconciliationRun, RemovedCompanyFile, Review, UploadBatch, UploadBatchItem,
 )
 from .access import SYSTEM_MANAGERS, require_platform_role
@@ -32,6 +32,8 @@ def company_inventory(company):
         "batches": UploadBatch.all_objects.filter(company=company).count(),
         "exports": Export.all_objects.filter(company=company).count(),
         "comparisons": ReconciliationRun.objects.filter(company=company).count(),
+        "transactions": BusinessTransaction.objects.filter(company=company).count(),
+        "ledger_entries": LedgerEntry.objects.filter(company=company).count(),
     }
 
 
@@ -72,9 +74,10 @@ def remove_company(actor_id, company_id, token, *, confirmed):
         )
         for name in names if name
     ])
+    other_memberships = Membership.objects.filter(user_id=OuterRef("pk")).exclude(company=company)
     standard_users = User.objects.filter(membership__company=company, is_superuser=False, is_staff=False).exclude(
         platformaccess__role__in=SYSTEM_MANAGERS
-    )
+    ).filter(~Exists(other_memberships))
     standard_users.update(is_active=False)
     PlatformAccess.objects.bulk_create([
         PlatformAccess(user_id=pk) for pk in standard_users.filter(platformaccess__isnull=True).values_list("pk", flat=True)
@@ -82,6 +85,8 @@ def remove_company(actor_id, company_id, token, *, confirmed):
     PlatformAccess.objects.filter(user__in=standard_users).update(session_version=F("session_version") + 1)
 
     ReconciliationRun.objects.filter(company=company).delete()
+    LedgerEntry.objects.filter(company=company).delete()
+    BusinessTransaction.objects.filter(company=company).delete()
     exports.delete()
     UploadBatchItem.objects.filter(batch__in=batches).delete()
     batches.delete()

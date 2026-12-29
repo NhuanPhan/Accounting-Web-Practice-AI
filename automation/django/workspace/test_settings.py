@@ -50,7 +50,7 @@ class SettingsTests(RegisterTestCase):
         workbook = load_workbook(BytesIO(b"".join(exported.streaming_content)))
         self.assertEqual(workbook["Invoices"]["B1"].value, "Số hóa đơn")
 
-        membership = self.user.membership
+        membership = self.user.memberships.get()
         membership.role = Membership.Role.VIEWER
         membership.save(update_fields=["role"])
         guide = self.client.get(url)

@@ -51,6 +51,7 @@ MIDDLEWARE = [
     "register.administration.access.disallow_revoked_sessions",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "register.workspace.access.workspace_context",
 ]
 if os.environ.get("DJANGO_USE_WHITENOISE") == "1":
     MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")

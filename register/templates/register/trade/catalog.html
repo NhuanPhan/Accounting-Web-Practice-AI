@@ -1,0 +1,45 @@
+{% extends "register/base.html" %}
+{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'trade-home' %}">{% translate "Purchases and sales" %}</a>
+<div class="page-heading"><div><h1>{{ title }}</h1></div></div>
+{% if form %}
+<section class="card review-card" aria-labelledby="catalog-form-title">
+  <h2 id="catalog-form-title">{% if editing %}{% translate "Edit catalog entry" %}{% else %}{% translate "New catalog entry" %}{% endif %}</h2>
+  <form method="post">{{ form.non_field_errors }}{% csrf_token %}
+    <div class="field-grid">
+      {% for field in form %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+    </div>
+    <div class="actions"><button class="button primary" type="submit">{% translate "Save catalog entry" %}</button>
+      {% if editing %}<a class="button outline" href="{% url 'trade-catalog' catalog_type %}">{% translate "Cancel" %}</a>{% endif %}
+    </div>
+  </form>
+</section>
+{% endif %}
+<section class="card document-card" aria-label="{{ title }}">
+  <form method="get" class="filters">
+    <div><label for="catalog-query">{% translate "Search" %}</label>
+      <input id="catalog-query" name="q" type="search" value="{{ query }}" maxlength="150"></div>
+    <button class="button outline" type="submit">{% translate "Search" %}</button>
+  </form>
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col">{% translate "Code" %}</th><th scope="col">{% translate "Name" %}</th>
+      <th scope="col">{% translate "Status" %}</th></tr></thead>
+    <tbody>{% for entry in rows %}<tr>
+      <th scope="row">{% if form %}<a class="file-link" href="{% url 'trade-catalog-edit' catalog_type entry.pk %}">{{ entry.code }}</a>{% else %}{{ entry.code }}{% endif %}</th>
+      <td>{{ entry.name }}
+        {% if catalog_type == "partners" %}<small>
+          {% if entry.is_supplier %}{% translate "Supplier" %}{% endif %}
+          {% if entry.is_supplier and entry.is_customer %} / {% endif %}
+          {% if entry.is_customer %}{% translate "Customer" %}{% endif %}
+          {% if entry.tax_identifier %} · {{ entry.tax_identifier }}{% endif %}
+        </small>{% endif %}
+        {% if catalog_type == "items" %}<small>{{ entry.get_kind_display }} · {{ entry.unit }}</small>{% endif %}
+      </td>
+      <td>{% if entry.is_active %}{% translate "Active" %}{% else %}{% translate "Inactive" %}{% endif %}</td>
+    </tr>{% empty %}<tr><td colspan="3" class="empty">{% translate "No catalog entries match the search." %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "register/components/pagination.html" with items=rows %}
+</section>
+{% endblock %}

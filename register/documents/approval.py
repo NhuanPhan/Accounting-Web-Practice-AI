@@ -3,7 +3,7 @@ from django.db import transaction
 from django.utils.translation import gettext, gettext_noop
 
 from ..administration.services import locked_users
-from ..models import Company, Document, Review
+from ..models import Company, Document, Membership, Review
 from .ingestion import EXPORTABLE_STATUSES, matching_documents
 from .invoice import (
     REQUIRED_HEADER, batch_validation, invoice_warnings, normalized_invoice, xml_financial_warnings, xml_vat_warnings,
@@ -28,8 +28,8 @@ APPROVAL_ACTIONS = {
 def locked_review_record(document, actor):
     actor = locked_users(actor.pk)[actor.pk]
     company = Company.objects.select_for_update().get(pk=document.company_id)
-    member = getattr(actor, "membership", None)
-    if not actor.is_active or not member or member.company_id != company.pk or company.archived_at or not member.can_process:
+    member = Membership.objects.filter(user=actor, company=company, disabled_at__isnull=True).first()
+    if not actor.is_active or not member or company.archived_at or not member.can_process:
         raise PermissionDenied
     return Document.objects.select_for_update().filter(pk=document.pk, company=company).first(), company, member
 

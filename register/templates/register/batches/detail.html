@@ -9,8 +9,8 @@
     <p>{{ batch.created_at|date:"Y-m-d H:i" }} · {% if workbook_batch %}{% translate "1 workbook" %}{% else %}{% blocktranslate count count=rows|length %}{{ count }} file{% plural %}{{ count }} files{% endblocktranslate %}{% endif %}</p></div>
   <div class="actions heading-actions">
   {% if batch.completed_at and not calculation_only %}<a class="button outline" href="{% url 'batch-calculations' batch.id %}">{% translate "View calculations" %}</a>{% endif %}
-  {% if request.user.membership.can_manage and not calculation_only %}{% include 'register/components/record_actions.html' with kind='batch' record=batch on_record_page=True %}{% endif %}
-  {% if included_count and not excluded_count and request.user.membership.can_process %}
+  {% if request.workspace_member.can_manage and not calculation_only %}{% include 'register/components/record_actions.html' with kind='batch' record=batch on_record_page=True %}{% endif %}
+  {% if included_count and not excluded_count and request.workspace_member.can_process %}
   <form method="post" action="{% url 'batch-export' batch.id %}">{% csrf_token %}
     <button class="button primary" type="submit">{% translate "Download Excel" %}</button>
   </form>
@@ -21,7 +21,7 @@
 {% if not batch.completed_at %}
 <p class="notice" role="status">{% translate "This batch is still processing or was interrupted. Refresh this page or upload the files again." %}</p>
 {% else %}
-{% if included_count and request.user.membership.can_process %}
+{% if included_count and request.workspace_member.can_process %}
 <p class="notice">{% translate "Batch downloads are reconciliation workbooks and may include invoices awaiting confirmation." %}</p>
 {% endif %}
 {% if repeated_count or conflict_count %}
@@ -44,7 +44,7 @@
   <div><span>{% translate "Excluded from Excel" %}</span><strong>{{ excluded_count }}</strong></div>
 </div>
 
-{% if included_count and excluded_count and request.user.membership.can_process %}
+{% if included_count and excluded_count and request.workspace_member.can_process %}
 <form class="notice review-notice partial-export" method="post" action="{% url 'batch-export' batch.id %}">
   {% csrf_token %}
   <label><input type="checkbox" name="allow_partial" value="yes" required> {% blocktranslate count count=included_count %}Export only the {{ count }} ready invoice.{% plural %}Export only the {{ count }} ready invoices.{% endblocktranslate %}</label>

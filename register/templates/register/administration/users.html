@@ -17,19 +17,19 @@
         {% include 'register/components/sort_header.html' with column="last_login" label="Last login" %}
         <th scope="col" class="record-action-cell">{% translate "Actions" %}</th>
       </tr></thead>
-      <tbody>{% for account in page %}<tr>
+      <tbody>{% for account in page %}{% with application=account.ordered_join_requests.0 %}<tr>
         <th scope="row"><a class="file-link" href="{% url 'platform-user' account.pk %}">{{ account.username }}</a>
           {% if account.email %}<small>{{ account.email }}</small>{% endif %}</th>
-        <td>{% if account.join_request.company %}{{ account.join_request.company.name }}{% else %}—{% endif %}</td>
+        <td>{% if application.company %}{{ application.company.name }}{% else %}—{% endif %}</td>
         <td>{% if account.platformaccess %}{{ account.platformaccess.get_role_display }}{% else %}{% translate "User" %}{% endif %}</td>
-        <td>{% include 'register/administration/account_status.html' with account=account application=account.join_request only %}</td>
+        <td>{% include 'register/administration/account_status.html' with account=account application=application only %}</td>
         <td>{{ account.last_login|date:"Y-m-d H:i"|default:"—" }}</td>
         <td class="record-action-cell">
-          {% if account.join_request.status == 'pending' and account.join_request.company %}
-          <a class="record-primary" href="{% url 'platform-user' account.pk %}#join-request">{% translate "Review request" %}</a>
+          {% if application.status == 'pending' and application.company %}
+          <a class="record-primary" href="{% url 'platform-user' account.pk %}?application={{ application.pk }}#join-request">{% translate "Review request" %}</a>
           {% else %}—{% endif %}
         </td>
-      </tr>{% empty %}<tr><td colspan="6" class="empty">{% translate "No accounts match these filters." %}</td></tr>{% endfor %}</tbody>
+      </tr>{% endwith %}{% empty %}<tr><td colspan="6" class="empty">{% translate "No accounts match these filters." %}</td></tr>{% endfor %}</tbody>
     </table></div>
     {% include 'register/components/pagination.html' with items=page %}
   </div>

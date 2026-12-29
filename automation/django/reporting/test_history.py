@@ -24,7 +24,7 @@ class ProcessingHistoryTests(RegisterTestCase):
         start = timezone.now() - timedelta(minutes=5)
         for offset, batch in enumerate(batches):
             UploadBatch.objects.filter(pk=batch.pk).update(created_at=start + timedelta(minutes=offset))
-        UploadBatch.objects.create(company=self.outsider.membership.company, uploaded_by=self.outsider)
+        UploadBatch.objects.create(company=self.outsider.memberships.get().company, uploaded_by=self.outsider)
 
         overview = self.client.get(reverse("register"))
         self.assertEqual(list(overview.context["recent_batches"]), list(reversed(batches[-4:])))
@@ -44,7 +44,7 @@ class ProcessingHistoryTests(RegisterTestCase):
         Export.objects.filter(pk=export.pk).update(created_at=in_period)
         awaiting = UploadBatch.objects.create(company=self.company, uploaded_by=self.user)
         UploadBatch.objects.filter(pk=awaiting.pk).update(created_at=in_period)
-        UploadBatch.objects.create(company=self.outsider.membership.company, uploaded_by=self.outsider)
+        UploadBatch.objects.create(company=self.outsider.memberships.get().company, uploaded_by=self.outsider)
         history = reverse("history")
 
         for query in ("transport", str(batch.pk), str(batch.pk)[:8], str(batch.pk)[2:4]):

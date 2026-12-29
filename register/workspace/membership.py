@@ -16,8 +16,8 @@ def pending_company_requests(company):
 
 
 def is_company_manager(actor, company_id, *, owner_only=False):
-    membership = getattr(actor, "membership", None)
-    if not actor.is_active or not membership or membership.company_id != company_id:
+    membership = Membership.objects.filter(user=actor, company_id=company_id, disabled_at__isnull=True).first()
+    if not actor.is_active or not membership:
         return False
     return membership.role == Membership.Role.OWNER if owner_only else membership.can_manage_people
 
@@ -95,10 +95,15 @@ def set_tax_identifier(actor_id, company_id, tax_identifier):
 
 
 @transaction.atomic
-def set_company_role(actor_id, target_id, new_role):
+def set_company_role(actor_id, target_id, new_role, *, company_id=None):
     users = locked_users(actor_id, target_id)
     actor, target = users[actor_id], users[target_id]
-    membership = getattr(target, "membership", None)
+    matches = Membership.objects.filter(user=target)
+    if company_id is None:
+        candidates = list(matches[:2])
+        membership = candidates[0] if len(candidates) == 1 else None
+    else:
+        membership = matches.filter(company_id=company_id).first()
     if (not membership or not can_grant_company_role(actor, membership.company_id)
             or not can_manage_status(actor, target) or membership.role == Membership.Role.OWNER
             or new_role not in {Membership.Role.ADMIN, Membership.Role.PROCESSOR, Membership.Role.VIEWER}):
@@ -129,7 +134,8 @@ def decide_join_request(actor_id, company_id, request_id, *, approve):
     if join_request.status != CompanyJoinRequest.Status.PENDING:
         raise AccountChangeError(gettext("This join request has already been reviewed."))
     if approve:
-        if not can_manage_status(actor, target) or not target.is_active or hasattr(target, "membership"):
+        if (not can_manage_status(actor, target) or not target.is_active
+                or Membership.objects.filter(user=target, company=company).exists()):
             raise AccountChangeError(gettext("This account cannot join the company."))
         if Membership.objects.filter(company=company).count() >= company.max_members:
             raise AccountChangeError(gettext("The company has reached its member limit. Ask the system owner to increase it."))

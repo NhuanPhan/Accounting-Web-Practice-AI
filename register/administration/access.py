@@ -27,9 +27,12 @@ def require_platform_role(user, *, owner_only=False):
 
 
 def company_blocks_sign_in(user):
-    return platform_role(user) not in SYSTEM_MANAGERS and Membership.objects.filter(
-        user=user, company__archived_at__isnull=False,
-    ).exists()
+    if platform_role(user) in SYSTEM_MANAGERS:
+        return False
+    memberships = Membership.objects.filter(user=user)
+    return not memberships.filter(
+        company__archived_at__isnull=True, disabled_at__isnull=True,
+    ).exists() and memberships.exists()
 
 
 def session_version(user):

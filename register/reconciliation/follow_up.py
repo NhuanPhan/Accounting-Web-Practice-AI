@@ -21,7 +21,7 @@ def save_follow_up(run, position, actor, form):
         form.add_error(None, gettext("The selected participant is no longer available."))
         return False
     company = Company.objects.select_for_update().filter(pk=run.company_id, archived_at__isnull=True).first()
-    member = Membership.objects.filter(company=company, user=users[actor.pk]).first()
+    member = Membership.objects.filter(company=company, user=users[actor.pk], disabled_at__isnull=True).first()
     if not users[actor.pk].is_active or not member or not member.can_process:
         raise PermissionDenied
     if assignee and not available_assignees(company).filter(pk=assignee.pk).exists():

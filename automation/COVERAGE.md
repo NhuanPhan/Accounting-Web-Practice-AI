@@ -4,7 +4,7 @@
 
 ## Django
 
-Chạy từng module bằng `python manage.py test automation.django.<module> --settings=automation.settings`. Bộ hiện tại có **159 ca** trong **26 suite** thuộc **6 module**.
+Chạy từng module bằng `python manage.py test automation.django.<module> --settings=automation.settings`. Bộ hiện tại có **192 ca** trong **31 suite** thuộc **8 module**.
 
 | Suite | Số ca | Luồng và hồi quy được kiểm tra |
 |---|---:|---|
@@ -16,6 +16,11 @@ Chạy từng module bằng `python manage.py test automation.django.<module> --
 | [company_provisioning](django/administration/test_company_provisioning.py) | 3 | Mở lại biểu mẫu sau khi gửi, cấp mã công ty, email liên hệ, mã sai hoặc không hợp lệ và phạm vi quyền. |
 | [company_removal](django/administration/test_company_removal.py) | 2 | Xác nhận xóa vĩnh viễn, sao lưu, thu hồi tệp và lưu audit. |
 | [company_roles](django/workspace/test_company_roles.py) | 2 | Phạm vi cấp Company Admin và quyền quản lý thành viên. |
+| [multiple workspaces](django/workspace/test_multiple_workspaces.py) | 6 | URL giữ công ty theo tab, vai trò và chế độ duyệt theo công ty, hồ sơ khác công ty, khóa thành viên, mời tài khoản đang dùng và lỗi mã mời. |
+| [workspace administration](django/administration/test_workspace_admin.py) | 3 | Bảo vệ chủ công ty cuối, giữ công ty còn lại khi xóa một công ty và hiển thị yêu cầu gia nhập từ tài khoản hiện có. |
+| [local snapshot](django/administration/test_local_snapshot.py) | 3 | Khôi phục SQLite và tệp, buộc đăng nhập lại, chặn tệp sai hash, thiếu tệp và đích đã tồn tại. |
+| [trade](django/trade/test_transactions.py) | 9 | Danh mục, nguồn và phiên bản, trùng số, hóa đơn nhập lại sau khi xóa khỏi danh sách, công ty khác, duyệt hai bước, làm tròn VND, truy nguồn và Excel. |
+| [ledger](django/ledger/test_purchase_ledger.py) | 12 | Nháp và ghi sổ mua, Nợ/Có, chống ghi trùng, kỳ, quyền chủ công ty, bút toán đảo, báo cáo số đã ghi, nguồn cũ và thử lại khi SQLite bận. |
 | [documents](django/documents/test_documents.py) | 7 | Kiểm tra và sửa hóa đơn, phiên bản cũ, trùng khóa và quyền thao tác. |
 | [history](django/reporting/test_history.py) | 5 | Lọc, phân trang, sắp xếp, tải lại workbook và tìm kiếm không dấu. |
 | [ingestion](django/documents/test_ingestion.py) | 12 | XML/PDF/XLSX, giới hạn tệp, sai định dạng, ô công thức, chênh tiền/VAT nguồn, giá trị VAT trống và độ chính xác Decimal. |
@@ -37,7 +42,7 @@ Chạy từng module bằng `python manage.py test automation.django.<module> --
 
 ## Playwright
 
-**62 ca** trong **14 suite** thuộc **6 module**. Mã đi cùng tên ca trong log và là tiền tố của ảnh evidence.
+**65 ca** trong **17 suite** thuộc **8 module**. Mã đi cùng tên ca trong log và là tiền tố của ảnh evidence.
 
 | Suite | Mã và nội dung kiểm thử |
 |---|---|
@@ -52,6 +57,9 @@ Chạy từng module bằng `python manage.py test automation.django.<module> --
 | [Invoice summary](browser/suites/reporting/invoice-period.test.cjs) | `REG-01` Thiết lập mã số thuế, xác nhận hóa đơn mua vào, xem tổng và hàng chờ theo kỳ, tải Excel. `REG-02` Xuất sổ mua theo kỳ và kiểm tra nguồn đối chiếu từ lịch sử. |
 | [Reconciliation](browser/suites/reconciliation/reconciliation.test.cjs) | `REC-01` Hai sổ không khớp. `REC-02` Mở chi tiết các giá trị đã khớp. `REC-03` Sai lệch trường và cột Excel bổ sung. `REC-04` Mở lại và lọc kết quả đã lưu. `REC-05` Giao xử lý một chênh lệch và kiểm tra nhật ký khi hoàn tất. |
 | [Workspace access](browser/suites/workspace/workspace-access.test.cjs) | `WRK-01` Quyền Viewer và đổi vai trò. `WRK-02` Cách ly hồ sơ giữa công ty. `WRK-03` Sao chép mã mời và tự điền công ty. `WRK-04` Xác thực trước khi gửi yêu cầu. `WRK-05` Tin đã đọc và số yêu cầu chờ. `WRK-06` Duyệt có giới hạn thành viên. `WRK-07` Company Admin khóa thành viên và xem audit. `WRK-08` Đổi tên và thay đổi giới hạn. |
+| [Multiple workspaces](browser/suites/workspace/multiple-workspaces.test.cjs) | `WRK-09` Mở hai công ty bằng cùng tài khoản và giữ công ty theo tab. |
+| [Trade](browser/suites/trade/internal-documents.test.cjs) | `TRD-01` Tạo và xác nhận chứng từ bán dịch vụ nội bộ. |
+| [Ledger](browser/suites/ledger/purchase-ledger.test.cjs) | `LED-01` Duyệt chứng từ mua, kiểm tra tài khoản thuế, ghi sổ và xem số phát sinh. |
 | [Company provisioning](browser/suites/administration/company-provisioning.test.cjs) | `PRV-01` Chặn yêu cầu trùng công ty. `PRV-02` Chặn tên miền email không hợp lệ. `PRV-03` Mở lại biểu mẫu sau khi gửi yêu cầu, cấp, sao chép và dùng mã tạo công ty. `PRV-04` Mở lại biểu mẫu qua liên kết, tải lại trang và lịch sử trình duyệt. `PRV-05` Mở biểu mẫu trên mobile với giao diện tối khi tắt JavaScript. |
 | [System administration](browser/suites/administration/system-administration.test.cjs) | `SYS-01` Cấp và thu hồi System Admin. `SYS-02` Khóa và mở khóa, báo lỗi khi thiếu lý do. `SYS-03` Sắp xếp danh bạ và audit. `SYS-04` Từ chối tài khoản thường. `SYS-05` Chặn tự archive. `SYS-06` Archive và restore thành viên. `SYS-07` Yêu cầu sao lưu trước khi xóa. |
 | [Browser UI](browser/suites/interface/browser-ui.test.cjs) | `UI-01` Thao tác workspace trên mobile. `UI-02` Recent uploads và bàn phím. `UI-03` Dark mode và menu. `UI-04` Vị trí danh sách tài liệu khi mở và thu gọn Recent uploads trên desktop. `UI-05` Đổi ngôn ngữ giữ đích đăng nhập. `UI-06` Hướng dẫn tiếng Việt, gồm liên kết nhập sổ Excel và tổng hợp theo kỳ. `UI-07` Tổng tiền bản địa hóa. |

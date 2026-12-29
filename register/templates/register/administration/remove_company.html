@@ -11,6 +11,8 @@
     <div><dt>{% translate "Uploaded batches" %}</dt><dd>{{ inventory.batches }}</dd></div>
     <div><dt>{% translate "Excel exports" %}</dt><dd>{{ inventory.exports }}</dd></div>
     <div><dt>{% translate "Saved comparisons" %}</dt><dd>{{ inventory.comparisons }}</dd></div>
+    <div><dt>{% translate "Business transactions" %}</dt><dd>{{ inventory.transactions }}</dd></div>
+    <div><dt>{% translate "Ledger entries" %}</dt><dd>{{ inventory.ledger_entries }}</dd></div>
   </dl>
   {% if contains_data and not confirmation %}
   <h2>{% translate "Confirm backup" %}</h2>

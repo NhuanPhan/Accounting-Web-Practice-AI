@@ -46,7 +46,7 @@
         {% else %}<span class="status">{% translate "Awaiting result" %}</span>{% endif %}</td>
       <td class="record-action-cell"><div class="record-controls">
         <a class="record-primary" href="{% url 'batch' batch.id %}">{% translate "View results" %}</a>
-        {% if batch.completed_at or request.user.membership.can_manage %}
+        {% if batch.completed_at or request.workspace_member.can_manage %}
           {% include 'register/components/record_actions.html' with kind='batch' record=batch %}
         {% endif %}
       </div></td>
@@ -78,10 +78,10 @@
       <td class="record-action-cell"><div class="record-controls">
         {% if entry.file %}<a class="record-primary" href="{% url 'download-export' entry.id %}">{% translate "Download Excel" %}</a>
         {% else %}<span class="status neutral">{% translate "History entry" %}</span>{% endif %}
-        {% if entry.calculation_options.purpose and request.user.membership.can_process %}
+        {% if entry.calculation_options.purpose and request.workspace_member.can_process %}
         <a class="record-primary" href="{% url 'reconcile' %}?export={{ entry.id }}">{% translate "Compare this export" %}</a>
         {% endif %}
-        {% if request.user.membership.can_manage or entry.batch_id and not entry.batch.deleted_at %}
+        {% if request.workspace_member.can_manage or entry.batch_id and not entry.batch.deleted_at %}
           {% include 'register/components/record_actions.html' with kind='export' record=entry %}
         {% endif %}
       </div></td>

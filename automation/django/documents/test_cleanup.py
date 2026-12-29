@@ -12,8 +12,7 @@ class ImportCleanupTests(RegisterTestCase):
     def setUpTestData(cls):
         super().setUpTestData()
         for owner in (cls.user, cls.outsider):
-            owner.membership.role = Membership.Role.OWNER
-            owner.membership.save(update_fields=["role"])
+            owner.memberships.update(role=Membership.Role.OWNER)
 
     def test_deleted_document_can_be_reimported(self):
         _, batch = self.upload_batch(("wrong.xml", SAMPLE))

@@ -11,23 +11,34 @@ from .administration import (
 from .batches import UploadBatch, UploadBatchItem
 from .documents import Document, InvoiceRelationship, Review, original_path
 from .imports import ActiveImportRecords, ImportRecord
+from .ledger import LedgerAccount, LedgerEntry, LedgerLine, LedgerPeriod
 from .reconciliation import ReconciliationFollowUp, ReconciliationFollowUpEvent, ReconciliationRun
 from .reporting import Export, export_path
+from .trade import BusinessTransaction, BusinessTransactionEvent, CatalogItem, ExpenseCategory, Partner
 from .workspace import Company, CompanyJoinRequest, Invitation, Membership, WorkbookColumnMapping, company_registration_key
 
 # Historical migrations import the upload path callables from register.models.
 __all__ = [
     "ActiveImportRecords",
+    "BusinessTransaction",
+    "BusinessTransactionEvent",
+    "CatalogItem",
     "Company",
     "CompanyCreationCode",
     "CompanyCreationRequest",
     "CompanyJoinRequest",
     "Document",
     "Export",
+    "ExpenseCategory",
     "ImportRecord",
     "Invitation",
     "InvoiceRelationship",
+    "LedgerAccount",
+    "LedgerEntry",
+    "LedgerLine",
+    "LedgerPeriod",
     "Membership",
+    "Partner",
     "PlatformAccess",
     "PlatformAuditEvent",
     "PlatformNotificationRead",
