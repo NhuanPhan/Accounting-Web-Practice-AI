@@ -7,7 +7,7 @@
     <h1>{% translate "Invoice summary" %}</h1>
     <p>{% translate "Track confirmed purchase and sales invoices by issue date." %}</p>
   </div>
-  {% if report and request.user.membership.can_process %}
+  {% if report and request.workspace_member.can_process %}
   <div class="actions">
     <a class="button outline" href="?{{ filter_query }}&amp;download=xlsx">{% translate "Download Excel" %}</a>
     <form method="post" action="{% url 'export' %}">

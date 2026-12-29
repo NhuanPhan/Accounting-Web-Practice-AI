@@ -24,8 +24,8 @@ from .forms import AccountActionForm, CompanyStatusForm, MemberLimitForm, OwnerT
 from .notifications import pending_join_request_count
 from .provisioning import issue_company_code, pending_company_code_requests
 from .services import (
-    AccountChangeError, can_manage_status, change_company_status, change_role, change_status, has_other_active_owner,
-    set_member_limit, transfer_company_owner,
+    AccountChangeError, active_company_ownerships, can_manage_status, change_company_status, change_role, change_status,
+    has_other_active_owner, set_member_limit, sole_membership, transfer_company_owner,
 )
 
 User = get_user_model()
@@ -42,12 +42,24 @@ def users(request):
     if company_id.isascii() and company_id.isdigit() and len(company_id) <= 18:
         return company_detail(request, int(company_id))
     if company_id == "unassigned":
-        accounts = User.objects.filter(membership__isnull=True).select_related("platformaccess", "join_request__company")
+        pending_only = request.GET.get("status") == "pending"
+        accounts = User.objects.select_related("platformaccess")
+        applications = ordered_applications()
         requested_company = request.GET.get("requested_company", "")
         if requested_company.isascii() and requested_company.isdigit() and len(requested_company) <= 18:
-            accounts = accounts.filter(join_request__company_id=int(requested_company))
+            applications = applications.filter(company_id=int(requested_company))
         else:
             requested_company = ""
+        for_user = applications.filter(user_id=OuterRef("pk"))
+        accounts = accounts.alias(
+            has_pending_application=Exists(for_user.filter(status=CompanyJoinRequest.Status.PENDING,
+                                                           company__isnull=False)),
+            requested_company_name=Subquery(for_user.values("company__name")[:1]),
+        ).prefetch_related(Prefetch("join_requests", queryset=applications, to_attr="ordered_join_requests"))
+        if not pending_only:
+            accounts = accounts.filter(membership__isnull=True)
+        if requested_company:
+            accounts = accounts.filter(Exists(for_user))
         accounts, filters = filter_accounts(request, accounts)
         return render(request, "register/administration/users.html", {
             **filters, "system_panel": True,
@@ -83,31 +95,36 @@ def users(request):
     })
 
 
-def locked_accounts():
-    return Q(is_active=False) | (Q(membership__company__archived_at__isnull=False)
-                                & ~Q(platformaccess__role__in=SYSTEM_MANAGERS))
+def locked_accounts(company=None):
+    locked = Q(is_active=False)
+    if company is not None:
+        locked |= Q(workspace_disabled=True)
+        if company.archived_at:
+            locked |= ~Q(platformaccess__role__in=SYSTEM_MANAGERS)
+    return locked
 
 
-def pending_accounts():
-    return Q(membership__isnull=True, join_request__status=CompanyJoinRequest.Status.PENDING,
-             join_request__company__isnull=False)
+def ordered_applications():
+    return CompanyJoinRequest.objects.select_related("company").order_by(
+        Case(When(status=CompanyJoinRequest.Status.PENDING, then=Value(0)), default=Value(1)), "-pk",
+    )
 
 
-def filter_accounts(request, accounts, *, company_members=False):
+def filter_accounts(request, accounts, *, company=None):
     query = request.GET.get("q", "").strip()[:150]
     if query:
         matches = search_contains(query, "username", "email")
-        if not company_members:
-            matches |= search_contains(query, "join_request__company__name")
+        if company is None:
+            matches |= search_contains(query, "requested_company_name")
         accounts = accounts.filter(matches)
     status = request.GET.get("status", "")
-    locked = locked_accounts()
-    pending = pending_accounts()
+    locked = locked_accounts(company)
+    pending = Q(has_pending_application=True) if company is None else Q(pk__in=[])
     if status == "active":
         accounts = accounts.exclude(locked | pending)
     elif status == "locked":
         accounts = accounts.filter(locked)
-    elif not company_members and status == "pending":
+    elif company is None and status == "pending":
         accounts = accounts.filter(pending).exclude(locked)
     role = request.GET.get("role", "")
     if role == Role.USER:
@@ -119,11 +136,11 @@ def filter_accounts(request, accounts, *, company_members=False):
         locked_rank=Case(When(locked, then=Value(2)), When(pending, then=Value(1)), default=Value(0)),
     )
     columns = {"username": Lower("username"), "role": "role_sort", "status": "locked_rank"}
-    if company_members:
-        columns["company_role"] = "membership__role"
+    if company is not None:
+        columns["company_role"] = "workspace_role"
     else:
         columns["last_login"] = "last_login"
-        columns["company"] = Lower("join_request__company__name")
+        columns["company"] = Lower("requested_company_name")
     accounts, sort = sort_table(accounts, request.GET.get("sort", ""), columns, default="username",
                                 aliases={"username_desc": "-username", "login": "-last_login"})
     return accounts, {
@@ -136,23 +153,42 @@ def filter_accounts(request, accounts, *, company_members=False):
 @never_cache
 def user_detail(request, user_id):
     role = require_platform_role(request.user)
-    target = get_object_or_404(User.objects.select_related("membership__company", "platformaccess", "join_request__company"), pk=user_id)
+    target = get_object_or_404(User.objects.select_related("platformaccess"), pk=user_id)
     target_role = platform_role(target)
-    membership = getattr(target, "membership", None)
+    memberships = list(Membership.objects.filter(user=target).select_related("company").order_by("company__name", "pk"))
+    selected_company = request.GET.get("company")
+    if selected_company is not None:
+        membership = next((item for item in memberships if str(item.company_id) == selected_company), None)
+        if membership is None:
+            raise Http404
+    else:
+        membership = memberships[0] if len(memberships) == 1 else None
     company_owner = membership and membership.role == Membership.Role.OWNER
     manage_status = can_manage_status(request.user, target)
-    sole_owner = (manage_status and target.is_active and company_owner and not membership.company.archived_at
-                  and not has_other_active_owner(membership))
-    transfer_form = OwnerTransferForm(target) if role == Role.OWNER and company_owner else None
+    sole_owner = (manage_status and target.is_active
+                  and any(not has_other_active_owner(owner) for owner in active_company_ownerships(target)))
+    all_archived = bool(memberships) and all(item.company.archived_at for item in memberships)
+    transfer_form = OwnerTransferForm(target, membership) if role == Role.OWNER and company_owner else None
     change_admin = role == Role.OWNER and target_role != Role.OWNER and (target.is_active or target_role == Role.ADMIN)
-    application = getattr(target, "join_request", None) if not membership else None
+    applications = ordered_applications().filter(user=target)
+    selected_application = request.GET.get("application", "")
+    if selected_application:
+        if not selected_application.isascii() or not selected_application.isdigit() or len(selected_application) > 18:
+            raise Http404
+        application = get_object_or_404(applications, pk=int(selected_application))
+    else:
+        application = (applications.filter(status=CompanyJoinRequest.Status.PENDING).first()
+                       if memberships else applications.first())
     review_company = (application.company if application and application.status == CompanyJoinRequest.Status.PENDING
                       else None)
-    if application and target_role == Role.USER:
+    if application and not memberships and target_role == Role.USER:
         change_admin = False
     return render(request, "register/administration/user_detail.html", {
         "system_panel": True, "target": target, "target_role": target_role, "membership": membership,
-        "application": application,
+        "memberships": memberships, "all_archived": all_archived,
+        "application": application, "other_applications": applications.filter(
+            status=CompanyJoinRequest.Status.PENDING, company__isnull=False,
+        ).exclude(pk=application.pk) if application else (),
         "review_company": review_company,
         "can_review_join": bool(review_company and not review_company.archived_at
                                 and is_company_manager(request.user, review_company.pk, owner_only=True)),
@@ -185,32 +221,47 @@ def update_user(request, user_id):
 
     actor = request.user.pk
     action = form.cleaned_data["action"]
+    company_id = form.cleaned_data["company"]
+    detail_url = reverse("platform-user", kwargs={"user_id": user_id}, query={"company": company_id} if company_id else None)
     try:
         if action in {"grant", "revoke"}:
             change_role(actor, target.pk, Role.ADMIN if action == "grant" else Role.USER)
         elif action in {"lock", "unlock"}:
             change_status(actor, target.pk, action == "unlock", form.cleaned_data["reason"])
         elif action in {"company_grant", "company_revoke"}:
-            set_company_role(actor, target.pk, Membership.Role.ADMIN if action == "company_grant" else Membership.Role.PROCESSOR)
+            set_company_role(actor, target.pk, Membership.Role.ADMIN if action == "company_grant" else Membership.Role.PROCESSOR,
+                             company_id=company_id)
         elif action in {"approve_join", "decline_join"}:
-            application = get_object_or_404(CompanyJoinRequest, user=target, company__isnull=False)
+            applications = CompanyJoinRequest.objects.filter(
+                user=target, company__isnull=False, status=CompanyJoinRequest.Status.PENDING,
+            )
+            application_id = form.cleaned_data["application"]
+            if application_id is not None:
+                application = get_object_or_404(applications, pk=application_id)
+            else:
+                matches = list(applications[:2])
+                if len(matches) != 1:
+                    raise Http404
+                application = matches[0]
             approve = action == "approve_join"
             decide_join_request(actor, application.company_id, application.pk, approve=approve)
             messages.success(request, gettext("Join request approved.") if approve else gettext("Join request declined."))
             return redirect("platform-user", user_id=user_id)
         else:
             require_platform_role(request.user, owner_only=True)
-            transfer = OwnerTransferForm(target, request.POST)
+            membership = (Membership.objects.filter(user=target, company_id=company_id).first()
+                          if company_id is not None else sole_membership(target))
+            transfer = OwnerTransferForm(target, membership, request.POST)
             if not transfer.is_valid():
                 raise AccountChangeError("Choose an active member of the same company.")
-            transfer_company_owner(actor, target.pk, transfer.cleaned_data["successor"].pk)
+            transfer_company_owner(actor, target.pk, transfer.cleaned_data["successor"].pk, company_id=company_id)
     except AccountChangeError as error:
         messages.error(request, gettext(str(error)))
     except (User.DoesNotExist, Company.DoesNotExist, CompanyJoinRequest.DoesNotExist) as error:
         raise Http404 from error
     else:
         messages.success(request, gettext("Account updated."))
-    return redirect("platform-user", user_id=user_id)
+    return redirect(detail_url)
 
 
 @login_required
@@ -273,12 +324,18 @@ def company_code_request(request, request_id):
 def company_detail(request, company_id):
     role = require_platform_role(request.user)
     company = get_object_or_404(Company, pk=company_id)
-    accounts = User.objects.filter(membership__company=company).select_related("membership__company", "platformaccess")
+    member = Membership.objects.filter(company=company, user_id=OuterRef("pk"))
+    accounts = User.objects.filter(membership__company=company).select_related("platformaccess").alias(
+        workspace_role=Subquery(member.values("role")),
+        workspace_disabled=Exists(member.filter(disabled_at__isnull=False)),
+    ).prefetch_related(Prefetch(
+        "memberships", queryset=Membership.objects.filter(company=company), to_attr="workspace_memberships",
+    ))
     totals = accounts.aggregate(
-        total=Count("pk"), locked=Count("pk", filter=locked_accounts()),
-        enabled=Count("pk", filter=Q(is_active=True)),
+        total=Count("pk"), locked=Count("pk", filter=locked_accounts(company)),
+        enabled=Count("pk", filter=Q(is_active=True, workspace_disabled=False)),
     )
-    members, filters = filter_accounts(request, accounts, company_members=True)
+    members, filters = filter_accounts(request, accounts, company=company)
     page = Paginator(members, MANAGED_PAGE_SIZE).get_page(request.GET.get("page"))
     return render(request, "register/administration/company_detail.html", {
         **filters, "system_panel": True, "target_company": company, "can_change_company": role == Role.OWNER,

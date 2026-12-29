@@ -108,7 +108,7 @@ class InvoicePeriodTests(RegisterTestCase):
 
     def test_period_and_download_are_company_scoped(self):
         self.add_invoice("local")
-        self.add_invoice("foreign", company=self.outsider.membership.company)
+        self.add_invoice("foreign", company=self.outsider.memberships.get().company)
         self.assertNotContains(self.report(), "foreign.xml")
         sheet = self.workbook(self.report(download="xlsx"))["Danh sách hóa đơn"]
         self.assertEqual(sheet.max_row, 2)
@@ -125,7 +125,7 @@ class InvoicePeriodTests(RegisterTestCase):
         purchase = self.add_invoice("0000123")
         self.add_invoice("0000124", direction="sale")
         self.add_invoice("0000125", issued=date(2026, 12, 1))
-        self.add_invoice("0000126", company=self.outsider.membership.company)
+        self.add_invoice("0000126", company=self.outsider.memberships.get().company)
         self.add_invoice("0000127", state=Document.ApprovalState.DRAFT)
         Document.objects.filter(pk=purchase.pk).update(
             reviewed={**purchase.current, "header": {**purchase.current["header"], "total": "999999"}},

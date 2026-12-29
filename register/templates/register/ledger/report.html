@@ -1,0 +1,35 @@
+{% extends "register/base.html" %}
+{% load i18n money %}
+{% block title %}{{ period.name }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'ledger' %}">{% translate "General ledger" %}</a>
+<div class="page-heading"><div><h1>{{ period.name }}</h1>
+  <p>{{ period.start|date:"Y-m-d" }} – {{ period.end|date:"Y-m-d" }} · VND{% if period.closed_at %} · {% translate "Closed" %}{% endif %}</p>
+</div></div>
+<section class="card review-card" aria-labelledby="period-movements">
+  <h2 id="period-movements">{% translate "Trial balance · period movements" %}</h2>
+  <p>{% translate "Includes posted entries in this period." %}</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>{% translate "Ledger account" %}</th><th>{% translate "Debit" %}</th>
+      <th>{% translate "Credit" %}</th><th>{% translate "Net debit" %}</th></tr></thead>
+    <tbody>
+      {% for row in rows %}<tr>
+        <th scope="row"><a href="{% url 'ledger-account' period.pk row.account.pk %}">{{ row.account }}</a></th>
+        <td>{{ row.debit|money_amount:"VND" }}</td><td>{{ row.credit|money_amount:"VND" }}</td>
+        <td>{{ row.net|money_amount:"VND" }}</td>
+      </tr>{% empty %}<tr><td colspan="4">{% translate "No posted entries in this period." %}</td></tr>{% endfor %}
+    </tbody>
+    <tfoot><tr><th scope="row">{% translate "Total" %}</th><td>{{ debit|money_amount:"VND" }}</td>
+      <td>{{ credit|money_amount:"VND" }}</td><td>—</td></tr></tfoot>
+  </table></div>
+</section>
+<section class="card review-card" aria-labelledby="period-journal">
+  <h2 id="period-journal">{% translate "Posted journal" %}</h2>
+  <ul class="history">
+    {% for entry in entries %}
+    <li><a href="{% url 'ledger-entry' entry.pk %}">{{ entry.reference }}</a> · {{ entry.posting_date|date:"Y-m-d" }}</li>
+    {% empty %}<li>{% translate "No posted entries in this period." %}</li>{% endfor %}
+  </ul>
+  {% include "register/components/pagination.html" with items=entries page_anchor="period-journal" %}
+</section>
+{% endblock %}

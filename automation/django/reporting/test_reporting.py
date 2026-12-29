@@ -11,7 +11,7 @@ from ..support.fixtures import SAMPLE
 
 class ReportingTests(RegisterTestCase):
     def test_calculation_settings_apply_to_snapshot(self):
-        membership = self.user.membership
+        membership = self.user.memberships.get()
         membership.role = Membership.Role.OWNER
         membership.save(update_fields=["role"])
         self.assertEqual(self.client.post(reverse("calculation-settings"), {
@@ -142,7 +142,7 @@ class ReportingTests(RegisterTestCase):
                                  follow=True)
         self.assertEqual([row["share"] for row in saved.context["purchase_cost"]["rows"]], [66667, 33334])
 
-        membership = self.user.membership
+        membership = self.user.memberships.get()
         membership.role = Membership.Role.VIEWER
         membership.save(update_fields=["role"])
         self.assertContains(self.client.get(url), "CT-01")

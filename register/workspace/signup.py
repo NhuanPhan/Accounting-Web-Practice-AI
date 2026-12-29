@@ -3,8 +3,8 @@ from django.contrib.auth import get_user_model, login
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
-from django.http import JsonResponse
-from django.shortcuts import get_object_or_404, redirect, render
+from django.http import Http404, JsonResponse
+from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
@@ -24,7 +24,7 @@ User = get_user_model()
 @never_cache
 def sign_up(request):
     if request.user.is_authenticated:
-        return redirect("join-status" if hasattr(request.user, "join_request") and not hasattr(request.user, "membership")
+        return redirect("join-status" if request.user.join_requests.exists() and not request.user.memberships.exists()
                         else "register")
     requesting_code = (request.POST.get("action") == "request_code" if request.method == "POST"
                        else request.GET.get("request_code") == "1")
@@ -151,7 +151,10 @@ def check_username(request):
 @require_GET
 @never_cache
 def join_status(request):
-    join_request = get_object_or_404(CompanyJoinRequest.objects.select_related("company"), user=request.user)
-    if hasattr(request.user, "membership"):
+    if request.user.memberships.exists():
         return redirect("register")
+    entries = request.user.join_requests.select_related("company")
+    join_request = entries.first()
+    if join_request is None:
+        raise Http404
     return render(request, "registration/join_status.html", {"join_request": join_request})

@@ -112,7 +112,7 @@ class WorkbookImportTests(RegisterTestCase):
         self.assertEqual(self.submit("confirm", raw, **fields, remember_mapping="1").status_code, 302)
 
         profile = WorkbookColumnMapping.objects.get()
-        self.assertEqual(profile.company_id, self.user.membership.company_id)
+        self.assertEqual(profile.company_id, self.user.memberships.get().company_id)
         self.assertEqual(profile.updated_by, self.user)
         self.assertEqual(profile.mapping["number"], 4)
         self.assertEqual(profile.numeric_style, "comma")

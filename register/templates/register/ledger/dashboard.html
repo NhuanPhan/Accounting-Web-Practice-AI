@@ -1,0 +1,36 @@
+{% extends "register/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "General ledger" %}{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><h1>{% translate "General ledger" %}</h1><p>{% translate "Internal ledger · VND" %}</p></div>
+  <div class="actions">
+    {% if can_manage %}<a class="button outline" href="{% url 'ledger-settings' %}">{% translate "Ledger setup" %}</a>{% endif %}
+    {% if can_write %}<a class="button primary" href="{% url 'ledger-draft' %}">{% translate "Prepare purchase entry" %}</a>{% endif %}
+  </div>
+</div>
+<section class="card review-card" aria-labelledby="ledger-periods">
+  <h2 id="ledger-periods">{% translate "Accounting periods" %}</h2>
+  <ul class="history">
+    {% for period in periods %}
+    <li><a href="{% url 'ledger-period' period.pk %}">{{ period }}</a>
+      {% if period.closed_at %} · {% translate "Closed" %}{% endif %}</li>
+    {% empty %}<li>{% translate "No accounting periods yet." %}</li>{% endfor %}
+  </ul>
+</section>
+<section class="card review-card" aria-labelledby="ledger-entries">
+  <h2 id="ledger-entries">{% translate "Ledger entries" %}</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th>{% translate "Reference" %}</th><th>{% translate "Posting date" %}</th>
+      <th>{% translate "Accounting period" %}</th><th>{% translate "Status" %}</th></tr></thead>
+    <tbody>
+      {% for entry in entries %}<tr>
+        <th scope="row"><a href="{% url 'ledger-entry' entry.pk %}">{{ entry.reference }}</a></th>
+        <td>{{ entry.posting_date|date:"Y-m-d" }}</td><td>{{ entry.period.name }}</td>
+        <td>{{ entry.get_status_display }}</td>
+      </tr>{% empty %}<tr><td colspan="4">{% translate "No ledger entries yet." %}</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% include "register/components/pagination.html" with items=entries %}
+</section>
+{% endblock %}

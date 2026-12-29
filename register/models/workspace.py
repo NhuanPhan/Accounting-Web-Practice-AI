@@ -48,9 +48,16 @@ class Membership(models.Model):
         PROCESSOR = "processor", "Processor"
         VIEWER = "viewer", "Viewer"
 
-    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                             related_name="memberships", related_query_name="membership")
     company = models.ForeignKey(Company, on_delete=models.PROTECT)
     role = models.CharField(max_length=12, choices=Role.choices, default=Role.PROCESSOR)
+    disabled_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "company"], name="membership_one_per_company"),
+        ]
 
     @property
     def can_manage(self):
@@ -74,7 +81,8 @@ class CompanyJoinRequest(models.Model):
         APPROVED = "approved", _("Approved")
         DECLINED = "declined", _("Declined")
 
-    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="join_request")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                             related_name="join_requests", related_query_name="join_request")
     company = models.ForeignKey(Company, null=True, on_delete=models.SET_NULL, related_name="join_requests")
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING)
     requested_role = models.CharField(max_length=12, choices=Membership.Role.choices, default=Membership.Role.PROCESSOR)
@@ -84,6 +92,10 @@ class CompanyJoinRequest(models.Model):
 
     class Meta:
         ordering = ["-created_at", "-pk"]
+        constraints = [
+            models.UniqueConstraint(fields=["user", "company"], condition=models.Q(status="pending"),
+                                    name="one_pending_company_join_per_account"),
+        ]
 
 
 class Invitation(models.Model):

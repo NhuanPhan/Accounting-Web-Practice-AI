@@ -79,6 +79,8 @@ Quản lý mua bán đầy đủ và danh mục dùng chung tiếp tục ở 3A,
 
 ## Điều kiện nghiệm thu pilot
 
+[Thực hành 2B và diễn tập phục hồi 2E](phase-2/PILOT.md) · [Bước đầu 3A và 3B](phase-3/FOUNDATION.md)
+
 | Ca | Kết quả cần xác minh |
 |---|---|
 | **Nhập trùng và đối chiếu** | Đồng bộ một XML có 100.000 VND trước thuế và 10.000 VND VAT, rồi tải tay lại cùng XML. Tổng hợp đúng một lần. Sau duyệt, Excel ra **110.000 VND**. Đối chiếu dòng **115.000 VND** trong sổ công ty và mở được chênh lệch **5.000 VND**. Tệp lịch sử vẫn ghi 110.000 VND sau khi người dùng lập bản sửa. |

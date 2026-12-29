@@ -21,36 +21,72 @@ from django.views.decorators.http import require_GET, require_POST, require_http
 from ..administration.access import platform_role
 from ..administration.forms import AccountActionForm
 from ..administration.notifications import pending_join_request_count
-from ..administration.services import AccountChangeError, can_manage_company_account, change_status
+from ..administration.services import AccountChangeError, audit_account_change, can_manage_company_account, change_status, locked_users
 from ..models import Company, CompanyJoinRequest, Invitation, Membership, PlatformAccess, PlatformAuditEvent
 from ..search import search_contains
 from ..table_sort import sort_table
-from .access import company_for
+from .access import available_memberships, company_for, global_reverse, membership_for, requested_membership, workspace_reverse
 from .forms import (
-    COMPANY_ROLES, CalculationSettingsForm, CompanyNameForm, InvoiceApprovalSettingsForm, ProfileForm, RoleForm,
-    TaxIdentifierForm,
+    COMPANY_ROLES, CalculationSettingsForm, CompanyNameForm, ExistingAccountInvitationForm,
+    InvoiceApprovalSettingsForm, ProfileForm, RoleForm, TaxIdentifierForm,
 )
 from .membership import (
     decide_join_request, pending_company_requests, rename_company, set_company_role, set_invoice_approval_mode,
     set_tax_identifier,
 )
-from .registration import hash_code
+from .registration import claim_invitation, hash_code
 
 User = get_user_model()
 
 
 @never_cache
 def permission_denied(request, exception):
-    membership = getattr(request.user, "membership", None)
+    membership = requested_membership(request)
     company = membership.company if membership else None
     archived = company is not None and company.archived_at is not None
-    workspace = company if not archived else None
+    workspace = company if membership and not archived and not membership.disabled_at else None
     return render(request, "register/workspace/permission_denied.html", {
         "company": workspace,
         "system_panel": not workspace and platform_role(request.user) in {PlatformAccess.Role.OWNER, PlatformAccess.Role.ADMIN},
-        "archived_workspace": archived, "reason": str(exception),
-        "has_join_request": request.user.is_authenticated and hasattr(request.user, "join_request"),
+        "reason": str(exception),
+        "has_join_request": request.user.is_authenticated and not request.user.memberships.exists()
+        and request.user.join_requests.exists(),
     }, status=403)
+
+
+@sensitive_post_parameters("invite")
+@login_required
+@require_http_methods(["GET", "POST"])
+@never_cache
+def workspace_chooser(request):
+    form = ExistingAccountInvitationForm(request.POST if request.method == "POST" else None)
+    if form.is_valid():
+        try:
+            with transaction.atomic():
+                user = locked_users(request.user.pk)[request.user.pk]
+                if not user.is_active:
+                    raise PermissionDenied
+                claimed = claim_invitation(form.cleaned_data["invite"])
+                if not claimed:
+                    raise AccountChangeError(_("This invitation is no longer available."))
+                company, role = claimed
+                if Membership.objects.filter(user=user, company=company).exists():
+                    raise AccountChangeError(_("This account already belongs to the company."))
+                if pending_company_requests(company).filter(user=user).exists():
+                    raise AccountChangeError(_("A request is already waiting for this company."))
+                CompanyJoinRequest.objects.create(user=user, company=company, requested_role=role)
+                audit_account_change(user, user, PlatformAuditEvent.Action.REQUEST_JOIN, after=role, company=company)
+        except AccountChangeError as error:
+            form.add_error("invite", str(error))
+        else:
+            messages.success(request, _("Join request sent. The company owner will review it."))
+            return redirect(global_reverse("workspace-chooser"))
+    memberships = available_memberships(request.user).order_by("company__name", "company_id")
+    return render(request, "register/workspace/choose.html", {
+        "invitation_form": form,
+        "choices": [(member, workspace_reverse(member.company_id, "register")) for member in memberships],
+        "requests": request.user.join_requests.filter(status=CompanyJoinRequest.Status.PENDING).select_related("company"),
+    })
 
 
 @sensitive_post_parameters()
@@ -60,7 +96,8 @@ def permission_denied(request, exception):
 def profile(request):
     if request.method == "POST" and request.POST.get("action") == "password":
         return change_password(request)
-    company = company_for(request)
+    member = membership_for(request)
+    company = member.company
     details = ProfileForm(request.POST if request.method == "POST" else None, instance=request.user)
     if details.is_valid():
         details.save()
@@ -68,11 +105,11 @@ def profile(request):
         return redirect("profile")
     return render(request, "register/workspace/profile.html", {
         "company": company, "details": details,
-        "settings_form": CalculationSettingsForm(instance=company) if request.user.membership.can_manage else None,
+        "settings_form": CalculationSettingsForm(instance=company) if member.can_manage else None,
         "approval_settings": InvoiceApprovalSettingsForm(initial={"approval_mode": company.approval_mode})
-        if request.user.membership.role == Membership.Role.OWNER else None,
+        if member.role == Membership.Role.OWNER else None,
         "tax_settings": TaxIdentifierForm(initial={"tax_identifier": company.tax_identifier})
-        if request.user.membership.role == Membership.Role.OWNER else None,
+        if member.role == Membership.Role.OWNER else None,
     })
 
 
@@ -108,8 +145,9 @@ def calculation_settings(request):
 @login_required
 @require_POST
 def invoice_approval_settings(request):
-    company = company_for(request)
-    if request.user.membership.role != Membership.Role.OWNER:
+    member = membership_for(request)
+    company = member.company
+    if member.role != Membership.Role.OWNER:
         raise PermissionDenied
     form = InvoiceApprovalSettingsForm(request.POST)
     if form.is_valid():
@@ -123,8 +161,9 @@ def invoice_approval_settings(request):
 @login_required
 @require_POST
 def company_tax_settings(request):
-    company = company_for(request)
-    if request.user.membership.role != Membership.Role.OWNER:
+    member = membership_for(request)
+    company = member.company
+    if member.role != Membership.Role.OWNER:
         raise PermissionDenied
     form = TaxIdentifierForm(request.POST)
     if form.is_valid():
@@ -165,7 +204,7 @@ def people(request):
         members, request.GET.get("sort", ""), {"username": Lower("user__username"), "role": "role"},
         default="username", aliases={"username_desc": "-username"},
     )
-    current = request.user.membership
+    current = request.workspace_member
     page = Paginator(members, 6).get_page(request.GET.get("page"))
     for member in page:
         member.can_change_status = can_manage_company_account(current, member)
@@ -212,7 +251,7 @@ def change_role(request, member_id):
         messages.error(request, _("Choose a valid role."))
         return redirect("people")
     try:
-        set_company_role(request.user.pk, member.user_id, form.cleaned_data["role"])
+        set_company_role(request.user.pk, member.user_id, form.cleaned_data["role"], company_id=company.pk)
     except AccountChangeError as error:
         messages.error(request, _(str(error)))
     except (User.DoesNotExist, Company.DoesNotExist) as error:
@@ -258,7 +297,7 @@ def join_requests(request):
     return render(request, "register/workspace/join_requests.html", {
         "company": company, "requests": Paginator(entries, 6).get_page(request.GET.get("page")),
         "single_request": bool(request_id),
-        "can_review": request.user.membership.role == Membership.Role.OWNER,
+        "can_review": request.workspace_member.role == Membership.Role.OWNER,
         "member_limit_reached": Membership.objects.filter(company=company).count() >= company.max_members,
     })
 

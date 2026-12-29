@@ -40,11 +40,11 @@
           <div>
             <dt>{% translate "XLSX from a tax or public services portal" %}</dt>
             <dd>{% translate "Use the invoice template for one invoice per file. To compare a list with invoices already in SmartLedger, put the list into the reconciliation template." %}
-              {% if request.user.membership.can_process %}<a href="{% url 'reconcile-template' %}">{% translate "Download the reconciliation template" %}</a>{% endif %}
+              {% if request.workspace_member.can_process %}<a href="{% url 'reconcile-template' %}">{% translate "Download the reconciliation template" %}</a>{% endif %}
             </dd>
           </div>
         </dl>
-        {% if request.user.membership.can_process %}
+        {% if request.workspace_member.can_process %}
         <div class="actions">
           <a href="{% url 'register' %}">{% translate "Go to Overview" %}</a>
           <a href="{% url 'invoice-example' %}">{% translate "Download an XML example" %}</a>
@@ -54,7 +54,7 @@
         {% endif %}
       </div>
     </details>
-    {% if request.user.membership.can_process %}
+    {% if request.workspace_member.can_process %}
     <details name="user-guide">
       <summary>{% translate "Import an Excel register" %}</summary>
       <div class="guide-content">
@@ -98,7 +98,7 @@
         <p>{% translate "Use the Invoices sheet or the first sheet. Keep the tax code, invoice symbol, and invoice number as text. Upload up to 1,000 rows in one .xlsx file of up to 2 MB." %}</p>
         <p>{% translate "Review missing invoices, duplicates, and differences in date, currency, or total. Correct flagged workbook rows before comparing again." %}</p>
         <p>{% translate "Open Matched to review the values in both sources. Use Reconciliation history to reopen a saved comparison." %}</p>
-        {% if request.user.membership.can_process %}
+        {% if request.workspace_member.can_process %}
         <div class="actions">
           <a href="{% url 'reconcile' %}">{% translate "Reconcile invoices" %}</a>
           <a href="{% url 'reconcile-template' %}">{% translate "Download the reconciliation template" %}</a>
@@ -141,7 +141,7 @@
         </dl>
         <div class="actions">
           <a href="{% url 'profile' %}">{% translate "Settings" %}</a>
-          {% if request.user.membership.can_manage_people %}
+          {% if request.workspace_member.can_manage_people %}
           <a href="{% url 'people' %}">{% translate "Company administration" %}</a>
           {% endif %}
         </div>
@@ -166,7 +166,7 @@
     {% endif %}
     {% endwith %}
   </div>
-  {% if not request.user.membership.can_process %}
+  {% if not request.workspace_member.can_process %}
   <p class="notice">{% translate "Your viewer role lets you open records and download existing files. A processor or owner can upload, correct and export invoices." %}</p>
   {% endif %}
 </section>

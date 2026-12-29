@@ -1,0 +1,63 @@
+{% extends "register/base.html" %}
+{% load i18n money %}
+{% block title %}{{ entry.reference }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'ledger' %}">{% translate "General ledger" %}</a>
+<div class="page-heading">
+  <div><h1>{{ entry.reference }}</h1><p>{{ entry.get_status_display }} · {{ entry.posting_date|date:"Y-m-d" }} · VND</p></div>
+  {% if can_manage and entry.status == "draft" %}
+  <div class="actions">
+    <form method="post" action="{% url 'ledger-cancel' entry.pk %}">
+      {% csrf_token %}<button class="button outline" type="submit">{% translate "Cancel draft" %}</button>
+    </form>
+    <form method="post" action="{% url 'ledger-post' entry.pk %}">
+      {% csrf_token %}<button class="button primary" type="submit">{% translate "Post entry" %}</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+<section class="card review-card">
+  <dl class="field-grid">
+    <div><dt>{% translate "Accounting period" %}</dt>
+      <dd><a href="{% url 'ledger-period' entry.period_id %}">{{ entry.period.name }}</a></dd></div>
+    {% if entry.source %}
+    <div><dt>{% translate "Approved purchase" %}</dt>
+      <dd><a href="{% url 'trade-detail' entry.source_id %}">{{ entry.source.reference }}</a></dd></div>
+    {% endif %}
+    {% if entry.reverses %}
+    <div><dt>{% translate "Reverses entry" %}</dt>
+      <dd><a href="{% url 'ledger-entry' entry.reverses_id %}">{{ entry.reverses.reference }}</a></dd></div>
+    {% endif %}
+    {% if entry.reversal %}
+    <div><dt>{% translate "Reversal entry" %}</dt>
+      <dd><a href="{% url 'ledger-entry' entry.reversal.pk %}">{{ entry.reversal.reference }}</a></dd></div>
+    {% endif %}
+    <div><dt>{% translate "Prepared by" %}</dt>
+      <dd>{{ entry.created_by.get_username|default:"—" }} · {{ entry.created_at|date:"Y-m-d H:i" }}</dd></div>
+    {% if entry.finalized_at %}
+    <div><dt>{% translate "Finalized by" %}</dt>
+      <dd>{{ entry.finalized_by.get_username|default:"—" }} · {{ entry.finalized_at|date:"Y-m-d H:i" }}</dd></div>
+    {% endif %}
+  </dl>
+  {% if entry.reverses %}<p>{{ entry.description }}</p>{% endif %}
+  <div class="table-scroll"><table>
+    <thead><tr><th>{% translate "Ledger account" %}</th><th>{% translate "Debit" %}</th><th>{% translate "Credit" %}</th></tr></thead>
+    <tbody>
+      {% for line in lines %}<tr>
+        <th scope="row">{{ line.account_code }} · {{ line.account_name }}</th>
+        <td>{% if line.side == "debit" %}{{ line.amount|money_amount:"VND" }}{% else %}—{% endif %}</td>
+        <td>{% if line.side == "credit" %}{{ line.amount|money_amount:"VND" }}{% else %}—{% endif %}</td>
+      </tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% if can_manage and entry.status == "posted" and not entry.reverses and not entry.reversal %}
+<section class="card review-card" aria-labelledby="entry-reversal">
+  <h2 id="entry-reversal">{% translate "Reverse posted entry" %}</h2>
+  <form method="post" action="{% url 'ledger-reverse' entry.pk %}">
+    {% csrf_token %}{{ reverse_form.as_p }}
+    <button class="button outline" type="submit">{% translate "Post reversal" %}</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

@@ -11,4 +11,6 @@ urlpatterns = [
     path("batches/", include("register.batches.urls")),
     path("", include("register.reporting.urls")),
     path("reconcile/", include("register.reconciliation.urls")),
+    path("trade/", include("register.trade.urls")),
+    path("ledger/", include("register.ledger.urls")),
 ]

@@ -1,13 +1,15 @@
 from itertools import chain
 
 from django.contrib.auth.decorators import login_required
+from django.db.models import Exists, OuterRef
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.template.loader import render_to_string
+from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
-from ..models import CompanyCreationRequest, CompanyJoinRequest, PlatformNotificationRead
+from ..models import CompanyCreationRequest, CompanyJoinRequest, Membership, PlatformNotificationRead
 from ..workspace.membership import pending_company_requests
 from .access import SYSTEM_MANAGERS, platform_role, require_platform_role
 from .provisioning import pending_company_code_requests
@@ -16,10 +18,11 @@ NOTIFICATION_LIMIT = 6
 
 
 def actionable_join_requests():
+    existing = Membership.objects.filter(user_id=OuterRef("user_id"), company_id=OuterRef("company_id"))
     return CompanyJoinRequest.objects.filter(
-        status=CompanyJoinRequest.Status.PENDING, user__is_active=True, user__membership__isnull=True,
+        status=CompanyJoinRequest.Status.PENDING, user__is_active=True,
         company__isnull=False, company__archived_at__isnull=True,
-    )
+    ).filter(~Exists(existing))
 
 
 def pending_join_request_count(company=None):
@@ -97,7 +100,10 @@ def read_notification(request, kind, object_id):
     if kind == "join":
         application = get_object_or_404(CompanyJoinRequest, pk=object_id)
         PlatformNotificationRead.objects.get_or_create(user=request.user, join_request=application)
-        return redirect("platform-user", user_id=application.user_id)
+        query = ({"application": application.pk}
+                 if CompanyJoinRequest.objects.filter(user_id=application.user_id).exclude(pk=application.pk).exists()
+                 else None)
+        return redirect(reverse("platform-user", kwargs={"user_id": application.user_id}, query=query))
     raise Http404
 
 

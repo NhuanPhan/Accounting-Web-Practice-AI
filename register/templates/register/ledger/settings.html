@@ -1,0 +1,43 @@
+{% extends "register/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Ledger setup" %}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'ledger' %}">{% translate "General ledger" %}</a>
+<div class="page-heading"><h1>{% translate "Ledger setup" %}</h1></div>
+<section class="card review-card" aria-labelledby="ledger-account-setup">
+  <h2 id="ledger-account-setup">{% translate "Ledger accounts" %}</h2>
+  <ul class="history">
+    {% for account in accounts %}<li>{{ account }}</li>
+    {% empty %}<li>{% translate "No ledger accounts yet." %}</li>{% endfor %}
+  </ul>
+  <form method="post">
+    {% csrf_token %}<input type="hidden" name="action" value="account">
+    {{ account_form.as_p }}
+    <button class="button primary" type="submit">{% translate "Add account" %}</button>
+  </form>
+</section>
+<section class="card review-card" aria-labelledby="ledger-period-setup">
+  <h2 id="ledger-period-setup">{% translate "Accounting periods" %}</h2>
+  <ul class="history">
+    {% for period in periods %}
+    <li>
+      <a href="{% url 'ledger-period' period.pk %}">{{ period }}</a>
+      {% if period.closed_at %}
+        <small>{% translate "Closed" %} · {{ period.closed_at|date:"Y-m-d H:i" }}</small>
+      {% else %}
+        <form method="post" action="{% url 'ledger-close-period' period.pk %}">
+          {% csrf_token %}
+          <label><input type="checkbox" name="confirm" required> {% translate "Confirm period closure" %}</label>
+          <button class="button outline" type="submit">{% translate "Close period" %}</button>
+        </form>
+      {% endif %}
+    </li>
+    {% empty %}<li>{% translate "No accounting periods yet." %}</li>{% endfor %}
+  </ul>
+  <form method="post">
+    {% csrf_token %}<input type="hidden" name="action" value="period">
+    {{ period_form.as_p }}
+    <button class="button primary" type="submit">{% translate "Add period" %}</button>
+  </form>
+</section>
+{% endblock %}

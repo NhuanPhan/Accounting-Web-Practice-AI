@@ -60,7 +60,9 @@
         <button class="button outline" type="submit">{% translate "Save role" %}</button></form>
       {% else %}{% translate member.get_role_display %}{% endif %}
     </td>
-    <td>{% include 'register/administration/account_status.html' with account=member.user only %}</td>
+    <td>{% if member.disabled_at %}
+      <span class="status invalid">{% translate "Locked" %}</span>
+    {% else %}{% include 'register/administration/account_status.html' with account=member.user only %}{% endif %}</td>
     <td>{% if member.can_change_status %}
       <details class="member-access">
         <summary>{% translate "Manage access" %}</summary>
@@ -68,7 +70,7 @@
           {% csrf_token %}
           <label for="access-reason-{{ member.id }}">{% translate "Reason" %}</label>
           <input id="access-reason-{{ member.id }}" name="reason" type="text" maxlength="500" required>
-          <button class="button outline" type="submit" name="action" value="{% if member.user.is_active %}lock{% else %}unlock{% endif %}">{% if member.user.is_active %}{% translate "Lock account" %}{% else %}{% translate "Unlock account" %}{% endif %}</button>
+          <button class="button outline" type="submit" name="action" value="{% if member.disabled_at %}unlock{% else %}lock{% endif %}">{% if member.disabled_at %}{% translate "Unlock account" %}{% else %}{% translate "Lock account" %}{% endif %}</button>
         </form>
       </details>
     {% else %}—{% endif %}</td></tr>{% empty %}<tr><td class="empty" colspan="4">{% translate "No accounts match these filters." %}</td></tr>{% endfor %}</tbody>

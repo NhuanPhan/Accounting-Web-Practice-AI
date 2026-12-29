@@ -1,0 +1,14 @@
+{% extends "register/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Prepare purchase entry" %}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'ledger' %}">{% translate "General ledger" %}</a>
+<div class="page-heading"><h1>{% translate "Prepare purchase entry" %}</h1></div>
+<section class="card review-card">
+  <p>{% translate "Choose the accounts for the purchase subtotal and total. Select a separate tax account when the purchase has tax." %}</p>
+  <form method="post">
+    {% csrf_token %}{{ form.as_p }}
+    <button class="button primary" type="submit">{% translate "Create draft entry" %}</button>
+  </form>
+</section>
+{% endblock %}

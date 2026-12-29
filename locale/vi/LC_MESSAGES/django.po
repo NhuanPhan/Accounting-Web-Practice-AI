@@ -3134,3 +3134,498 @@ msgstr "Chưa có cập nhật xử lý."
 msgctxt "reconciliation follow-up status"
 msgid "In progress"
 msgstr "Đang xử lý"
+
+msgid "A purchase record already uses this invoice."
+msgstr "Hóa đơn này đã được dùng cho một chứng từ mua hàng."
+
+msgid "A request is already waiting for this company."
+msgstr "Đã có yêu cầu đang chờ duyệt cho công ty này."
+
+msgid "Account code"
+msgstr "Mã tài khoản"
+
+msgid "Account name"
+msgstr "Tên tài khoản"
+
+msgid "Accounting period"
+msgstr "Kỳ kế toán"
+
+msgid "Accounting periods"
+msgstr "Các kỳ kế toán"
+
+msgid "Add account"
+msgstr "Thêm tài khoản"
+
+msgid "Add period"
+msgstr "Thêm kỳ"
+
+msgid "All types"
+msgstr "Tất cả loại"
+
+msgid "An account already uses this code."
+msgstr "Mã này đã được dùng cho một tài khoản."
+
+msgid "An active entry already exists for this purchase."
+msgstr "Chứng từ mua này đã có bút toán hiệu lực."
+
+msgid "Approve internal document"
+msgstr "Duyệt chứng từ nội bộ"
+
+msgid "Approved internal totals"
+msgstr "Tổng chứng từ đã duyệt"
+
+msgid "Approved purchase"
+msgstr "Chứng từ mua đã duyệt"
+
+msgid "Approved source invoice"
+msgstr "Hóa đơn nguồn đã duyệt"
+
+msgid "Business catalogs"
+msgstr "Danh mục nghiệp vụ"
+
+msgid "Business partner"
+msgstr "Đối tác"
+
+msgid "Business partners"
+msgstr "Đối tác"
+
+msgid "Business transactions"
+msgstr "Chứng từ mua bán"
+
+msgid "Cancel draft"
+msgstr "Hủy bút toán nháp"
+
+msgid "Cancel internal document"
+msgstr "Hủy chứng từ nội bộ"
+
+msgid "Canceled draft"
+msgstr "Bản nháp đã hủy"
+
+msgid "Cancelled"
+msgstr "Đã hủy"
+
+msgid "Catalog entry saved."
+msgstr "Đã lưu mục danh mục."
+
+msgid "Check the selected report filters."
+msgstr "Kiểm tra lại các bộ lọc báo cáo."
+
+msgid "Choose a company workspace before continuing."
+msgstr "Chọn công ty trước khi tiếp tục."
+
+msgid "Choose a current approved purchase invoice without a related change."
+msgstr "Chọn hóa đơn mua vào thuộc phiên bản đã duyệt hiện hành và chưa có quan hệ điều chỉnh hoặc thay thế."
+
+msgid "Choose a posted original entry to reverse."
+msgstr "Chọn bút toán gốc đã ghi sổ để đảo."
+
+msgid "Choose a supplier whose tax identifier matches the approved invoice."
+msgstr "Chọn nhà cung cấp có mã số thuế khớp với hóa đơn đã duyệt."
+
+msgid "Choose a valid internal document type."
+msgstr "Chọn loại chứng từ nội bộ hợp lệ."
+
+msgid "Choose an active expense category."
+msgstr "Chọn nhóm chi phí đang sử dụng."
+
+msgid "Choose an active partner with the appropriate role."
+msgstr "Chọn đối tác đang hoạt động và có vai trò phù hợp."
+
+msgid "Choose an active service item."
+msgstr "Chọn dịch vụ đang sử dụng."
+
+msgid "Choose an approved purchase from this company."
+msgstr "Chọn chứng từ mua đã duyệt của công ty này."
+
+msgid "Choose an open period that includes the posting date."
+msgstr "Chọn kỳ còn mở có chứa ngày ghi sổ."
+
+msgid "Choose the accounts for the purchase subtotal and total. Select a separate tax account when the purchase has tax."
+msgstr "Chọn tài khoản cho tiền trước thuế và tổng tiền mua. Chọn tài khoản thuế riêng nếu giao dịch có thuế."
+
+msgid "Clear the separate tax account for a purchase with zero tax."
+msgstr "Bỏ chọn tài khoản thuế riêng cho chứng từ mua có tiền thuế bằng 0."
+
+msgid "Close period"
+msgstr "Khóa kỳ"
+
+msgid "Closed"
+msgstr "Đã khóa"
+
+msgid "Code"
+msgstr "Mã"
+
+msgid "Company workspaces"
+msgstr "Không gian làm việc của công ty"
+
+msgid "Confirm internal document"
+msgstr "Xác nhận chứng từ nội bộ"
+
+msgid "Confirm period closure"
+msgstr "Xác nhận khóa kỳ"
+
+msgid "Confirm that you want to close this accounting period."
+msgstr "Xác nhận muốn khóa kỳ kế toán này."
+
+msgid "Create an internal service document in VND."
+msgstr "Lập chứng từ bán dịch vụ nội bộ bằng VND."
+
+msgid "Create draft entry"
+msgstr "Tạo bút toán nháp"
+
+msgid "Credit"
+msgstr "Có"
+
+msgid "Credit account"
+msgstr "Tài khoản ghi Có"
+
+msgid "Customer"
+msgstr "Khách hàng"
+
+msgid "Debit"
+msgstr "Nợ"
+
+msgid "Debit account"
+msgstr "Tài khoản ghi Nợ"
+
+msgid "Debits and credits must balance."
+msgstr "Tổng phát sinh Nợ và Có phải cân bằng."
+
+msgid "Document approval"
+msgstr "Duyệt chứng từ"
+
+msgid "Document date"
+msgstr "Ngày chứng từ"
+
+msgid "Document details"
+msgstr "Chi tiết chứng từ"
+
+msgid "Document history"
+msgstr "Lịch sử chứng từ"
+
+msgid "Document type"
+msgstr "Loại chứng từ"
+
+msgid "Draft"
+msgstr "Bản nháp"
+
+msgid "Each ledger line needs a valid account and a positive whole-unit amount."
+msgstr "Mỗi dòng bút toán cần tài khoản hợp lệ và số tiền nguyên dương."
+
+msgid "Edit catalog entry"
+msgstr "Chỉnh sửa mục danh mục"
+
+msgid "End date"
+msgstr "Ngày kết thúc"
+
+msgid "End date must be on or after the start date."
+msgstr "Đến ngày phải bằng hoặc sau từ ngày."
+
+msgid "Enter a reason for this action."
+msgstr "Nhập lý do cho thao tác này."
+
+msgid "Enter positive quantities and prices and a tax rate from 0 to 100."
+msgstr "Nhập số lượng và đơn giá lớn hơn 0, cùng thuế suất từ 0 đến 100."
+
+msgid "Entry posted."
+msgstr "Đã ghi sổ."
+
+msgid "Expense categories"
+msgstr "Nhóm chi phí"
+
+msgid "Finalized by"
+msgstr "Người hoàn tất"
+
+msgid "From date"
+msgstr "Từ ngày"
+
+msgid "General ledger"
+msgstr "Sổ cái"
+
+msgid "Goods"
+msgstr "Hàng hóa"
+
+msgid "Inactive"
+msgstr "Ngừng sử dụng"
+
+msgid "Includes posted entries in this period."
+msgstr "Gồm các bút toán đã ghi sổ trong kỳ."
+
+msgid "Internal document"
+msgstr "Chứng từ nội bộ"
+
+msgid "Internal documents"
+msgstr "Chứng từ nội bộ"
+
+msgid "Internal ledger · VND"
+msgstr "Sổ kế toán nội bộ · VND"
+
+msgid "Internal reference"
+msgstr "Mã nội bộ"
+
+msgid "Items and services"
+msgstr "Hàng hóa và dịch vụ"
+
+msgid "Join a company workspace"
+msgstr "Gia nhập công ty"
+
+msgid "Join request sent. The company owner will review it."
+msgstr "Đã gửi yêu cầu gia nhập. Chủ công ty sẽ xem xét."
+
+msgid "Ledger account"
+msgstr "Tài khoản kế toán"
+
+msgid "Ledger accounts"
+msgstr "Tài khoản kế toán"
+
+msgid "Ledger entries"
+msgstr "Bút toán"
+
+msgid "Ledger setup"
+msgstr "Thiết lập sổ kế toán"
+
+msgid "Name"
+msgstr "Tên"
+
+msgid "Net debit"
+msgstr "Phát sinh Nợ thuần"
+
+msgid "New catalog entry"
+msgstr "Thêm mục danh mục"
+
+msgid "New purchase"
+msgstr "Tạo chứng từ mua"
+
+msgid "New service sale"
+msgstr "Tạo chứng từ bán dịch vụ"
+
+msgid "No accounting periods yet."
+msgstr "Chưa có kỳ kế toán."
+
+msgid "No catalog entries match the search."
+msgstr "Chưa tìm thấy mục danh mục phù hợp."
+
+msgid "No company workspace is currently available."
+msgstr "Hiện chưa có công ty nào khả dụng."
+
+msgid "No internal documents match the filters."
+msgstr "Chưa có chứng từ nội bộ phù hợp với bộ lọc."
+
+msgid "No ledger accounts yet."
+msgstr "Chưa có tài khoản kế toán."
+
+msgid "No ledger entries yet."
+msgstr "Chưa có bút toán."
+
+msgid "No posted entries in this period."
+msgstr "Chưa có bút toán đã ghi sổ trong kỳ."
+
+msgid "Only a draft can be canceled."
+msgstr "Chỉ bút toán nháp mới được hủy."
+
+msgid "Only an active purchase draft can be posted."
+msgstr "Chỉ bút toán mua đang ở trạng thái nháp mới được ghi sổ."
+
+msgid "Period name"
+msgstr "Tên kỳ"
+
+msgid "Post entry"
+msgstr "Ghi sổ"
+
+msgid "Post or cancel all drafts before closing the period."
+msgstr "Ghi sổ hoặc hủy toàn bộ bút toán nháp trước khi khóa kỳ."
+
+msgid "Post reversal"
+msgstr "Ghi bút toán đảo"
+
+msgid "Posted"
+msgstr "Đã ghi sổ"
+
+msgid "Posted account activity"
+msgstr "Phát sinh đã ghi sổ"
+
+msgid "Posted journal"
+msgstr "Nhật ký ghi sổ"
+
+msgid "Posting date"
+msgstr "Ngày ghi sổ"
+
+msgid "Prepare ledger entry"
+msgstr "Lập bút toán"
+
+msgid "Prepare purchase entry"
+msgstr "Lập bút toán mua hàng"
+
+msgid "Prepared by"
+msgstr "Người lập"
+
+msgid "Purchase"
+msgstr "Mua hàng"
+
+msgid "Purchases and sales"
+msgstr "Mua hàng và bán hàng"
+
+msgid "Reference"
+msgstr "Tham chiếu"
+
+msgid "Return to draft"
+msgstr "Trả về bản nháp"
+
+msgid "Reversal date"
+msgstr "Ngày đảo bút toán"
+
+msgid "Reversal entry"
+msgstr "Bút toán đảo"
+
+msgid "Reverse posted entry"
+msgstr "Đảo bút toán đã ghi sổ"
+
+msgid "Reverses entry"
+msgstr "Đảo bút toán"
+
+msgid "Review internal documents and approved totals by currency."
+msgstr "Xem chứng từ nội bộ và tổng đã duyệt theo tiền tệ."
+
+msgid "Sale"
+msgstr "Bán hàng"
+
+msgid "Save catalog entry"
+msgstr "Lưu danh mục"
+
+msgid "Save draft"
+msgstr "Lưu nháp"
+
+msgid "Select a separate tax account for this purchase."
+msgstr "Chọn tài khoản thuế riêng cho chứng từ mua này."
+
+msgid "Select a shorter period with at most 2,000 records."
+msgstr "Chọn khoảng ngày ngắn hơn, tối đa 2.000 chứng từ."
+
+msgid "Select at least one partner role."
+msgstr "Chọn ít nhất một vai trò của đối tác."
+
+msgid "Select different active accounts from this company."
+msgstr "Chọn các tài khoản khác nhau đang hoạt động trong công ty này."
+
+msgid "Separate tax account"
+msgstr "Tài khoản thuế riêng"
+
+msgid "Service"
+msgstr "Dịch vụ"
+
+msgid "Service item"
+msgstr "Dịch vụ"
+
+msgid "Source invoice changed. Review before posting."
+msgstr "Hóa đơn nguồn đã thay đổi. Rà soát trước khi ghi sổ."
+
+msgid "Start date"
+msgstr "Ngày bắt đầu"
+
+msgid "Subtotal and tax must add up to a positive total."
+msgstr "Tiền trước thuế cộng tiền thuế phải bằng tổng tiền lớn hơn 0."
+
+msgid "Switch company"
+msgstr "Chuyển công ty"
+
+msgid "Tax identifier"
+msgstr "Mã số thuế"
+
+msgid "Tax rate (%)"
+msgstr "Thuế suất (%)"
+
+msgid "The amount exceeds the supported precision."
+msgstr "Số tiền vượt độ chính xác được hỗ trợ."
+
+msgid "The approved invoice must have a valid currency code."
+msgstr "Hóa đơn đã duyệt phải có mã tiền tệ hợp lệ."
+
+msgid "The approved invoice must have a valid invoice date."
+msgstr "Hóa đơn đã duyệt phải có ngày lập hợp lệ."
+
+msgid "The approved invoice must have a valid invoice header."
+msgstr "Hóa đơn đã duyệt phải có thông tin đầu hóa đơn hợp lệ."
+
+msgid "The approved invoice version changed. Cancel and recreate the draft."
+msgstr "Hóa đơn đã đổi phiên bản duyệt. Hủy và lập lại bản nháp."
+
+msgid "The approved invoice version changed. Select it again."
+msgstr "Hóa đơn đã đổi phiên bản duyệt. Chọn lại hóa đơn."
+
+msgid "The draft amounts differ from the approved purchase."
+msgstr "Số tiền trên bút toán nháp khác chứng từ mua đã duyệt."
+
+msgid "The internal reference or source invoice is already in use."
+msgstr "Mã nội bộ hoặc hóa đơn nguồn đã được sử dụng."
+
+msgid "The period start date must be on or before its end date."
+msgstr "Ngày bắt đầu kỳ phải sớm hơn hoặc bằng ngày kết thúc."
+
+msgid "The purchase subtotal plus tax must equal its positive total."
+msgstr "Tiền trước thuế cộng thuế phải bằng tổng tiền mua và lớn hơn 0."
+
+msgid "The reversal date cannot precede the original posting date."
+msgstr "Ngày đảo bút toán phải từ ngày ghi sổ ban đầu trở đi."
+
+msgid "The source invoice is no longer the current approved purchase."
+msgstr "Hóa đơn nguồn đã thay đổi so với bản mua vào đang được duyệt."
+
+msgid "The source must include subtotal, tax and total."
+msgstr "Nguồn phải có tiền trước thuế, tiền thuế và tổng tiền."
+
+msgid "There are no approved internal documents to export."
+msgstr "Chưa có chứng từ nội bộ đã duyệt để xuất."
+
+msgid "This account already belongs to the company."
+msgstr "Tài khoản này đã là thành viên của công ty."
+
+msgid "This action is unavailable for the current role or status."
+msgstr "Vai trò hoặc trạng thái hiện tại không cho phép thao tác này."
+
+msgid "This catalog code is already in use."
+msgstr "Mã danh mục này đã được sử dụng."
+
+msgid "This code or tax identifier is already in use."
+msgstr "Mã danh mục hoặc mã số thuế này đã được sử dụng."
+
+msgid "This entry already has a reversal."
+msgstr "Bút toán này đã có bút toán đảo."
+
+msgid "This entry is already posted."
+msgstr "Bút toán này đã được ghi sổ."
+
+msgid "This internal reference is already in use."
+msgstr "Mã nội bộ này đã được sử dụng."
+
+msgid "This ledger accepts purchases in VND."
+msgstr "Sổ này tiếp nhận chứng từ mua bằng VND."
+
+msgid "This period overlaps an existing period or reuses its name."
+msgstr "Kỳ này trùng khoảng ngày hoặc tên với một kỳ đã có."
+
+msgid "This tax identifier is already linked to a partner."
+msgstr "Mã số thuế này đã gắn với một đối tác."
+
+msgid "To date"
+msgstr "Đến ngày"
+
+msgid "Trial balance · period movements"
+msgstr "Bảng cân đối số phát sinh trong kỳ"
+
+msgid "Unit of measure"
+msgstr "Đơn vị tính"
+
+msgid "Unit price (VND)"
+msgstr "Đơn giá (VND)"
+
+msgid "Use a current approved purchase invoice. Totals are copied from its approved version."
+msgstr "Chọn hóa đơn mua vào đã duyệt hiện hành. Số tiền lấy từ phiên bản đã duyệt."
+
+msgid "Use letters, numbers, periods, hyphens or underscores."
+msgstr "Dùng chữ cái, chữ số, dấu chấm, gạch nối hoặc gạch dưới."
+
+msgid "Use nonnegative whole-unit amounts within the ledger limit."
+msgstr "Dùng số tiền nguyên, không âm và trong giới hạn của sổ."
+
+msgid "Your access to this company is disabled."
+msgstr "Quyền truy cập của bạn tại công ty này đã bị khóa."

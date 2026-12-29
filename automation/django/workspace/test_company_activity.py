@@ -12,7 +12,7 @@ Role = Membership.Role
 class CompanyActivityTests(CompanyTestCase):
     def test_activity_filters_stay_company_scoped(self):
         activity = reverse("company-activity")
-        foreign = self.outsider.membership.company
+        foreign = self.outsider.memberships.get().company
         old_name = self.company.name
         self.client.post(reverse("update-company-name"), {"name": "Bến Gió Transport"})
         admin = Client()
@@ -46,7 +46,7 @@ class CompanyActivityTests(CompanyTestCase):
         admin = Client()
         admin.force_login(self.company_admin)
         self.assertEqual(admin.post(rename, {"name": "Company Admin Rename"}).status_code, 403)
-        self.assertContains(self.client.post(rename, {"name": self.outsider.membership.company.name.upper()}, follow=True),
+        self.assertContains(self.client.post(rename, {"name": self.outsider.memberships.get().company.name.upper()}, follow=True),
                             "This company name is already in use.")
         old_name = self.company.name
         name = "Bến Gió Vận tải"
@@ -65,5 +65,5 @@ class CompanyActivityTests(CompanyTestCase):
         self.assertEqual(self.client.get(activity).status_code, 403)
         self.assertContains(founder.get(activity), f"{old_name} → {name}")
         self.assertContains(founder.get(activity), "4 → 5")
-        self.assertNotContains(founder.get(reverse("platform-company-activity", args=[self.outsider.membership.company_id])),
+        self.assertNotContains(founder.get(reverse("platform-company-activity", args=[self.outsider.memberships.get().company_id])),
                                f"{old_name} → {name}")

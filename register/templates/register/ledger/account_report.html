@@ -1,0 +1,22 @@
+{% extends "register/base.html" %}
+{% load i18n money %}
+{% block title %}{{ account }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'ledger-period' period.pk %}">{{ period.name }}</a>
+<div class="page-heading"><div><h1>{{ account }}</h1><p>{% translate "Posted account activity" %} · VND</p></div></div>
+<section class="card review-card">
+  <div class="table-scroll"><table>
+    <thead><tr><th>{% translate "Reference" %}</th><th>{% translate "Posting date" %}</th>
+      <th>{% translate "Debit" %}</th><th>{% translate "Credit" %}</th></tr></thead>
+    <tbody>
+      {% for line in lines %}<tr>
+        <th scope="row"><a href="{% url 'ledger-entry' line.entry_id %}">{{ line.entry.reference }}</a></th>
+        <td>{{ line.entry.posting_date|date:"Y-m-d" }}</td>
+        <td>{% if line.side == "debit" %}{{ line.amount|money_amount:"VND" }}{% else %}—{% endif %}</td>
+        <td>{% if line.side == "credit" %}{{ line.amount|money_amount:"VND" }}{% else %}—{% endif %}</td>
+      </tr>{% empty %}<tr><td colspan="4">{% translate "No posted entries in this period." %}</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% include "register/components/pagination.html" with items=lines %}
+</section>
+{% endblock %}

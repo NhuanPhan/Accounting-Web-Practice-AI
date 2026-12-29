@@ -34,11 +34,11 @@
       </tr></thead>
       <tbody>
         {% for account in page %}<tr>
-          <th scope="row"><a class="file-link" href="{% url 'platform-user' account.pk %}">{{ account.username }}</a>
+          <th scope="row"><a class="file-link" href="{% url 'platform-user' account.pk %}?company={{ target_company.pk }}">{{ account.username }}</a>
             {% if account.email %}<small>{{ account.email }}</small>{% endif %}</th>
-          <td>{% translate account.membership.get_role_display %}</td>
+          <td>{% translate account.workspace_memberships.0.get_role_display %}</td>
           <td>{% if account.platformaccess %}{{ account.platformaccess.get_role_display }}{% else %}{% translate "User" %}{% endif %}</td>
-          <td>{% include 'register/administration/account_status.html' with account=account archived_at=target_company.archived_at only %}</td>
+          <td>{% include 'register/administration/account_status.html' with account=account archived_at=target_company.archived_at disabled_at=account.workspace_memberships.0.disabled_at only %}</td>
         </tr>{% empty %}<tr><td class="empty" colspan="4">{% if query or role or status %}{% translate "No accounts match these filters." %}{% else %}{% translate "No company members." %}{% endif %}</td></tr>{% endfor %}
       </tbody>
     </table>

@@ -7,11 +7,12 @@ from ..models import Membership
 User = get_user_model()
 
 
-def available_successors(target):
-    membership = getattr(target, "membership", None)
+def available_successors(target, membership):
     if not membership or membership.role != Membership.Role.OWNER:
         return User.objects.none()
-    return User.objects.filter(is_active=True, membership__company_id=membership.company_id).exclude(
+    return User.objects.filter(
+        is_active=True, membership__company_id=membership.company_id, membership__disabled_at__isnull=True,
+    ).exclude(
         pk=target.pk,
     ).order_by("username")
 
@@ -22,6 +23,8 @@ class AccountActionForm(forms.Form):
         "approve_join", "decline_join",
     )])
     reason = forms.CharField(label=_("Reason"), max_length=500, required=False, widget=forms.TextInput)
+    company = forms.IntegerField(required=False, min_value=1, max_value=2**63 - 1, widget=forms.HiddenInput)
+    application = forms.IntegerField(required=False, min_value=1, max_value=2**63 - 1, widget=forms.HiddenInput)
 
     def clean(self):
         fields = super().clean()
@@ -33,9 +36,9 @@ class AccountActionForm(forms.Form):
 class OwnerTransferForm(forms.Form):
     successor = forms.ModelChoiceField(queryset=User.objects.none(), label=_("New company owner"))
 
-    def __init__(self, target, *args, **kwargs):
+    def __init__(self, target, membership, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["successor"].queryset = available_successors(target)
+        self.fields["successor"].queryset = available_successors(target, membership)
 
 
 class CompanyStatusForm(forms.Form):

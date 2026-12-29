@@ -14,8 +14,7 @@ from ..support.fixtures import SAMPLE
 
 class WorkspaceTests(RegisterTestCase):
     def test_member_search_stays_company_scoped(self):
-        self.user.membership.role = Membership.Role.OWNER
-        self.user.membership.save(update_fields=["role"])
+        self.user.memberships.update(role=Membership.Role.OWNER)
         for index in range(7):
             user = get_user_model().objects.create_user(username=f"local-worker-{index}")
             Membership.objects.create(company=self.company, user=user)
@@ -35,7 +34,7 @@ class WorkspaceTests(RegisterTestCase):
             "username": account["username"], "password": password,
         }), reverse("register"))
         owner = get_user_model().objects.get(username="new-owner")
-        self.assertEqual(owner.membership.role, Membership.Role.OWNER)
+        self.assertEqual(owner.memberships.get().role, Membership.Role.OWNER)
         self.assertContains(self.client.post(reverse("profile"), {
             "action": "details", "first_name": "Demo", "email": "demo@example.com",
         }, follow=True), "Profile updated.")
@@ -49,12 +48,12 @@ class WorkspaceTests(RegisterTestCase):
         self.assertFalse(Membership.objects.filter(user=viewer).exists())
         owner_client = Client()
         owner_client.force_login(owner)
-        self.assertRedirects(owner_client.post(reverse("review-join-request", args=[viewer.join_request.pk]), {
+        self.assertRedirects(owner_client.post(reverse("review-join-request", args=[viewer.join_requests.get().pk]), {
             "action": "approve",
         }), reverse("company-join-requests"))
         member = Membership.objects.get(user=viewer)
         self.assertEqual(member.role, Membership.Role.VIEWER)
-        self.assertEqual(member.company, owner.membership.company)
+        self.assertEqual(member.company, owner.memberships.get().company)
         self.assertNotContains(self.client.get(reverse("register")), reverse("import-batch"))
         self.assertEqual(self.client.post(reverse("import-batch")).status_code, 403)
         self.assertEqual(self.client.get(reverse("reconcile")).status_code, 403)
@@ -90,7 +89,7 @@ class WorkspaceTests(RegisterTestCase):
         original_export = b"".join(response.streaming_content)
         export = Export.objects.get(batch=batch)
         invoice = Document.objects.get()
-        membership = self.reviewer.membership
+        membership = self.reviewer.memberships.get()
         membership.role = Membership.Role.VIEWER
         membership.save(update_fields=["role"])
         self.client.force_login(self.reviewer)

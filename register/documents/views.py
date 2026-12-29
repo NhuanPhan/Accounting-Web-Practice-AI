@@ -134,7 +134,7 @@ def review_document(request, document_id, batch_id=None):
     if batch:
         params["batch_id"] = batch.pk
     current = document.current
-    member = request.user.membership
+    member = request.workspace_member
     action = request.POST.get("action") if request.method == "POST" else None
     cost_requested = action == "costing"
     approval_requested = action in APPROVAL_ACTIONS

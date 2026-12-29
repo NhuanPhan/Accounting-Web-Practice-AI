@@ -1,0 +1,54 @@
+{% extends "register/base.html" %}
+{% load i18n money %}
+{% block title %}{{ document.reference }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'trade-home' %}">{% translate "Purchases and sales" %}</a>
+<div class="page-heading">
+  <div><h1>{{ document.reference }}</h1>
+    <p>{{ document.get_kind_display }} · {% translate "Internal document" %} · <strong>{{ document.get_status_display }}</strong></p>
+  </div>
+  {% if can_prepare_ledger %}
+  <a class="button primary" href="{% url 'ledger-draft' %}?source={{ document.pk }}">{% translate "Prepare ledger entry" %}</a>
+  {% endif %}
+</div>
+{% if source_changed %}<p class="notice error" role="status">{% translate "Source invoice changed. Review before posting." %}</p>{% endif %}
+<section class="card review-card" aria-labelledby="trade-detail-title">
+  <h2 id="trade-detail-title">{% translate "Document details" %}</h2>
+  <dl class="field-grid">
+    <div><dt>{% translate "Document date" %}</dt><dd>{{ document.issued_on|date:"Y-m-d" }}</dd></div>
+    <div><dt>{% translate "Business partner" %}</dt><dd>{{ document.catalog_snapshot.partner.code }} · {{ document.catalog_snapshot.partner.name }}</dd></div>
+    {% if document.catalog_snapshot.product %}
+    <div><dt>{% translate "Service item" %}</dt><dd>{{ document.catalog_snapshot.product.code }} · {{ document.catalog_snapshot.product.name }}</dd></div>
+    {% endif %}
+    {% if document.catalog_snapshot.expense_category %}
+    <div><dt>{% translate "Expense category" %}</dt><dd>{{ document.catalog_snapshot.expense_category.code }} · {{ document.catalog_snapshot.expense_category.name }}</dd></div>
+    {% endif %}
+    <div><dt>{% translate "Subtotal" %}</dt><dd>{{ document.subtotal|money_amount:document.currency }} {{ document.currency }}</dd></div>
+    <div><dt>{% translate "Tax amount" %}</dt><dd>{{ document.tax|money_amount:document.currency }} {{ document.currency }}</dd></div>
+    <div><dt>{% translate "Total" %}</dt><dd><strong>{{ document.total|money_amount:document.currency }} {{ document.currency }}</strong></dd></div>
+    {% if document.source_review %}
+    <div><dt>{% translate "Approved source invoice" %}</dt><dd><a href="{% url 'review' document.source_document_id %}">{{ document.source_review.snapshot.header.symbol|default:document.source_document.invoice_symbol }} {{ document.source_review.snapshot.header.number|default:document.source_document.invoice_number }}</a>
+      · {% blocktranslate with revision=document.source_review.revision %}Revision {{ revision }}{% endblocktranslate %}</dd></div>
+    {% endif %}
+    {% if document.description %}<div><dt>{% translate "Description" %}</dt><dd>{{ document.description }}</dd></div>{% endif %}
+  </dl>
+</section>
+{% if actions or form.errors %}
+<section class="card review-card" aria-labelledby="trade-state-title">
+  <h2 id="trade-state-title">{% translate "Document approval" %}</h2>
+  <form method="post" action="{% url 'trade-transition' document.pk %}">
+    {% csrf_token %}{{ form.as_p }}
+    <div class="actions">{% for value, label in actions %}<button class="button {% if value == 'cancel' or value == 'return' %}outline{% else %}primary{% endif %}" type="submit" name="action" value="{{ value }}">{% translate label %}</button>{% endfor %}</div>
+  </form>
+</section>
+{% endif %}
+<section class="card review-card" aria-labelledby="trade-events-title">
+  <h2 id="trade-events-title">{% translate "Document history" %}</h2>
+  <ul class="history">
+    {% for event in events %}<li><strong>{{ event.get_status_display }}</strong>
+      <small>{{ event.actor.get_username|default:"—" }} · {{ event.created_at|date:"Y-m-d H:i" }}</small>
+      {% if event.note %}<p>{{ event.note }}</p>{% endif %}
+    </li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

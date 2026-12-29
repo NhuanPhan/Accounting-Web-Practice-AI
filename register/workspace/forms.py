@@ -94,6 +94,11 @@ class ProfileForm(forms.ModelForm):
         fields = ["first_name", "last_name", "email"]
 
 
+class ExistingAccountInvitationForm(forms.Form):
+    invite = forms.CharField(max_length=100, label=gettext_lazy("Invitation code"),
+                             widget=forms.PasswordInput(attrs={"autocomplete": "off"}))
+
+
 class RoleForm(forms.Form):
     role = forms.ChoiceField(label=gettext_lazy("Role"), choices=MEMBER_ROLES)
 

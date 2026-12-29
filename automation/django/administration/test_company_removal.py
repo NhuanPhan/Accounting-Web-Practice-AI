@@ -42,7 +42,9 @@ class CompanyRemovalTests(PlatformTestCase):
         }).status_code, 302)
         url = reverse("platform-company-remove", args=[self.company.pk])
         page = founder.get(url)
-        self.assertEqual(page.context["inventory"], {"documents": 1, "batches": 1, "exports": 1, "comparisons": 1})
+        self.assertEqual(page.context["inventory"], {
+            "documents": 1, "batches": 1, "exports": 1, "comparisons": 1, "transactions": 0, "ledger_entries": 0,
+        })
         self.assertNotContains(page, "Remove company permanently")
         self.assertContains(founder.post(url, {"step": "remove", "confirm_remove": "yes"}),
                             "The removal confirmation expired")
@@ -53,7 +55,7 @@ class CompanyRemovalTests(PlatformTestCase):
                                       "confirmation": confirmed.context["confirmation"]})
         self.assertRedirects(response, reverse("platform-users"))
         self.assertFalse(Company.objects.filter(pk=self.company.pk).exists())
-        self.assertTrue(Company.objects.filter(pk=self.outsider.membership.company_id).exists())
+        self.assertTrue(Company.objects.filter(pk=self.outsider.memberships.get().company_id).exists())
         self.assertFalse(ReconciliationRun.objects.exists())
         self.assertFalse(original.storage.exists(original.name))
         self.assertFalse(export_file.storage.exists(export_file.name))

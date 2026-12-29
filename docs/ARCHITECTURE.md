@@ -13,6 +13,8 @@ SmartLedger dùng một repo với hai phần độc lập về cách chạy. �
 | `register/batches/` | Nhập theo lô, trạng thái từng tệp, xử lý trùng và quy trình tải Excel theo lô. |
 | `register/reporting/` | Tính toán, phân bổ chi phí, nội dung workbook và lịch sử xuất. |
 | `register/reconciliation/` | Đọc sổ đối chiếu, so sánh với hóa đơn trong công ty, hiển thị chi tiết từng dòng và lưu lịch sử đối chiếu. |
+| `register/trade/` | Danh mục theo công ty, chứng từ mua và bán dịch vụ, duyệt và xuất sổ nội bộ. |
+| `register/ledger/` | Tài khoản và kỳ kế toán, bút toán mua dịch vụ, ghi sổ, đảo và báo cáo phát sinh. |
 | `register/excel/` | Đọc workbook có giới hạn, ánh xạ tiêu đề tiếng Việt và tiếng Anh, định dạng sheet dùng chung. |
 | `register/models/` | Model nhóm theo nghiệp vụ. `register.models` là điểm import dùng chung. |
 | `register/templates/register/` và `register/static/register/` | Template và JavaScript theo nghiệp vụ, cùng các thành phần dùng chung. |
@@ -41,7 +43,7 @@ flowchart LR
     E --> W
 ```
 
-1. Django xác thực người dùng bằng session và xác định công ty từ tài khoản. Mỗi lần tải tạo một lô để theo dõi chứng từ, kết quả xử lý và lần xuất Excel.
+1. Django xác thực người dùng bằng session. URL `/workspaces/<id>/…` xác định công ty của từng tab và máy chủ kiểm tra tư cách thành viên. URL cũ chọn công ty duy nhất của tài khoản. Mỗi lần tải tạo một lô để theo dõi chứng từ, kết quả xử lý và lần xuất Excel.
 2. Khi nhận XML, hệ thống kiểm tra kích thước, tính SHA-256 theo công ty và giữ bản gốc riêng. Bộ đọc nhận diện cấu trúc, chuẩn hóa phần đầu và dòng hàng, rồi kiểm tra điều kiện xuất. Lỗi và cảnh báo gắn với từng tệp.
 3. Dữ liệu đạt kiểm tra đi thẳng vào khâu tổng hợp. Với ngoại lệ, người dùng xem nguồn, sửa hoặc xác nhận theo quy tắc đã thống nhất. Hệ thống ghi phiên bản và chạy lại kiểm tra.
 4. Hệ thống xác định các bản ghi đủ điều kiện trong lô, tính theo bộ quy tắc đã chốt và tạo workbook tải xuống. Mỗi lần xuất lưu dữ liệu đầu vào và phiên bản quy tắc để truy lại. Đối chiếu với XLSX độc lập là một thao tác riêng khi cần.

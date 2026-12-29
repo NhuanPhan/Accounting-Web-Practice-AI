@@ -83,8 +83,9 @@ class PlatformTestCase(RegisterTestCase):
     @classmethod
     def setUpTestData(cls):
         super().setUpTestData()
-        cls.user.membership.role = Membership.Role.OWNER
-        cls.user.membership.save(update_fields=["role"])
+        member = cls.user.memberships.get()
+        member.role = Membership.Role.OWNER
+        member.save(update_fields=["role"])
         cls.owner = get_user_model().objects.create_user(username="system-founder", password="example-test-password")
         call_command("platform_owner", cls.owner.username, stdout=StringIO())
 
