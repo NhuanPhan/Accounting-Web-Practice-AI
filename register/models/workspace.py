@@ -93,3 +93,17 @@ class Invitation(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField()
     used_at = models.DateTimeField(null=True)
+
+
+class WorkbookColumnMapping(models.Model):
+    company = models.ForeignKey(Company, on_delete=models.CASCADE)
+    header_signature = models.CharField(max_length=64)
+    mapping = models.JSONField(default=dict)
+    numeric_style = models.CharField(max_length=5)
+    updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(
+            fields=["company", "header_signature"], name="workbook_mapping_per_company_layout",
+        )]

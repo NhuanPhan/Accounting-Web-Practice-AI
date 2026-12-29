@@ -129,3 +129,31 @@ browserTest("REC-04", "Saved comparison and history filter", async (t) => {
   await assertSortCycle(page, "Compared on", "date", { q: "dif" });
   await captureEvidence(page, "reconciliation-history-filter");
 });
+
+
+browserTest("REC-05", "Follow up on a saved discrepancy", async (t) => {
+  const page = await previewInvoices(t);
+  const results = await compare(page, "different-register.xlsx");
+  const resultUrl = page.url();
+  await results.getByRole("link", { name: "Manage follow-up", exact: true }).click();
+  await page.getByRole("heading", { name: "Reconciliation follow-up", exact: true }).waitFor();
+  const status = page.getByRole("combobox", { name: /Follow-up status/ });
+  assert.equal(await status.inputValue(), "open");
+  const assignee = page.getByLabel("Assigned to");
+  await assignee.selectOption({ index: 1 });
+  await status.selectOption("in_progress");
+  await page.getByLabel("Follow-up note").fill("Check the numbers against the supplier XML.");
+  await page.getByRole("button", { name: "Save follow-up", exact: true }).click();
+  await page.getByText("Reconciliation follow-up saved.", { exact: true }).waitFor();
+  await page.getByText("Open → In progress", { exact: true }).waitFor();
+  await captureEvidence(page, "in-progress");
+  await status.selectOption("resolved");
+  await page.getByLabel("Follow-up note").fill("The workbook was verified.");
+  await page.getByRole("button", { name: "Save follow-up", exact: true }).click();
+  await page.getByText("In progress → Resolved", { exact: true }).waitFor();
+  await captureEvidence(page, "resolved-history");
+  await page.getByRole("link", { name: "Reconciliation results", exact: true }).click();
+  assert.equal(page.url(), resultUrl);
+  await results.getByRole("cell", { name: /Resolved/ }).waitFor();
+  await results.getByRole("cell", { name: /^Currency differs/ }).waitFor();
+});

@@ -1,6 +1,9 @@
+import json
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
+from hashlib import sha256
+from itertools import chain, islice
 
 from django.utils.translation import gettext, gettext_lazy as _
 from openpyxl.utils import get_column_letter, quote_sheetname
@@ -60,6 +63,7 @@ class WorkbookPreview:
     worksheet: str
     header_row: int
     columns: list
+    samples: dict
     suggested_mapping: dict
     invoices: list
     errors: list
@@ -67,6 +71,23 @@ class WorkbookPreview:
 
 def header_label(text):
     return " ".join(folded_search_text(text).split())
+
+
+def header_signature(columns):
+    layout = [(index, header_label(name)) for index, name in columns]
+    return sha256(json.dumps(layout, separators=(",", ":")).encode()).hexdigest()
+
+
+def column_samples(rows, columns, header_row):
+    samples = {}
+    for row_number, row in enumerate(rows, start=header_row + 1):
+        for column, _ in columns:
+            cell = row[column - 1]
+            if column not in samples and cell.value is not None and cell.data_type not in {"f", "e"}:
+                value = str(cell.value).strip()
+                if value:
+                    samples[column] = (f"{get_column_letter(column)}{row_number}", value[:100])
+    return samples
 
 
 def suggest_mapping(columns):
@@ -94,13 +115,15 @@ def workbook_mapping(raw, worksheet, header_row, mapping=None, numeric_style="po
         headers = next(rows, ())
         columns = [(index, str(cell.value).strip()) for index, cell in enumerate(headers, start=1)
                    if cell.value is not None and str(cell.value).strip() and cell.data_type not in {"f", "e"}]
-        preview = WorkbookPreview(sheets, worksheet, header_row, columns, suggest_mapping(columns), [], [])
+        sample_rows = list(islice(rows, 5)) if columns else []
+        preview = WorkbookPreview(sheets, worksheet, header_row, columns, column_samples(sample_rows, columns, header_row),
+                                  suggest_mapping(columns), [], [])
         if not columns:
             preview.errors = [gettext("No column labels were found on the selected header row.")]
         elif mapping is not None:
             preview.errors = mapping_errors(columns, mapping)
             if not preview.errors:
-                preview.invoices, preview.errors = parse_rows(rows, preview, mapping, numeric_style)
+                preview.invoices, preview.errors = parse_rows(chain(sample_rows, rows), preview, mapping, numeric_style)
         return preview
 
 

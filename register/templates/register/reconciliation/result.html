@@ -80,7 +80,8 @@
   <div class="card table-scroll">
     <table>
       <thead><tr><th scope="col">{% translate "Seller tax code" %}</th><th scope="col">{% translate "Invoice" %}</th><th scope="col">SmartLedger</th>
-        <th scope="col">{% translate "Company Excel" %}</th><th scope="col">{% translate "Exception" %}</th></tr></thead>
+        <th scope="col">{% translate "Company Excel" %}</th><th scope="col">{% translate "Exception" %}</th>
+        <th scope="col">{% translate "Follow-up status" %}</th></tr></thead>
       <tbody>
         {% for item in result.exceptions %}
         <tr>
@@ -108,10 +109,14 @@
             </button>
             {% endif %}
           </td>
+          <td><span class="status neutral">{% if item.follow_up %}{{ item.follow_up.get_status_display }}{% else %}{% translate "Open" %}{% endif %}</span>
+            {% if item.follow_up.assignee %}<small>{{ item.follow_up.assignee.get_username }}</small>{% endif %}
+            <a class="record-primary" href="{% url 'reconcile-follow-up' run.id forloop.counter %}">{% translate "Manage follow-up" %}</a>
+          </td>
         </tr>
         {% if item.fields or item.excel_rows %}
         <tr class="reconcile-difference" id="reconcile-difference-{{ forloop.counter }}" hidden>
-          <td colspan="5">
+          <td colspan="6">
               {% if result.source_export_id and item.invoice %}<p>{% translate "Version" %} {{ item.invoice.revision }} · {{ item.invoice.filename }}</p>{% endif %}
               {% if item.fields %}
               <dl class="reconcile-difference-values">{% for field in item.fields %}

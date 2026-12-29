@@ -3001,3 +3001,136 @@ msgstr "Nhập mã số thuế hoặc số định danh của đơn vị trong C
 
 msgid "Choose a worksheet and match its columns. Preview invoice groups and source rows before importing."
 msgstr "Chọn trang tính và ghép các cột dữ liệu. Xem trước từng hóa đơn cùng các dòng nguồn trước khi nhập."
+
+msgid "Only replacement and adjustment invoices can be applied."
+msgstr "Chỉ có thể áp dụng quan hệ của hóa đơn thay thế và điều chỉnh."
+
+msgid "A single matching original invoice is required."
+msgstr "Cần xác định được một hóa đơn gốc phù hợp."
+
+msgid "Review connected invoice chains before applying this change."
+msgstr "Rà soát chuỗi hóa đơn liên quan trước khi áp dụng thay đổi này."
+
+msgid "Approve both invoice versions before applying this relationship."
+msgstr "Duyệt cả hai phiên bản hóa đơn trước khi áp dụng quan hệ."
+
+msgid "This relationship requires dates in the same month, in invoice order."
+msgstr "Hai hóa đơn cần lập trong cùng tháng và theo đúng thứ tự thời gian."
+
+msgid "Both invoices must use the same currency and invoice direction."
+msgstr "Hai hóa đơn phải cùng tiền tệ và cùng chiều mua hoặc bán."
+
+msgid "Both invoices must identify the same seller."
+msgstr "Hai hóa đơn phải cùng bên bán."
+
+msgid "Both invoices must identify the same buyer."
+msgstr "Hai hóa đơn phải cùng bên mua."
+
+msgid "Both approved versions must have valid amounts."
+msgstr "Cả hai phiên bản đã duyệt phải có số tiền hợp lệ."
+
+msgid "This relationship is already applied."
+msgstr "Quan hệ này đã được áp dụng."
+
+msgid "Invoice relationship applied."
+msgstr "Đã áp dụng quan hệ hóa đơn."
+
+msgid "Relationship applied"
+msgstr "Đã áp dụng quan hệ"
+
+msgid "Original invoice total"
+msgstr "Tổng tiền hóa đơn gốc"
+
+msgid "Related invoice total"
+msgstr "Tổng tiền hóa đơn liên quan"
+
+msgid "Change to the total for this month"
+msgstr "Thay đổi trong tổng tiền tháng này"
+
+msgid "Apply invoice relationship"
+msgstr "Áp dụng quan hệ hóa đơn"
+
+msgid "Relationship decisions"
+msgstr "Lịch sử quyết định liên kết"
+
+msgid "Original revision %(original)s · Related revision %(related)s"
+msgstr "Phiên bản gốc %(original)s · Phiên bản liên quan %(related)s"
+
+msgid "Applied invoice relationships"
+msgstr "Quan hệ hóa đơn đã áp dụng"
+
+msgid "Invoice relationship applied"
+msgstr "Đã áp dụng quan hệ hóa đơn"
+
+msgid "Choose a valid invoice date range before exporting."
+msgstr "Chọn khoảng ngày hóa đơn hợp lệ trước khi xuất."
+
+msgid "Export approved purchases for these dates"
+msgstr "Xuất sổ mua đã duyệt theo ngày đã chọn"
+
+msgid "Workbook import steps"
+msgstr "Các bước nhập sổ hóa đơn"
+
+msgid "For each SmartLedger field, choose the Excel column that contains its values. Check the example from the selected column."
+msgstr "Với mỗi trường SmartLedger, chọn cột Excel chứa dữ liệu tương ứng. Hãy kiểm tra giá trị ví dụ từ cột đã chọn."
+
+msgid "The saved company mapping matches these column headings. Review it before previewing."
+msgstr "Đã áp dụng mẫu ghép cột của công ty phù hợp với các tiêu đề này. Hãy kiểm tra lại trước khi xem trước."
+
+msgid "Example value"
+msgstr "Giá trị ví dụ"
+
+msgid "Save this mapping for workbooks with the same columns"
+msgstr "Lưu mẫu ghép cho các sổ có cùng cột"
+
+msgid "Open"
+msgstr "Chưa xử lý"
+
+msgid "Resolved"
+msgstr "Đã xử lý"
+
+msgid "Follow-up status"
+msgstr "Trạng thái xử lý"
+
+msgid "Assigned to"
+msgstr "Người phụ trách"
+
+msgid "Unassigned"
+msgstr "Chưa giao"
+
+msgid "Follow-up note"
+msgstr "Ghi chú xử lý"
+
+msgid "The selected participant is no longer available."
+msgstr "Thành viên đã chọn không còn khả dụng."
+
+msgid "Choose an active member who can process invoices in this company."
+msgstr "Chọn thành viên đang hoạt động và có quyền xử lý hóa đơn trong công ty này."
+
+msgid "This follow-up changed while you were reviewing it. Reload the page."
+msgstr "Trạng thái xử lý đã thay đổi. Tải lại trang để kiểm tra."
+
+msgid "Reconciliation follow-up saved."
+msgstr "Đã lưu cập nhật xử lý chênh lệch."
+
+msgid "Manage follow-up"
+msgstr "Theo dõi xử lý"
+
+msgid "Reconciliation follow-up"
+msgstr "Theo dõi chênh lệch đối chiếu"
+
+msgid "Saved discrepancy"
+msgstr "Chênh lệch đã lưu"
+
+msgid "Save follow-up"
+msgstr "Lưu cập nhật xử lý"
+
+msgid "Follow-up history"
+msgstr "Lịch sử xử lý chênh lệch"
+
+msgid "No follow-up updates yet."
+msgstr "Chưa có cập nhật xử lý."
+
+msgctxt "reconciliation follow-up status"
+msgid "In progress"
+msgstr "Đang xử lý"

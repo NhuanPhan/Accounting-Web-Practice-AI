@@ -1,5 +1,6 @@
 from datetime import date
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models.functions import Lower
@@ -11,11 +12,13 @@ from django.views.decorators.http import require_GET, require_http_methods
 
 from ..documents.ingestion import EXPORTABLE_STATUSES
 from ..models import Document, Export, ReconciliationRun
+from ..models.reconciliation import ReconciliationFollowUp
 from ..search import search_contains
 from ..table_sort import sort_table
-from ..reporting.exports import EXPORT_PURPOSES, excel_download, exported_invoice, purchase_register_documents
+from ..reporting.exports import EXPORT_PURPOSES, effective_purchase_documents, excel_download, exported_invoice
 from ..workspace.access import company_for
-from .forms import ReconciliationForm, ReconciliationHistoryForm, ReconciliationPeriodForm
+from .follow_up import save_follow_up
+from .forms import ReconciliationFollowUpForm, ReconciliationForm, ReconciliationHistoryForm, ReconciliationPeriodForm
 from .service import (
     KEY_FIELDS, MAX_WORKBOOK_ROWS, RECONCILIATION_COLUMNS, InvalidRegister, exception_fields, read_register, reconcile,
     template_workbook,
@@ -65,7 +68,7 @@ def reconcile_register(request):
         scope = Document.objects.filter(
             company=company, status__in=EXPORTABLE_STATUSES, invoice_date__range=(start, end),
         )
-        invoices = purchase_register_documents(scope).order_by("invoice_date", "invoice_number", "id")
+        invoices = effective_purchase_documents(scope, company).order_by("invoice_date", "invoice_number", "id")
         if not submitted:
             invoices = invoices.only("filename", "seller_name", "seller_tax_code", "invoice_symbol",
                                      "invoice_number", "invoice_date")
@@ -168,8 +171,10 @@ def reconciliation_result(request, run_id):
             for row in rows
         ]
     result["has_extra_cell_values"] = "extra_cells" in run.snapshot
-    for item in result["exceptions"]:
+    follow_ups = {item.position: item for item in run.follow_ups.select_related("assignee")}
+    for position, item in enumerate(result["exceptions"], start=1):
         item["fields"] = exception_fields(item, result.get("columns", {}))
+        item["follow_up"] = follow_ups.get(position)
     source_ids = {item["invoice"]["id"] for item in result["matches"] + result["exceptions"] if item["invoice"]}
     active_source_ids = {
         str(source_id) for source_id in Document.objects.filter(company=company, pk__in=source_ids).values_list("pk", flat=True)
@@ -180,6 +185,33 @@ def reconciliation_result(request, run_id):
     return render(request, "register/reconciliation/result.html", {
         "company": company, "run": run, "result": result, "active_source_ids": active_source_ids,
         "repeat_export_id": repeat_export_id,
+    })
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+@never_cache
+def reconciliation_follow_up(request, run_id, position):
+    company = company_for(request, write=True)
+    run = get_object_or_404(ReconciliationRun, company=company, pk=run_id)
+    exceptions = run.snapshot["exceptions"]
+    if not 1 <= position <= len(exceptions):
+        raise Http404
+    item = run.follow_ups.select_related("assignee").filter(position=position).first()
+    form = ReconciliationFollowUpForm(
+        company, request.POST if request.method == "POST" else None,
+        initial={
+            "status": item.status if item else ReconciliationFollowUp.Status.OPEN,
+            "assignee": item.assignee_id if item else None,
+            "revision": item.revision if item else 0,
+        },
+    )
+    if form.is_valid() and save_follow_up(run, position, request.user, form):
+        messages.success(request, gettext("Reconciliation follow-up saved."))
+        return redirect("reconcile-follow-up", run_id=run.pk, position=position)
+    return render(request, "register/reconciliation/follow_up.html", {
+        "company": company, "run": run, "exception": exceptions[position - 1], "form": form,
+        "item": item, "events": item.events.all() if item else (),
     })
 
 

@@ -15,7 +15,8 @@ BATCH_TEMPLATE_VERSION = "invoice-batch-v5"
 BATCH_RULES_VERSION = "purchase-allocation-v3"
 
 
-def workbook_for(documents, batch_rows=None, options=None, input_template=False, export_info=None):
+def workbook_for(documents, batch_rows=None, options=None, input_template=False, export_info=None, *,
+                 invoice_snapshots=None):
     workbook = Workbook()
     headers = workbook.active
     headers.title = "Invoices"
@@ -23,7 +24,7 @@ def workbook_for(documents, batch_rows=None, options=None, input_template=False,
     headers.append(["Mã hồ sơ nguồn", *INVOICE_COLUMNS_VI.values(), "Tên tệp gốc"])
     lines.append(["Mã hồ sơ nguồn", "Số hóa đơn", "Số dòng", *LINE_COLUMNS_VI.values()])
     for document in documents:
-        invoice = document.current
+        invoice = invoice_snapshots[document.pk] if invoice_snapshots is not None else document.current
         source_id = str(document.id)
         header = invoice["header"]
         append_excel_row(headers, [("id", source_id), *((key, header[key]) for key in INVOICE_COLUMNS_VI),
@@ -96,13 +97,24 @@ def append_export_info(workbook, metadata, invoices):
     for name, value in details:
         append_excel_row(sheet, [("label", name), ("value", value)])
     sheet.append([])
-    sheet.append(["Mã hồ sơ nguồn", "Phiên bản", "Mã quyết định duyệt", "Tên tệp gốc"])
+    has_relationships = any("relationship" in invoice for invoice in invoices)
+    columns = ["Mã hồ sơ nguồn", "Phiên bản", "Mã quyết định duyệt", "Tên tệp gốc"]
+    widths = [40, 73, 24, 48]
+    if has_relationships:
+        columns.extend(["Mã quyết định liên kết", "Mã hóa đơn gốc", "Phiên bản hóa đơn gốc"])
+        widths.extend([24, 40, 25])
+    sheet.append(columns)
     for invoice in invoices:
-        append_excel_row(sheet, [("id", invoice["id"]), ("revision", str(invoice["revision"])),
-                                 ("decision", str(invoice["decision_id"]) if invoice["decision_id"] else ""),
-                                 ("filename", invoice["filename"])])
-    finish_sheet(sheet, [40, 73, 24, 48])
-    sheet.auto_filter.ref = f"A8:D{sheet.max_row}"
+        cells = [("id", invoice["id"]), ("revision", str(invoice["revision"])),
+                 ("decision", str(invoice["decision_id"]) if invoice["decision_id"] else ""),
+                 ("filename", invoice["filename"])]
+        if has_relationships:
+            relationship = invoice.get("relationship", {})
+            cells.extend([("decision", str(relationship.get("id", ""))), ("id", relationship.get("original_id", "")),
+                          ("revision", str(relationship.get("original_revision", "")))])
+        append_excel_row(sheet, cells)
+    finish_sheet(sheet, widths)
+    sheet.auto_filter.ref = f"A8:{'G' if has_relationships else 'D'}{sheet.max_row}"
     workbook.active = sheet
 
 

@@ -1,0 +1,46 @@
+{% extends 'register/base.html' %}
+{% load i18n money %}
+{% block title %}{% translate "Reconciliation follow-up" %}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'reconcile-result' run.id %}">{% translate "Reconciliation results" %}</a>
+<div class="page-heading"><div>
+  <h1>{% translate "Reconciliation follow-up" %}</h1>
+  <p>{% translate "Invoice" %} {{ exception.key.2 }} · {{ exception.key.1 }} · {{ run.workbook_name }}</p>
+</div></div>
+<section class="card review-card" aria-labelledby="follow-up-exception">
+  <h2 id="follow-up-exception">{% translate "Saved discrepancy" %}</h2>
+  <dl class="field-grid">
+    <div><dt>{% translate "Seller tax code" %}</dt><dd>{{ exception.key.0 }}</dd></div>
+    <div><dt>SmartLedger</dt><dd>{% if exception.invoice %}{{ exception.invoice.total|money_amount:exception.invoice.currency }} {{ exception.invoice.currency }}{% else %}—{% endif %}</dd></div>
+    <div><dt>{% translate "Company Excel" %}</dt><dd>{% if exception.workbook %}{{ exception.workbook.total|money_amount:exception.workbook.currency }} {{ exception.workbook.currency }}{% else %}—{% endif %}</dd></div>
+  </dl>
+  <p>{% for reason in exception.reasons %}{% translate reason %}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+</section>
+<section class="card review-card" aria-labelledby="follow-up-status">
+  <h2 id="follow-up-status">{% translate "Follow-up status" %}</h2>
+  <form method="post">
+    {% csrf_token %}{{ form.revision }}{{ form.revision.errors }}{{ form.non_field_errors }}
+    <div class="field-grid">
+      <div>{{ form.status.label_tag }}{{ form.status }}{{ form.status.errors }}</div>
+      <div>{{ form.assignee.label_tag }}{{ form.assignee }}{{ form.assignee.errors }}</div>
+    </div>
+    {{ form.note.label_tag }}{{ form.note }}{{ form.note.errors }}
+    <button class="button primary" type="submit">{% translate "Save follow-up" %}</button>
+  </form>
+</section>
+<section class="card review-card" aria-labelledby="follow-up-history">
+  <h2 id="follow-up-history">{% translate "Follow-up history" %}</h2>
+  <ul class="history">
+    {% for event in events %}
+    <li>
+      <strong>{{ event.get_before_status_display }} → {{ event.get_after_status_display }}</strong>
+      <small>{{ event.actor_name }} · {{ event.created_at|date:"Y-m-d H:i" }}</small>
+      <small>{% translate "Assigned to" %} {{ event.before_assignee|default:_("Unassigned") }} → {{ event.after_assignee|default:_("Unassigned") }}</small>
+      <p>{{ event.note|linebreaksbr }}</p>
+    </li>
+    {% empty %}
+    <li>{% translate "No follow-up updates yet." %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

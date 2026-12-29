@@ -2,8 +2,8 @@
 {% load i18n static %}
 {% block title %}{% translate "Import invoice register" %}{% endblock %}
 {% block scripts %}
-<link rel="stylesheet" href="{% static 'register/documents/workbook-import.css' %}?v=2">
-<script type="module" src="{% static 'register/documents/workbook-import.js' %}?v=2"></script>
+<link rel="stylesheet" href="{% static 'register/documents/workbook-import.css' %}?v=3">
+<script type="module" src="{% static 'register/documents/workbook-import.js' %}?v=3"></script>
 {% endblock %}
 {% block content %}
 <div class="page-heading">
@@ -16,6 +16,11 @@
 <div data-workbook-flow data-upload-error="{% translate 'The upload could not be completed. Check your files and try again.' %}">
   <div class="notice error" role="alert" data-workbook-error hidden></div>
   <div data-workbook-content>
+    <ol class="workbook-steps" aria-label="{% translate 'Workbook import steps' %}">
+      <li{% if not preview %} aria-current="step"{% endif %}>{% translate "Choose the workbook" %}</li>
+      <li{% if preview and not confirmation %} aria-current="step"{% endif %}>{% translate "Worksheet and columns" %}</li>
+      <li{% if confirmation %} aria-current="step"{% endif %}>{% translate "Invoice preview" %}</li>
+    </ol>
     {% if errors %}
     <div class="notice error" role="alert" tabindex="-1" data-workbook-focus>
       <strong>{% translate "Review the workbook before continuing." %}</strong>
@@ -66,15 +71,21 @@
         <button class="button outline" type="submit" name="action" value="inspect" formnovalidate>{% translate "Read column headings" %}</button>
         {% if columns %}
         <h3>{% translate "Match columns" %}</h3>
+        <p class="form-hint">{% translate "For each SmartLedger field, choose the Excel column that contains its values. Check the example from the selected column." %}</p>
+        {% if has_saved_mapping %}<p class="notice">{% translate "The saved company mapping matches these column headings. Review it before previewing." %}</p>{% endif %}
+        <p class="form-hint" data-workbook-required aria-live="polite"{% if not unmapped_required %} hidden{% endif %}>{% translate "Map every required field before previewing." %}</p>
         <div class="workbook-grid">
-          {% for field, label, required, selection in fields %}
+          {% for field, label, required, selection, chosen_sample in fields %}
           <div><label for="workbook-column-{{ field }}">{% translate label %}{% if required %} <span class="required-marker" aria-hidden="true">*</span>{% endif %}</label>
-            <select id="workbook-column-{{ field }}" name="column_{{ field }}" {% if required %}required{% endif %}>
+            <select id="workbook-column-{{ field }}" name="column_{{ field }}" data-workbook-column aria-describedby="workbook-sample-{{ field }}" {% if required %}required{% endif %}>
               <option value="">{% if required %}{% translate "Choose a column" %}{% else %}{% translate "Not imported" %}{% endif %}</option>
-              {% for number, letter, title in columns %}
-              <option value="{{ number }}" {% if number == selection %}selected{% endif %}>{{ letter }} · {{ title }}</option>
+              {% for number, letter, title, sample in columns %}
+              <option value="{{ number }}"{% if sample %} data-workbook-example="{{ sample.0 }} · {{ sample.1 }}"{% endif %}{% if number == selection %} selected{% endif %}>{{ letter }} · {{ title }}</option>
               {% endfor %}
             </select>
+            <small class="form-hint workbook-sample" id="workbook-sample-{{ field }}" data-workbook-sample{% if not chosen_sample %} hidden{% endif %}>
+              {% translate "Example value" %} <span>{% if chosen_sample %}{{ chosen_sample.0 }} · {{ chosen_sample.1 }}{% endif %}</span>
+            </small>
           </div>
           {% endfor %}
         </div>
@@ -116,9 +127,10 @@
         <input type="hidden" name="header_row" value="{{ preview.header_row }}">
         <input type="hidden" name="numeric_style" value="{{ numeric_style }}">
         <input type="hidden" name="confirmation" value="{{ confirmation }}">
-        {% for field, label, required, selection in fields %}
+        {% for field, label, required, selection, chosen_sample in fields %}
         {% if selection %}<input type="hidden" name="column_{{ field }}" value="{{ selection }}">{% endif %}
         {% endfor %}
+        <label class="workbook-save-mapping"><input type="checkbox" name="remember_mapping" value="1"> {% translate "Save this mapping for workbooks with the same columns" %}</label>
         <button class="button primary" type="submit" name="action" value="confirm">{% translate "Save imported invoices" %}</button>
       </form>
     </section>

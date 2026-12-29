@@ -1,7 +1,11 @@
 from django import forms
+from django.contrib.auth import get_user_model
+from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
 from ..documents.invoice import MAX_FILE_BYTES
+from ..models.reconciliation import ReconciliationFollowUp
+from ..models.workspace import Membership
 
 
 class ReconciliationPeriodForm(forms.Form):
@@ -45,3 +49,21 @@ class ReconciliationHistoryForm(forms.Form):
         if values.get("start") and values.get("end") and values["start"] > values["end"]:
             self.add_error("end", _("Choose an end date on or after the start date."))
         return values
+
+
+def available_assignees(company):
+    return get_user_model().objects.filter(membership__company=company, is_active=True).filter(
+        ~Q(membership__role=Membership.Role.VIEWER) | Q(is_superuser=True),
+    ).order_by("username")
+
+
+class ReconciliationFollowUpForm(forms.Form):
+    status = forms.ChoiceField(label=_("Follow-up status"), choices=ReconciliationFollowUp.Status.choices)
+    assignee = forms.ModelChoiceField(queryset=get_user_model().objects.none(), label=_("Assigned to"),
+                                      required=False, empty_label=_("Unassigned"))
+    note = forms.CharField(label=_("Follow-up note"), max_length=500, widget=forms.Textarea(attrs={"rows": 3}))
+    revision = forms.IntegerField(min_value=0, widget=forms.HiddenInput)
+
+    def __init__(self, company, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["assignee"].queryset = available_assignees(company)

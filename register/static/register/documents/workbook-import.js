@@ -7,6 +7,17 @@ if (workbookFlow) {
   let pending = false;
   const errorLabel = workbookFlow.querySelector("[data-workbook-error]");
 
+  workbookFlow.addEventListener("change", (event) => {
+    const column = event.target;
+    if (!column.matches("[data-workbook-column]")) return;
+    const example = column.selectedOptions[0]?.dataset.workbookExample;
+    const sample = column.parentElement.querySelector("[data-workbook-sample]");
+    sample.querySelector("span").textContent = example || "";
+    sample.hidden = !example;
+    column.form.querySelector("[data-workbook-required]").hidden =
+      !column.form.querySelector("[data-workbook-column]:required:invalid");
+  });
+
   workbookFlow.addEventListener("submit", async (event) => {
     const form = event.target;
     if (!form.matches("[data-workbook-form]")) return;

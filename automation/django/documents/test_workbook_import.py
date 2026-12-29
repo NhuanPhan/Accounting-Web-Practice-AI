@@ -3,6 +3,7 @@ from django.urls import reverse
 
 from register.batches.service import batch_file_count
 from register.models import Document, Membership, UploadBatch
+from register.models.workspace import WorkbookColumnMapping
 
 from ..support.base import RegisterTestCase
 from ..support.fixtures import sample_workbook_register
@@ -34,6 +35,7 @@ class WorkbookImportTests(RegisterTestCase):
         self.assertFalse(Document.objects.exists())
         self.assertFalse(UploadBatch.objects.exists())
         self.assertEqual(self.submit("confirm", raw, **fields).status_code, 302)
+        self.assertFalse(WorkbookColumnMapping.objects.exists())
         batch = UploadBatch.objects.annotate(file_count=batch_file_count()).get()
         self.assertEqual((batch.file_count, batch.items.count()), (1, 2))
         first, second = Document.objects.order_by("invoice_number")
@@ -102,3 +104,45 @@ class WorkbookImportTests(RegisterTestCase):
         response = self.submit("inspect", sample_workbook_register())
         self.assertEqual(response.status_code, 403)
         self.assertFalse(UploadBatch.objects.exists())
+
+    def test_confirmed_mapping_is_reused_with_new_source_values(self):
+        raw = sample_workbook_register()
+        _, fields = self.preview(raw, numeric_style="comma")
+        self.assertFalse(WorkbookColumnMapping.objects.exists())
+        self.assertEqual(self.submit("confirm", raw, **fields, remember_mapping="1").status_code, 302)
+
+        profile = WorkbookColumnMapping.objects.get()
+        self.assertEqual(profile.company_id, self.user.membership.company_id)
+        self.assertEqual(profile.updated_by, self.user)
+        self.assertEqual(profile.mapping["number"], 4)
+        self.assertEqual(profile.numeric_style, "comma")
+        changed = sample_workbook_register(changes={"D3": "0000991"})
+        inspected = self.submit("inspect", changed, worksheet="Purchase data", header_row=2)
+        self.assertTrue(inspected.context["has_saved_mapping"])
+        self.assertEqual(inspected.context["numeric_style"], "comma")
+        self.assertContains(inspected, "D3 · 0000991")
+        self.assertNotIn("0000411", str(profile.mapping))
+
+    def test_saved_mapping_is_isolated_by_company_and_heading_layout(self):
+        raw = sample_workbook_register()
+        _, fields = self.preview(raw)
+        self.assertEqual(self.submit("confirm", raw, **fields, remember_mapping="1").status_code, 302)
+
+        changed_headers = sample_workbook_register(changes={"D2": "Different internal reference"})
+        inspected = self.submit("inspect", changed_headers, worksheet="Purchase data", header_row=2)
+        self.assertFalse(inspected.context["has_saved_mapping"])
+        self.assertTrue(inspected.context["unmapped_required"])
+
+        self.client.force_login(self.outsider)
+        inspected = self.submit("inspect", raw, worksheet="Purchase data", header_row=2)
+        self.assertFalse(inspected.context["has_saved_mapping"])
+        self.assertTrue(inspected.context["unmapped_required"])
+
+    def test_invalid_confirmation_cannot_save_a_mapping(self):
+        raw = sample_workbook_register()
+        _, fields = self.preview(raw)
+        changed = sample_workbook_register(changes={"F5": "EUR"})
+        confirmation = self.submit("confirm", changed, **fields, remember_mapping="1")
+        self.assertContains(confirmation, "The workbook or mapping changed")
+        self.assertFalse(WorkbookColumnMapping.objects.exists())
+        self.assertFalse(Document.objects.exists())

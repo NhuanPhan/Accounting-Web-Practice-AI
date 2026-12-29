@@ -7,6 +7,7 @@ from django.utils import timezone
 from django.utils.translation import gettext, gettext_noop, override
 from openpyxl import Workbook
 
+from ..documents.relationships import effective_relationships
 from ..models import Document, Review
 from ..search import search_contains
 from .calculations import complete_sum, recorded_amount
@@ -15,7 +16,8 @@ from .workbooks import append_calculation_sheet
 
 
 def invoice_period_data(company, filters):
-    documents = Document.objects.filter(company=company).filter(
+    applied, superseded = effective_relationships(company)
+    documents = Document.objects.filter(company=company).exclude(pk__in=superseded).filter(
         Q(invoice_date__range=(filters["start"], filters["end"])) | Q(invoice_date__isnull=True)
     )
     if filters["supplier"]:
@@ -42,6 +44,7 @@ def invoice_period_data(company, filters):
             "document": document, "header": header, "decision_id": decision_id,
             "direction_label": Document.Direction(direction).label, "direction": direction,
             "currency": header.get("currency", "").upper(), "related": bool(document.extracted.get("relationship")),
+            "relationship_applied": document.pk in applied,
             **{key: recorded_amount(header.get(key)) for key in ("subtotal", "tax", "total")},
         }
         if filters["currency"] and row["currency"] != filters["currency"]:
@@ -75,7 +78,7 @@ def period_exception(document, row):
         if document.approval_state == Document.ApprovalState.PENDING:
             return gettext_noop("Awaiting approval")
         return gettext_noop("Needs confirmation")
-    if row["related"]:
+    if row["related"] and not row["relationship_applied"]:
         return gettext_noop("Review the relationship to the original invoice.")
     if row["direction"] == Document.Direction.UNKNOWN:
         return gettext_noop("Set the invoice direction before summarizing.")

@@ -8,6 +8,7 @@ from django.utils.translation import gettext_noop
 
 from ..batches.service import mark_batch_items_ready
 from ..models import Company, Document, Membership, UploadBatch, UploadBatchItem
+from ..models.workspace import WorkbookColumnMapping
 from .classification import infer_direction
 from .invoice import indexable_invoice
 from .workbook_register import WORKBOOK_REGISTER_VERSION
@@ -16,7 +17,7 @@ from .workbook_register import WORKBOOK_REGISTER_VERSION
 ALREADY_IMPORTED = gettext_noop("This workbook invoice is already in the workspace.")
 
 
-def import_workbook_batch(company, actor, filename, raw, mapped_invoices):
+def import_workbook_batch(company, actor, filename, raw, mapped_invoices, *, saved_mapping=None):
     """Store the unmodified workbook once and link every imported invoice to it."""
     original = None
     try:
@@ -56,6 +57,12 @@ def import_workbook_batch(company, actor, filename, raw, mapped_invoices):
             mark_batch_items_ready(items)
             batch.completed_at = timezone.now()
             batch.save(update_fields=["completed_at"])
+            if saved_mapping:
+                signature, mapping, numeric_style = saved_mapping
+                WorkbookColumnMapping.objects.update_or_create(
+                    company=company, header_signature=signature,
+                    defaults={"mapping": mapping, "numeric_style": numeric_style, "updated_by": actor},
+                )
     except Exception:
         if original is not None:
             original.delete(save=False)

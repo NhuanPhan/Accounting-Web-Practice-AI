@@ -10,10 +10,13 @@ from django.views.decorators.http import require_http_methods
 from openpyxl.utils import get_column_letter
 
 from ..excel.reader import InvalidWorkbook
+from ..models.workspace import WorkbookColumnMapping
 from ..workspace.access import company_for
 from .invoice import MAX_FILE_BYTES, REQUIRED_HEADER, batch_validation
 from .workbook_import import import_workbook_batch
-from .workbook_register import FIELDS, NUMERIC_STYLES, PREVIEW_ROWS, RegisterMappingError, workbook_mapping
+from .workbook_register import (
+    FIELDS, NUMERIC_STYLES, PREVIEW_ROWS, RegisterMappingError, header_signature, mapping_errors, workbook_mapping,
+)
 
 
 SIGNING_SALT = "register.invoice-workbook-preview"
@@ -86,12 +89,27 @@ def handle_workbook(request, company, context):
     refresh_mapping = action == "preview" and not signature_matches(request.POST.get("layout", ""), layout, LAYOUT_SALT)
     preview = workbook_mapping(raw, worksheet, header_row, None if refresh_mapping else mapping, numeric_style)
     layout["worksheet"] = preview.worksheet
-    selected = preview.suggested_mapping if mapping is None or refresh_mapping else mapping
+    signature = header_signature(preview.columns)
+    saved = None
+    selected = mapping
+    if mapping is None or refresh_mapping:
+        selected = preview.suggested_mapping
+        if preview.columns:
+            saved = WorkbookColumnMapping.objects.filter(company=company, header_signature=signature).first()
+        if saved and not mapping_errors(preview.columns, saved.mapping) and saved.numeric_style in dict(NUMERIC_STYLES):
+            selected = saved.mapping
+            numeric_style = saved.numeric_style
+        else:
+            saved = None
     context.update({
         "preview": preview, "filename": upload.name, "numeric_style": numeric_style, "errors": preview.errors,
         "layout": signing.dumps(layout, salt=LAYOUT_SALT),
-        "columns": [(number, get_column_letter(number), label) for number, label in preview.columns],
-        "fields": [(field, label, field in REQUIRED_HEADER, selected.get(field)) for field, label in FIELDS.items()],
+        "columns": [(number, get_column_letter(number), label, preview.samples.get(number))
+                    for number, label in preview.columns],
+        "fields": [(field, label, field in REQUIRED_HEADER, selected.get(field), preview.samples.get(selected.get(field)))
+                   for field, label in FIELDS.items()],
+        "has_saved_mapping": saved is not None,
+        "unmapped_required": not REQUIRED_HEADER.issubset(selected),
     })
     if refresh_mapping:
         context["errors"] = preview.errors or [gettext("The worksheet, header row or workbook changed. Check the column mapping before previewing.")]
@@ -102,7 +120,9 @@ def handle_workbook(request, company, context):
     if action == "confirm":
         if not signature_matches(request.POST.get("confirmation", ""), confirmation, SIGNING_SALT):
             raise RegisterMappingError(gettext("The workbook or mapping changed, or the preview expired. Preview it again."))
-        batch = import_workbook_batch(company, request.user, upload.name, raw, preview.invoices)
+        saved_mapping = (signature, mapping, numeric_style) if request.POST.get("remember_mapping") == "1" else None
+        batch = import_workbook_batch(company, request.user, upload.name, raw, preview.invoices,
+                                      saved_mapping=saved_mapping)
         return redirect("batch", batch_id=batch.pk)
     context.update({
         "confirmation": signing.dumps(confirmation, salt=SIGNING_SALT),

@@ -7,4 +7,5 @@ urlpatterns = [
     path("template/", views.download_reconciliation_template, name="reconcile-template"),
     path("history/", views.reconciliation_history, name="reconcile-history"),
     path("history/<uuid:run_id>/", views.reconciliation_result, name="reconcile-result"),
+    path("history/<uuid:run_id>/exceptions/<int:position>/", views.reconciliation_follow_up, name="reconcile-follow-up"),
 ]
