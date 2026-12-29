@@ -4,7 +4,7 @@
 
 ## Django
 
-Chạy từng module bằng `python manage.py test automation.django.<module> --settings=automation.settings`. Bộ hiện tại có **189 ca** trong **31 suite** thuộc **8 module**.
+Chạy từng module bằng `python manage.py test automation.django.<module> --settings=automation.settings`. Bộ hiện tại có **192 ca** trong **31 suite** thuộc **8 module**.
 
 | Suite | Số ca | Luồng và hồi quy được kiểm tra |
 |---|---:|---|
@@ -19,8 +19,8 @@ Chạy từng module bằng `python manage.py test automation.django.<module> --
 | [multiple workspaces](django/workspace/test_multiple_workspaces.py) | 6 | URL giữ công ty theo tab, vai trò và chế độ duyệt theo công ty, hồ sơ khác công ty, khóa thành viên, mời tài khoản đang dùng và lỗi mã mời. |
 | [workspace administration](django/administration/test_workspace_admin.py) | 3 | Bảo vệ chủ công ty cuối, giữ công ty còn lại khi xóa một công ty và hiển thị yêu cầu gia nhập từ tài khoản hiện có. |
 | [local snapshot](django/administration/test_local_snapshot.py) | 3 | Khôi phục SQLite và tệp, buộc đăng nhập lại, chặn tệp sai hash, thiếu tệp và đích đã tồn tại. |
-| [trade](django/trade/test_transactions.py) | 8 | Danh mục, nguồn và phiên bản, trùng số, công ty khác, duyệt hai bước, làm tròn VND, truy nguồn và Excel. |
-| [ledger](django/ledger/test_purchase_ledger.py) | 10 | Nháp và ghi sổ mua, Nợ/Có, chống ghi trùng, kỳ và quyền, bút toán đảo, báo cáo số đã ghi và chặn nguồn cũ. |
+| [trade](django/trade/test_transactions.py) | 9 | Danh mục, nguồn và phiên bản, trùng số, hóa đơn nhập lại sau khi xóa khỏi danh sách, công ty khác, duyệt hai bước, làm tròn VND, truy nguồn và Excel. |
+| [ledger](django/ledger/test_purchase_ledger.py) | 12 | Nháp và ghi sổ mua, Nợ/Có, chống ghi trùng, kỳ, quyền chủ công ty, bút toán đảo, báo cáo số đã ghi, nguồn cũ và thử lại khi SQLite bận. |
 | [documents](django/documents/test_documents.py) | 7 | Kiểm tra và sửa hóa đơn, phiên bản cũ, trùng khóa và quyền thao tác. |
 | [history](django/reporting/test_history.py) | 5 | Lọc, phân trang, sắp xếp, tải lại workbook và tìm kiếm không dấu. |
 | [ingestion](django/documents/test_ingestion.py) | 12 | XML/PDF/XLSX, giới hạn tệp, sai định dạng, ô công thức, chênh tiền/VAT nguồn, giá trị VAT trống và độ chính xác Decimal. |

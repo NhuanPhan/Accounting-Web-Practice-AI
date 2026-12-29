@@ -3629,3 +3629,6 @@ msgstr "Dùng số tiền nguyên, không âm và trong giới hạn của sổ.
 
 msgid "Your access to this company is disabled."
 msgstr "Quyền truy cập của bạn tại công ty này đã bị khóa."
+
+msgid "The ledger is busy. Return to the form and try again."
+msgstr "Sổ kế toán đang bận. Quay lại biểu mẫu và thử lại."

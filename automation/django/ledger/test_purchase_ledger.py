@@ -1,11 +1,15 @@
 from datetime import date
 from decimal import Decimal
+from sqlite3 import SQLITE_BUSY, SQLITE_LOCKED, SQLITE_READONLY, OperationalError as SQLiteOperationalError
+from unittest.mock import patch
 from uuid import uuid4
 
+from django.core.exceptions import PermissionDenied
+from django.db import OperationalError
 from django.urls import reverse
 from django.utils import timezone
 
-from register.ledger.services import trial_balance
+from register.ledger.services import post_entry, trial_balance
 from register.models.documents import Document, Review
 from register.models.ledger import LedgerAccount, LedgerEntry, LedgerLine, LedgerPeriod
 from register.models.trade import BusinessTransaction, ExpenseCategory, Partner
@@ -166,3 +170,40 @@ class PurchaseLedgerTests(RegisterTestCase):
         self.assertEqual(self.client.get(reverse("ledger-entry", args=[entry.pk])).status_code, 404)
         self.assertEqual(self.client.get(reverse("ledger-period", args=[self.period.pk])).status_code, 404)
         self.assertEqual(self.client.get(reverse("ledger-account", args=[self.period.pk, self.debit.pk])).status_code, 404)
+
+    def test_django_superuser_requires_a_company_owner_membership_to_post(self):
+        entry = self.draft_entry()
+        self.reviewer.is_superuser = True
+        self.reviewer.save(update_fields=("is_superuser",))
+        self.client.force_login(self.reviewer)
+        detail = reverse("ledger-entry", args=[entry.pk])
+        post = reverse("ledger-post", args=[entry.pk])
+        self.assertNotContains(self.client.get(detail), "Post entry")
+        self.assertEqual(self.client.get(reverse("ledger-settings")).status_code, 403)
+        self.assertEqual(self.client.post(post).status_code, 403)
+        with self.assertRaises(PermissionDenied):
+            post_entry(self.company, entry, self.reviewer)
+
+        self.client.force_login(self.user)
+        self.assertContains(self.client.post(post, follow=True), "Entry posted.")
+
+    def test_sqlite_contention_returns_conflict_and_other_errors_propagate(self):
+        entry = self.draft_entry()
+        post = reverse("ledger-post", args=[entry.pk])
+
+        def fail(*args):
+            error = SQLiteOperationalError("simulated sqlite error")
+            error.sqlite_errorcode = code
+            raise OperationalError("simulated database error") from error
+
+        for code in (SQLITE_BUSY, SQLITE_LOCKED | (1 << 8)):
+            with self.subTest(code=code), patch("register.ledger.services.post_entry", side_effect=fail):
+                response = self.client.post(post)
+                self.assertContains(response, "The ledger is busy.", status_code=409)
+                self.assertEqual(response.headers["Retry-After"], "1")
+        entry.refresh_from_db()
+        self.assertEqual(entry.status, LedgerEntry.Status.DRAFT)
+
+        code = SQLITE_READONLY
+        with patch("register.ledger.services.post_entry", side_effect=fail), self.assertRaises(OperationalError):
+            self.client.post(post)

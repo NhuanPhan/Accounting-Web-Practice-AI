@@ -8,6 +8,7 @@ from django.utils.translation import gettext as _
 
 from ..models.ledger import LedgerAccount, LedgerEntry, LedgerLine, LedgerPeriod
 from ..models.trade import BusinessTransaction
+from ..models.workspace import Membership
 from ..trade.services import current_purchase_source, locked_trade_context
 
 MAX_AMOUNT = Decimal("999999999999999")
@@ -15,7 +16,7 @@ MAX_AMOUNT = Decimal("999999999999999")
 
 def lock_ledger_workspace(company, actor, *, owner=True):
     _, member = locked_trade_context(company, actor)
-    if owner and not member.can_manage:
+    if owner and member.role != Membership.Role.OWNER:
         raise PermissionDenied
 
 

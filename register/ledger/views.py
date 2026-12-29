@@ -1,24 +1,51 @@
+from functools import wraps
+from sqlite3 import SQLITE_BUSY, SQLITE_LOCKED
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
+from django.db import OperationalError, connection
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from ..models.ledger import LedgerAccount, LedgerEntry, LedgerPeriod
+from ..models.workspace import Membership
 from ..workspace.access import company_for, membership_for
 from . import services
 from .forms import AccountForm, ClosePeriodForm, PeriodForm, PurchaseDraftForm, ReverseForm
 
 
 def may_manage(request):
-    try:
-        company_for(request, owner=True)
-    except PermissionDenied:
-        return False
-    return True
+    return membership_for(request).role == Membership.Role.OWNER
+
+
+def owner_company(request):
+    membership = membership_for(request)
+    if membership.role != Membership.Role.OWNER:
+        raise PermissionDenied
+    return membership.company
+
+
+def retryable_ledger_write(view):
+    @wraps(view)
+    def handle(request, *args, **kwargs):
+        try:
+            return view(request, *args, **kwargs)
+        except OperationalError as error:
+            code = getattr(error.__cause__, "sqlite_errorcode", None)
+            if (request.method != "POST" or connection.vendor != "sqlite" or code is None
+                    or (code & 0xFF) not in (SQLITE_BUSY, SQLITE_LOCKED)):
+                raise
+            return HttpResponse(
+                _("The ledger is busy. Return to the form and try again."),
+                status=409, content_type="text/plain; charset=utf-8",
+                headers={"Retry-After": "1", "Cache-Control": "no-store"},
+            )
+    return handle
 
 
 def page(request, queryset):
@@ -41,8 +68,9 @@ def dashboard(request):
 @login_required
 @require_http_methods(["GET", "POST"])
 @never_cache
+@retryable_ledger_write
 def settings(request):
-    company = company_for(request, owner=True)
+    company = owner_company(request)
     action = request.POST.get("action")
     account_form = AccountForm(request.POST if action == "account" else None, auto_id="id_account_%s")
     period_form = PeriodForm(request.POST if action == "period" else None, auto_id="id_period_%s")
@@ -62,8 +90,9 @@ def settings(request):
 
 @login_required
 @require_POST
+@retryable_ledger_write
 def close_period(request, period_id):
-    company = company_for(request, owner=True)
+    company = owner_company(request)
     period = get_object_or_404(LedgerPeriod, company=company, pk=period_id)
     form = ClosePeriodForm(request.POST)
     try:
@@ -78,6 +107,7 @@ def close_period(request, period_id):
 @login_required
 @require_http_methods(["GET", "POST"])
 @never_cache
+@retryable_ledger_write
 def draft(request):
     company = company_for(request, write=True)
     initial = {"source": request.GET.get("source")}
@@ -118,8 +148,9 @@ def entry_detail(request, entry_id):
 
 @login_required
 @require_POST
+@retryable_ledger_write
 def post(request, entry_id):
-    company = company_for(request, owner=True)
+    company = owner_company(request)
     entry = load_entry(company, entry_id)
     try:
         posted = services.post_entry(company, entry, request.user)
@@ -132,8 +163,9 @@ def post(request, entry_id):
 
 @login_required
 @require_POST
+@retryable_ledger_write
 def cancel(request, entry_id):
-    company = company_for(request, owner=True)
+    company = owner_company(request)
     entry = load_entry(company, entry_id)
     try:
         services.cancel_draft(company, entry, request.user)
@@ -145,8 +177,9 @@ def cancel(request, entry_id):
 @login_required
 @require_POST
 @never_cache
+@retryable_ledger_write
 def reverse(request, entry_id):
-    company = company_for(request, owner=True)
+    company = owner_company(request)
     entry = load_entry(company, entry_id)
     form = ReverseForm(company, request.POST)
     if form.is_valid():

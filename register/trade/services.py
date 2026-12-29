@@ -5,6 +5,7 @@ import re
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.validators import DecimalValidator
 from django.db import IntegrityError, transaction
+from django.db.models.fields.json import KeyTextTransform, KeyTransform
 from django.utils import timezone
 from django.utils.translation import gettext, gettext_noop
 
@@ -14,6 +15,9 @@ from ..documents.relationships import approved_review, effective_relationships
 from ..models.documents import Document
 from ..models.trade import BusinessTransaction, BusinessTransactionEvent, CatalogItem, ExpenseCategory, Partner
 from ..models.workspace import Company, Membership
+
+
+INVOICE_IDENTITY_FIELDS = ("seller_tax_code", "symbol", "number")
 
 
 def normalized_tax_identifier(value):
@@ -47,6 +51,33 @@ def current_purchase_source(company, document_id, *, lock=False):
     if review is None or review.snapshot.get("direction") != Document.Direction.PURCHASE:
         raise ValidationError(gettext("Choose a current approved purchase invoice without a related change."))
     return review
+
+
+def invoice_identity(values):
+    # Match the source invoice index without converting an identifier to a number.
+    return tuple(str(value or "").strip().upper() for value in values)
+
+
+def ensure_new_purchase(company, source):
+    purchases = BusinessTransaction.objects.filter(
+        company=company, kind=BusinessTransaction.Kind.PURCHASE,
+    ).exclude(status=BusinessTransaction.Status.CANCELLED)
+    header = source.snapshot.get("header")
+    if not isinstance(header, dict):
+        raise ValidationError(gettext("The approved invoice must have a valid invoice header."))
+    identity = invoice_identity(header.get(key) for key in INVOICE_IDENTITY_FIELDS)
+    if not all(identity):
+        raise ValidationError(gettext("The approved invoice must have a valid invoice header."))
+    if not purchases.filter(source_document_id=source.document_id).exists():
+        # The invoice can have a different document ID after removal and reimport.
+        # Read past identities from immutable decisions, not editable document fields.
+        previous_header = KeyTransform("header", "source_review__snapshot")
+        previous = purchases.order_by().values_list(
+            *(KeyTextTransform(key, previous_header) for key in INVOICE_IDENTITY_FIELDS),
+        )
+        if not any(invoice_identity(values) == identity for values in previous.iterator()):
+            return
+    raise ValidationError(gettext("A purchase record already uses this invoice."))
 
 
 def exact_amounts(subtotal, tax, total):
@@ -124,10 +155,7 @@ def create_transaction(company, actor, kind, data):
         source = current_purchase_source(company, selected.document_id, lock=True)
         if selected.pk != source.pk:
             raise ValidationError(gettext("The approved invoice version changed. Select it again."))
-        if BusinessTransaction.objects.filter(source_document=source.document).exclude(
-            status=BusinessTransaction.Status.CANCELLED,
-        ).exists():
-            raise ValidationError(gettext("A purchase record already uses this invoice."))
+        ensure_new_purchase(company, source)
         values = purchase_values(source, partner)
     else:
         if product is None:

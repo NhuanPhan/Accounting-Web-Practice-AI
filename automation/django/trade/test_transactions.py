@@ -24,11 +24,11 @@ class TradeTests(RegisterTestCase):
         cls.foreign_partner = Partner.objects.create(company=cls.outsider.memberships.get().company,
                                                       code="F-1", name="Outside", is_supplier=True, is_customer=True)
 
-    def source(self, **changes):
+    def source(self, number="0000123", **changes):
         header = {"date": "2026-11-25", "seller_tax_code": "0000000001", "currency": "VND",
-                  "subtotal": "100000", "tax": "10000", "total": "110000"}
+                  "symbol": "C26DEMO", "number": number, "subtotal": "100000", "tax": "10000", "total": "110000"}
         document = Document.objects.create(
-            company=self.company, filename="invoice.xml", digest="source", invoice_number="0000123",
+            company=self.company, filename="invoice.xml", digest=f"source-{number}", invoice_number=number,
             invoice_symbol="C26DEMO", invoice_date=date(2026, 11, 25), seller_tax_code="0000000001",
             seller_name="Supplier One", direction=Document.Direction.PURCHASE,
             status=Document.Status.APPROVED, approval_state=Document.ApprovalState.CONFIRMED,
@@ -69,6 +69,23 @@ class TradeTests(RegisterTestCase):
         detail = self.client.get(url)
         self.assertContains(detail, "Source invoice changed. Review before posting.")
         self.assertNotContains(detail, "Prepare ledger entry")
+
+    def test_reimported_invoice_cannot_create_another_approved_purchase(self):
+        source = self.source()
+        self.assertEqual(self.purchase(source).status_code, 302)
+        approved = BusinessTransaction.objects.get()
+        self.assertEqual(self.transition(approved, "confirm").status_code, 302)
+        Membership.objects.filter(user=self.user, company=self.company).update(role=Membership.Role.OWNER)
+        removal = self.client.post(reverse("delete-document", args=[source.document_id]), {"confirm": True})
+        self.assertEqual(removal.status_code, 302)
+        reimported = self.source(symbol="c26demo")
+        self.assertNotEqual(source.document_id, reimported.document_id)
+        self.assertContains(self.purchase(reimported, reference="DUP-1"), "already uses this invoice")
+        self.assertEqual(BusinessTransaction.objects.count(), 1)
+        other = self.source(number="0000124")
+        self.assertEqual(self.purchase(other, reference="BUY-2").status_code, 302)
+        approved.refresh_from_db()
+        self.assertEqual((approved.total, approved.source_review_id), (Decimal("110000"), source.pk))
 
     def test_purchase_blocks_incomplete_amounts_or_wrong_supplier(self):
         source = self.source(tax="")
